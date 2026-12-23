@@ -70,8 +70,8 @@ h1, h2, h3, h4, h5 { line-height: 1.2; }
   border-bottom: 1px solid rgba(215, 180, 90, 0.28);
   box-shadow: 0 12px 35px rgba(4, 15, 31, 0.18);
 }
-.header-inner { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); }
-.brand { display: flex; align-items: center; gap: 0.75rem; color: #fff; text-decoration: none; min-width: 0; }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: var(--header-h); height: auto; }
+.brand { display: flex; align-items: center; gap: 0.75rem; color: #fff; text-decoration: none; min-width: 0; flex: 1 1 auto; }
 .brand img { width: 3.25rem; height: 3.25rem; border-radius: 0.5rem; background: #fff; object-fit: contain; border: 1px solid rgba(215, 180, 90, 0.55); box-shadow: 0 5px 22px rgba(0, 0, 0, 0.22); }
 .brand-text { display: flex; flex-direction: column; min-width: 0; }
 .brand-name { color: #fff; font-size: 1rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1.1; white-space: nowrap; }
@@ -107,6 +107,8 @@ h1, h2, h3, h4, h5 { line-height: 1.2; }
 /* Menu button drawn with CSS bars, so it never depends on the icon font */
 .menu-toggle {
   position: relative;
+  flex: 0 0 2.75rem;
+  margin-left: auto;
   width: 2.75rem;
   height: 2.75rem;
   border: 0;
@@ -133,7 +135,9 @@ h1, h2, h3, h4, h5 { line-height: 1.2; }
 
 .mobile-menu {
   display: none;
-  padding: 0.5rem 1rem 1.5rem;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 1rem max(1.25rem, env(safe-area-inset-bottom));
   background: linear-gradient(145deg, #09172b, #153b73);
   border-top: 1px solid rgba(215, 180, 90, 0.35);
   max-height: calc(100vh - var(--header-h));
@@ -141,8 +145,13 @@ h1, h2, h3, h4, h5 { line-height: 1.2; }
 }
 .mobile-menu.open { display: block; }
 .mobile-menu a {
-  display: block;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 0.875rem 1rem;
+  overflow-wrap: anywhere;
   border-radius: 0.5rem;
   color: #e2e8f0;
   text-decoration: none;
@@ -150,7 +159,28 @@ h1, h2, h3, h4, h5 { line-height: 1.2; }
   min-height: 3rem;
 }
 .mobile-menu a:hover { background: rgba(255, 255, 255, 0.1); }
-.mobile-menu a.btn { margin-top: 1rem; text-align: center; color: var(--navy); }
+.mobile-menu a.btn {
+  display: flex;
+  width: 100%;
+  min-height: 3.25rem;
+  margin: 0.75rem 0 0;
+  padding: 0.875rem 1rem;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
+  color: var(--navy);
+  box-shadow: 0 5px 16px rgba(0,0,0,.18);
+}
+.mobile-menu a[aria-current="page"]:not(.btn) { background: rgba(255,255,255,.12); color: var(--gold-strong); }
+@media (max-width: 420px) {
+  .header-inner { gap: 0.5rem; }
+  .brand { gap: 0.5rem; }
+  .brand img { width: 2.75rem; height: 2.75rem; flex: 0 0 2.75rem; }
+  .brand-name { font-size: 0.9rem; letter-spacing: 0; }
+  .brand-sub { font-size: 0.55rem; letter-spacing: 0.12em; }
+  .mobile-menu { padding-inline: 0.875rem; }
+}
 
 @media (min-width: 640px) {
   .brand img { width: 4rem; height: 4rem; }
