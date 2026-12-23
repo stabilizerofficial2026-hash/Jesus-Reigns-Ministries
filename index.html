@@ -349,36 +349,28 @@
           <span class="pill"><i class="fa-regular fa-calendar"></i> Anniversary celebration: September 13, 2026, PICC Reception Hall</span>
         </div>
 
-        <section class="form-panel" aria-labelledby="signup-title">
-          <span class="eyebrow amber">40th Anniversary</span>
-          <h3 id="signup-title">Sign Up for the September 13 Celebration</h3>
-          <p>Tell us who is coming so we can plan seating and programs at PICC Reception Hall.</p>
-          <form class="form" data-form="signup" novalidate>
-            <div class="hp" aria-hidden="true">
-              <label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-            </div>
-            <div class="form-grid">
-              <label>Full name
-                <input type="text" name="full_name" maxlength="120" required autocomplete="name">
-                <span class="field-error" data-error="full_name"></span>
-              </label>
-              <label>Phone or email
-                <input type="text" name="contact" maxlength="120" required autocomplete="tel">
-                <span class="field-error" data-error="contact"></span>
-              </label>
-            </div>
-            <label>Number of attendees
-              <input type="number" name="attendees" min="1" max="20" value="1" required>
-              <span class="field-error" data-error="attendees"></span>
+        <section class="form-panel form-account" aria-label="Sign up or sign in">
+          <form class="form" id="account-form" data-form="account" novalidate>
+            <label data-only="signup">Full name
+              <input type="text" name="full_name" maxlength="120" autocomplete="name">
+            </label>
+            <label>Email
+              <input type="email" name="email" maxlength="254" required autocomplete="email">
+            </label>
+            <label>Password
+              <input type="password" name="password" minlength="8" maxlength="72" required autocomplete="new-password">
             </label>
             <div>
-              <button class="btn btn-gold" type="submit">Reserve My Spot</button>
+              <button class="btn btn-gold" type="submit">Sign up</button>
             </div>
             <p class="form-status" role="status" aria-live="polite"></p>
+            <div>
+              <button class="text-link-btn" id="account-toggle" type="button">Already have an account? Sign in</button>
+            </div>
           </form>
         </section>
 
-        <div class="feed-head">
+        <div class="feed-head">        <div class="feed-head">
           <div>
             <span class="eyebrow amber">From our official Facebook Page</span>
             <h3>Latest JRM Updates</h3>
@@ -672,10 +664,12 @@
     <span id="toast-msg"></span>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="assets/js/config.js" defer></script>
   <script src="assets/js/backend.js" defer></script>
   <script src="assets/js/devotions.js" defer></script>
   <script src="assets/js/forms.js" defer></script>
+  <script src="assets/js/account.js" defer></script>
   <script src="assets/js/site.js" defer></script>
 </body>
 </html>
