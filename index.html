@@ -58,6 +58,14 @@ footer{background:linear-gradient(120deg,#071426,#102b50 75%,#173d78)}footer .bo
 @media(min-width:1024px){.page-section .hover\:-translate-y-1:hover{transform:translateY(-5px);box-shadow:0 22px 48px rgba(10,25,48,.15)}}
 @media(max-width:640px){header .h-20{height:4.75rem}header img{width:3.25rem;height:3.25rem}header .font-serif{font-size:1rem}#page-home>div:first-child>div{padding-top:1.25rem;padding-bottom:4rem}#page-home .rounded-3xl{border-radius:1.15rem}#page-home .py-20{padding-top:3.5rem;padding-bottom:3.5rem}.page-section h2{line-height:1.15}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+        .jrm-gallery-marquee{overflow:hidden;width:100%;mask-image:linear-gradient(to right,transparent,black 4%,black 96%,transparent)}
+        .jrm-gallery-track{display:flex;width:max-content;animation:jrmGalleryScroll 115s linear infinite}
+        .jrm-gallery-set{display:flex;gap:1rem;padding-right:1rem;flex:none}
+        .jrm-gallery-set img{width:clamp(230px,28vw,390px);height:clamp(170px,22vw,270px);object-fit:cover;border-radius:1rem;box-shadow:0 8px 22px rgba(15,23,42,.14)}
+        .jrm-gallery-marquee:hover .jrm-gallery-track,.jrm-gallery-marquee:focus-within .jrm-gallery-track{animation-play-state:paused}
+        @keyframes jrmGalleryScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+        @media(prefers-reduced-motion:reduce){.jrm-gallery-track{animation:none}.jrm-gallery-marquee{overflow-x:auto}}
 </style>
     <style>
         /* Custom subtle animations and utilities */
@@ -397,6 +405,25 @@ footer{background:linear-gradient(120deg,#071426,#102b50 75%,#173d78)}footer .bo
                     </div>
                 </div>
             </div>
+
+            <!-- JRM photo gallery -->
+            <section class="mt-20 overflow-hidden rounded-3xl border border-slate-200 bg-white py-10 shadow-xl" aria-label="Jesus Reigns Ministries photo gallery">
+                <div class="mx-auto mb-8 max-w-3xl px-6 text-center">
+                    <span class="text-jrm-gold font-bold uppercase tracking-widest text-xs">Faith in Action</span>
+                    <h3 class="mt-2 font-serif text-3xl sm:text-4xl font-bold text-jrm-navy">JRM in Action</h3>
+                    <p class="mt-3 text-slate-600">Celebrating our leaders, worship, fellowship, and the growing JRM family.</p>
+                </div>
+                <div class="jrm-gallery-marquee" tabindex="0" aria-label="Automatically sliding gallery. Hover or focus to pause.">
+                    <div class="jrm-gallery-track">
+                        <div class="jrm-gallery-set">
+                            <img src="FB_IMG_1798026762438.jpg" alt="Jesus Reigns Ministries gathering and ministry photo 1" loading="lazy">\n                            <img src="FB_IMG_1798026781195.jpg" alt="Jesus Reigns Ministries gathering and ministry photo 2" loading="lazy">\n                            <img src="FB_IMG_1798026862762.jpg" alt="Jesus Reigns Ministries gathering and ministry photo 3" loading="lazy">\n                            <img src="FB_IMG_1798026885260.jpg" alt="Jesus Reigns Ministries gathering and ministry photo 4" loading="lazy">\n                            <img src="FB_IMG_1798026903607.jpg" alt="Jesus Reigns Ministries gathering and ministry photo 5" loading="lazy">\n                            <img src="FB_IMG_1798026914171.jpg" alt="Jesus Reigns Ministries gathering and ministry photo 6" loading="lazy">\n                            <img src="FB_IMG_1798026936989.jpg" alt="Jesus Reigns Ministries gathering and ministry photo 7" loading="lazy">\n                            <img src="FB_IMG_1798026957843.jpg" alt="Jesus Reigns Ministries gathering and ministry photo 8" loading="lazy">
+                        </div>
+                        <div class="jrm-gallery-set" aria-hidden="true">
+                            <img src="FB_IMG_1798026762438.jpg" alt="" loading="lazy">\n                            <img src="FB_IMG_1798026781195.jpg" alt="" loading="lazy">\n                            <img src="FB_IMG_1798026862762.jpg" alt="" loading="lazy">\n                            <img src="FB_IMG_1798026885260.jpg" alt="" loading="lazy">\n                            <img src="FB_IMG_1798026903607.jpg" alt="" loading="lazy">\n                            <img src="FB_IMG_1798026914171.jpg" alt="" loading="lazy">\n                            <img src="FB_IMG_1798026936989.jpg" alt="" loading="lazy">\n                            <img src="FB_IMG_1798026957843.jpg" alt="" loading="lazy">
+                        </div>
+                    </div>
+                </div>
+            </section>
         </section>
 
         <!-- ==================== PAGE: DEVOTION ==================== -->
