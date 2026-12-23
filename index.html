@@ -1,0 +1,648 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JESUS REIGNS MINISTRIES | Official Website</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display for a hybrid modern-classic aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        jrm: {
+                            navy: '#0B192C',
+                            royal: '#1E3A8A',
+                            gold: '#D4AF37',
+                            goldLight: '#F3E5AB',
+                            cream: '#F8F9FA',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle animations and utilities */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .page-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .glass-nav {
+            background: rgba(11, 25, 44, 0.92);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Navigation Bar -->
+    <header class="glass-nav fixed w-full top-0 z-50 border-b border-white/10 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="#home" onclick="navigateTo('home')" class="flex items-center space-x-3 group">
+                    <div class="w-11 h-11 rounded-full bg-gradient-to-br from-jrm-gold to-yellow-600 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-crown text-jrm-navy text-xl"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-serif text-white text-lg sm:text-xl font-bold tracking-wide leading-tight">JESUS REIGNS</span>
+                        <span class="text-jrm-gold text-[10px] sm:text-xs font-semibold tracking-[0.2em] uppercase">Ministries • Est. 1986</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center space-x-1">
+                    <button onclick="navigateTo('home')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-white hover:text-jrm-gold transition-colors" data-target="home">Home</button>
+                    <button onclick="navigateTo('about')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-jrm-gold transition-colors" data-target="about">About & Leadership</button>
+                    <button onclick="navigateTo('mission-vision')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-jrm-gold transition-colors" data-target="mission-vision">Mission & Vision</button>
+                    <button onclick="navigateTo('devotion')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-jrm-gold transition-colors" data-target="devotion">Devotion</button>
+                    <button onclick="navigateTo('feeds')" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-200 hover:text-jrm-gold transition-colors" data-target="feeds">Feeds & Projects</button>
+                    <button onclick="navigateTo('giving')" class="ml-3 px-5 py-2.5 rounded-full bg-gradient-to-r from-jrm-gold to-yellow-500 text-jrm-navy text-sm font-bold shadow-md hover:shadow-lg hover:brightness-110 transition-all" data-target="giving">
+                        <i class="fa-solid fa-heart mr-1.5"></i> Tithes & Offering
+                    </button>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="lg:hidden text-white p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="Toggle Menu">
+                    <i class="fa-solid fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-jrm-navy border-t border-white/10 px-4 pt-2 pb-6 space-y-2 shadow-2xl">
+            <button onclick="navigateTo('home')" class="block w-full text-left px-4 py-3 rounded-lg text-base font-medium text-white hover:bg-white/10">Home</button>
+            <button onclick="navigateTo('about')" class="block w-full text-left px-4 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-white/10">About & Leadership</button>
+            <button onclick="navigateTo('mission-vision')" class="block w-full text-left px-4 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-white/10">Mission & Vision</button>
+            <button onclick="navigateTo('devotion')" class="block w-full text-left px-4 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-white/10">Daily Devotion</button>
+            <button onclick="navigateTo('feeds')" class="block w-full text-left px-4 py-3 rounded-lg text-base font-medium text-slate-200 hover:bg-white/10">JRM Feeds & Projects</button>
+            <button onclick="navigateTo('giving')" class="block w-full text-center mt-4 px-4 py-3 rounded-full bg-jrm-gold text-jrm-navy text-base font-bold shadow-md">Tithes & Offering</button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow pt-20">
+
+        <!-- ==================== PAGE: HOME ==================== -->
+        <section id="page-home" class="page-section active">
+            <!-- Hero Section -->
+            <div class="relative bg-jrm-navy text-white overflow-hidden">
+                <!-- Background Decorative Gradient & Image Overlay -->
+                <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center opacity-25 mix-blend-luminosity"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-jrm-navy via-jrm-navy/70 to-transparent"></div>
+                
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32 lg:py-40 text-center">
+                    <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-jrm-gold/20 border border-jrm-gold/40 text-jrm-gold text-xs sm:text-sm font-semibold uppercase tracking-widest mb-6">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>Celebrating 40 Years of Faithfulness (1986–2026)</span>
+                    </div>
+                    <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight mb-6 leading-tight">
+                        Jesus Reigns <span class="text-transparent bg-clip-text bg-gradient-to-r from-jrm-gold to-yellow-200">Ministries</span>
+                    </h1>
+                    <p class="max-w-3xl mx-auto text-lg sm:text-xl text-slate-300 font-light leading-relaxed mb-10">
+                        A Philippines-based Full Gospel Christian church and ministry centered on worship, discipleship, missions, and community outreach.
+                    </p>
+                    <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                        <button onclick="navigateTo('about')" class="w-full sm:w-auto px-8 py-4 rounded-full bg-jrm-gold text-jrm-navy font-bold text-base shadow-lg hover:bg-yellow-400 transition-all">
+                            Plan Your Visit
+                        </button>
+                        <button onclick="openLivestreamModal()" class="w-full sm:w-auto px-8 py-4 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-base backdrop-blur-sm transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-play text-jrm-gold"></i> Watch Livestream
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Service Schedule & Highlights -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-10">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-2xl p-8 shadow-xl border border-slate-100 hover:-translate-y-1 transition-transform">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-jrm-royal flex items-center justify-center text-xl mb-5">
+                            <i class="fa-solid fa-church"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-jrm-navy mb-2">Sunday Services</h3>
+                        <p class="text-slate-600 text-sm mb-4">Join us in person at Malate, Manila or via our global livestreams for vibrant worship and the Word.</p>
+                        <p class="text-sm font-semibold text-jrm-royal">8:00 AM • 10:30 AM • 3:00 PM</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-8 shadow-xl border border-slate-100 hover:-translate-y-1 transition-transform">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-yellow-600 flex items-center justify-center text-xl mb-5">
+                            <i class="fa-solid fa-hands-praying"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-jrm-navy mb-2">Midweek & Prayer Nights</h3>
+                        <p class="text-slate-600 text-sm mb-4">Experience breakthrough during our tarrying prayer nights, cell groups, and ministry training.</p>
+                        <p class="text-sm font-semibold text-yellow-600">Wednesdays & Fridays • 7:00 PM</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-8 shadow-xl border border-slate-100 hover:-translate-y-1 transition-transform">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-5">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-jrm-navy mb-2">Visit Our Main Sanctuary</h3>
+                        <p class="text-slate-600 text-sm mb-4">811 J. Nakpil St., Malate, Manila. Chapters across Metro Manila, Cavite, Pampanga, La Union, Bohol & Davao.</p>
+                        <button onclick="navigateTo('about')" class="text-sm font-semibold text-emerald-600 hover:underline">View All Branches &rarr;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 40th Anniversary Banner -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+                <div class="bg-gradient-to-r from-jrm-navy to-jrm-royal rounded-3xl p-8 sm:p-12 lg:p-16 text-white shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-10">
+                    <div class="lg:w-2/3">
+                        <span class="text-jrm-gold font-bold tracking-widest uppercase text-xs">Milestone Celebration</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold mt-2 mb-4">40 Years of Declaring Jesus Reigns</h2>
+                        <p class="text-slate-200 leading-relaxed text-base sm:text-lg mb-6">
+                            In 2026, Jesus Reigns Ministries celebrates four decades of transformed lives, nation-building through Jesus Reigns Christian Academy, and planting vibrant Full Gospel chapters across the Philippines and beyond.
+                        </p>
+                        <button onclick="navigateTo('feeds')" class="px-6 py-3 rounded-full bg-white text-jrm-navy font-bold text-sm hover:bg-jrm-gold transition-colors">
+                            Explore 40th Anniversary Updates
+                        </button>
+                    </div>
+                    <div class="lg:w-1/3 flex justify-center">
+                        <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-full border-4 border-jrm-gold/60 flex flex-col items-center justify-center bg-white/5 backdrop-blur-md shadow-inner">
+                            <span class="font-serif text-6xl font-bold text-jrm-gold">40</span>
+                            <span class="text-xs uppercase tracking-[0.25em] text-white mt-1">Years Strong</span>
+                            <span class="text-[11px] text-slate-300 mt-1">1986 – 2026</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PAGE: ABOUT & LEADERSHIP ==================== -->
+        <section id="page-about" class="page-section py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- Header -->
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <span class="text-jrm-gold font-bold uppercase tracking-widest text-xs">Who We Are</span>
+                    <h2 class="font-serif text-4xl sm:text-5xl font-bold text-jrm-navy mt-2 mb-6">About Jesus Reigns Ministries</h2>
+                    <p class="text-slate-600 text-lg leading-relaxed">
+                        <strong>Jesus Reigns Ministries (JRM)</strong> is a Philippines-based Full Gospel Christian church and ministry centered on worship, discipleship, missions, and community outreach.
+                    </p>
+                </div>
+
+                <!-- Roots & Mission Arms -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-20">
+                    <div class="rounded-3xl overflow-hidden shadow-2xl">
+                        <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1000&q=80" alt="JRM Community Worship" class="w-full h-80 sm:h-96 object-cover">
+                    </div>
+                    <div class="space-y-6">
+                        <h3 class="font-serif text-3xl font-bold text-jrm-navy">Our Roots & Education Arm</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            Headquartered in the heart of Manila at <strong>811 J. Nakpil St., Malate</strong>, JRM has grown from a humble gathering into a nationwide movement. Marking its 40th anniversary in 2026, the ministry remains steadfast in bringing hope and the Gospel to every generation.
+                        </p>
+                        <div class="bg-blue-50 border-l-4 border-jrm-royal p-5 rounded-r-xl">
+                            <h4 class="font-bold text-jrm-navy flex items-center gap-2 mb-1">
+                                <i class="fa-solid fa-graduation-cap text-jrm-royal"></i> Jesus Reigns Christian Academy (Malate)
+                            </h4>
+                            <p class="text-sm text-slate-600">
+                                One of JRM's premier mission arms, dedicated to equipping the next generation with academic excellence anchored on biblical values and Christ-centered character.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leadership Section -->
+                <div class="mb-20">
+                    <div class="text-center mb-12">
+                        <h3 class="font-serif text-3xl font-bold text-jrm-navy">Our Spiritual Leadership</h3>
+                        <p class="text-slate-600 mt-2">Serving with integrity, passion, and vision.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <!-- Leader 1 -->
+                        <div class="bg-white rounded-2xl p-6 text-center shadow-lg border border-slate-100">
+                            <img src="153359.jpg" alt="Bishop Vincent Javier" onerror="this.onerror=null; this.src='https://placehold.co/224x224/0B192C/D4AF37?text=VJ';" class="w-28 h-28 mx-auto rounded-full object-cover object-top border-4 border-jrm-gold/30 mb-5 shadow-md">
+                            <h4 class="text-xl font-bold text-jrm-navy">Bishop Vincent Javier</h4>
+                            <p class="text-sm font-semibold text-jrm-gold uppercase tracking-wider mt-1 mb-3">Senior Pastor & Founder</p>
+                            <p class="text-slate-600 text-sm">Leading JRM with apostolic vision, championing nation-building, worship, and Full Gospel missions across the Philippines.</p>
+                        </div>
+                        <!-- Leader 2 -->
+                        <div class="bg-white rounded-2xl p-6 text-center shadow-lg border border-slate-100">
+                            <img src="153361.jpg" alt="Rev./Ptra. Ligaya Javier" onerror="this.onerror=null; this.src='https://placehold.co/224x224/1E3A8A/FFFFFF?text=LJ';" class="w-28 h-28 mx-auto rounded-full object-cover object-top border-4 border-jrm-gold/30 mb-5 shadow-md">
+                            <h4 class="text-xl font-bold text-jrm-navy">Rev./Ptra. Ligaya Javier</h4>
+                            <p class="text-sm font-semibold text-jrm-gold uppercase tracking-wider mt-1 mb-3">Senior Pastor & Ministry Leader</p>
+                            <p class="text-slate-600 text-sm">Dedicated to discipleship, family restoration, women's ministry, and nurturing the next generation of leaders.</p>
+                        </div>
+                        <!-- Leader 3 -->
+                        <div class="bg-white rounded-2xl p-6 text-center shadow-lg border border-slate-100">
+                            <div class="w-28 h-28 mx-auto rounded-full bg-slate-800 text-jrm-gold flex items-center justify-center text-4xl font-serif font-bold mb-5 shadow-md">NR</div>
+                            <h4 class="text-xl font-bold text-jrm-navy">Nor Rayray</h4>
+                            <p class="text-sm font-semibold text-jrm-gold uppercase tracking-wider mt-1 mb-3">Key Leadership & Ministry</p>
+                            <p class="text-slate-600 text-sm">Serving alongside the leadership team to strengthen church operations, outreach initiatives, and chapter growth.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Branches Network -->
+                <div class="bg-jrm-navy text-white rounded-3xl p-8 sm:p-12 shadow-xl">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                        <div>
+                            <h3 class="font-serif text-3xl font-bold">Nationwide Branches & Outreaches</h3>
+                            <p class="text-slate-300 mt-1">Local chapters operating across the Philippines.</p>
+                        </div>
+                        <span class="px-4 py-1.5 rounded-full bg-jrm-gold/20 text-jrm-gold text-xs font-bold uppercase">Main Hub: Malate, Manila</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <div class="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm border border-white/10">
+                            <i class="fa-solid fa-map-pin text-jrm-gold mb-2"></i>
+                            <div class="font-semibold text-sm">Metro Manila</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm border border-white/10">
+                            <i class="fa-solid fa-map-pin text-jrm-gold mb-2"></i>
+                            <div class="font-semibold text-sm">Cavite</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm border border-white/10">
+                            <i class="fa-solid fa-map-pin text-jrm-gold mb-2"></i>
+                            <div class="font-semibold text-sm">Pampanga</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm border border-white/10">
+                            <i class="fa-solid fa-map-pin text-jrm-gold mb-2"></i>
+                            <div class="font-semibold text-sm">La Union</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm border border-white/10">
+                            <i class="fa-solid fa-map-pin text-jrm-gold mb-2"></i>
+                            <div class="font-semibold text-sm">Bohol</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-4 text-center backdrop-blur-sm border border-white/10">
+                            <i class="fa-solid fa-map-pin text-jrm-gold mb-2"></i>
+                            <div class="font-semibold text-sm">Davao</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PAGE: MISSION & VISION ==================== -->
+        <section id="page-mission-vision" class="page-section py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <span class="text-jrm-gold font-bold uppercase tracking-widest text-xs">Our Purpose</span>
+                    <h2 class="font-serif text-4xl sm:text-5xl font-bold text-jrm-navy mt-2 mb-4">Mission & Vision</h2>
+                    <p class="text-slate-600 text-lg">Driven by the Great Commission to reach the lost and build up the Body of Christ.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-16">
+                    <!-- Mission Card -->
+                    <div class="bg-white rounded-3xl p-10 shadow-xl border-t-4 border-jrm-royal">
+                        <div class="w-16 h-16 rounded-2xl bg-blue-50 text-jrm-royal flex items-center justify-center text-3xl mb-6">
+                            <i class="fa-solid fa-compass"></i>
+                        </div>
+                        <h3 class="font-serif text-3xl font-bold text-jrm-navy mb-4">Our Mission</h3>
+                        <p class="text-slate-600 leading-relaxed text-lg">
+                            To win souls for Jesus Christ through passionate worship, intensive discipleship, strategic missions, and compassionate community outreach—equipping every believer to become a mature, Spirit-filled ambassador of the Kingdom of God.
+                        </p>
+                    </div>
+
+                    <!-- Vision Card -->
+                    <div class="bg-white rounded-3xl p-10 shadow-xl border-t-4 border-jrm-gold">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-50 text-yellow-600 flex items-center justify-center text-3xl mb-6">
+                            <i class="fa-solid fa-eye"></i>
+                        </div>
+                        <h3 class="font-serif text-3xl font-bold text-jrm-navy mb-4">Our Vision</h3>
+                        <p class="text-slate-600 leading-relaxed text-lg">
+                            To see a transformed Philippines and nations of the world where Jesus Christ reigns supreme in every heart, family, school, and institution, through thriving Full Gospel churches and outreach centers.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Core Pillars -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-slate-100 rounded-2xl p-6">
+                        <h4 class="font-bold text-jrm-navy text-lg mb-2">1. Worship</h4>
+                        <p class="text-slate-600 text-sm">Exalting Jesus in spirit and in truth, ushering in His presence in every gathering.</p>
+                    </div>
+                    <div class="bg-slate-100 rounded-2xl p-6">
+                        <h4 class="font-bold text-jrm-navy text-lg mb-2">2. Discipleship</h4>
+                        <p class="text-slate-600 text-sm">Building strong believers through cell groups, mentoring, and ministry training.</p>
+                    </div>
+                    <div class="bg-slate-100 rounded-2xl p-6">
+                        <h4 class="font-bold text-jrm-navy text-lg mb-2">3. Missions</h4>
+                        <p class="text-slate-600 text-sm">Planting local chapters across Luzon, Visayas, Mindanao, and global frontiers.</p>
+                    </div>
+                    <div class="bg-slate-100 rounded-2xl p-6">
+                        <h4 class="font-bold text-jrm-navy text-lg mb-2">4. Outreach</h4>
+                        <p class="text-slate-600 text-sm">Demonstrating God's love through education, relief, and community service.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PAGE: DEVOTION ==================== -->
+        <section id="page-devotion" class="page-section py-16">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <span class="text-jrm-gold font-bold uppercase tracking-widest text-xs">Daily Word</span>
+                    <h2 class="font-serif text-4xl sm:text-5xl font-bold text-jrm-navy mt-2">Daily Devotion</h2>
+                    <p class="text-slate-600 mt-2">Start your day anchored in Scripture and prayer.</p>
+                </div>
+
+                <!-- Featured Devotion Card -->
+                <article class="bg-white rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-100 mb-10">
+                    <div class="flex flex-wrap items-center gap-3 text-sm text-slate-500 mb-4">
+                        <span class="px-3 py-1 rounded-full bg-blue-50 text-jrm-royal font-semibold">Today's Reflection</span>
+                        <span><i class="fa-regular fa-calendar mr-1"></i> December 23, 2026</span>
+                    </div>
+                    <h3 class="font-serif text-3xl font-bold text-jrm-navy mb-4">Walking in His Reign Every Day</h3>
+                    <blockquote class="border-l-4 border-jrm-gold pl-5 py-2 my-6 bg-amber-50/50 rounded-r-xl italic text-slate-700 text-lg">
+                        "The Lord reigns, let the earth be glad; let the distant shores rejoice." — Psalm 97:1
+                    </blockquote>
+                    <div class="space-y-4 text-slate-600 leading-relaxed">
+                        <p>
+                            As we reflect on 40 years of God's faithfulness in Jesus Reigns Ministries, we are reminded that true peace is not found in the absence of storms, but in the certainty of who sits on the throne.
+                        </p>
+                        <p>
+                            Today, whatever challenges lie before your family, workplace, or ministry, invite Jesus to reign over them. When Christ is at the center, our worship becomes our weapon, our discipleship bears lasting fruit, and our lives become a living testimony to our communities.
+                        </p>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-slate-100">
+                        <h4 class="font-bold text-jrm-navy mb-2"><i class="fa-solid fa-hands-praying text-jrm-gold mr-2"></i> Prayer of the Day</h4>
+                        <p class="text-slate-600 italic text-sm">
+                            "Lord Jesus, we declare that You reign over our lives, our families, and the Philippines. Give us fresh strength to serve, love, and share Your Gospel with boldness today. In Jesus' name, Amen."
+                        </p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ==================== PAGE: TITHES & OFFERING ==================== -->
+        <section id="page-giving" class="page-section py-16">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-jrm-gold font-bold uppercase tracking-widest text-xs">Generosity & Stewardship</span>
+                    <h2 class="font-serif text-4xl sm:text-5xl font-bold text-jrm-navy mt-2 mb-4">Tithes & Offering</h2>
+                    <p class="text-slate-600">
+                        Your faithful giving fuels worship, discipleship, missions, Jesus Reigns Christian Academy scholarships, and community outreach across the Philippines.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Bank Transfer Card -->
+                    <div class="bg-white rounded-3xl p-8 shadow-xl border border-slate-100 flex flex-col justify-center">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-bold text-jrm-navy">Bank Transfer (BDO)</h3>
+                            <i class="fa-solid fa-building-columns text-2xl text-jrm-royal"></i>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">BDO Unibank</p>
+                            <p class="text-xl font-bold text-jrm-navy mt-1">Jesus Reigns Ministries</p>
+                            <div class="flex items-center justify-between mt-4 pt-4 border-t border-slate-200">
+                                <div>
+                                    <p class="text-xs text-slate-500 mb-0.5">Account Number</p>
+                                    <span class="font-mono text-lg sm:text-xl font-bold text-slate-800">012806007247</span>
+                                </div>
+                                <button onclick="copyText('012806007247')" class="px-4 py-2 rounded-lg bg-jrm-royal text-white text-xs font-bold hover:brightness-110 transition-all">
+                                    <i class="fa-regular fa-copy mr-1"></i>Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- InstaPay QR Card -->
+                    <div class="bg-jrm-navy text-white rounded-3xl p-8 shadow-xl flex flex-col items-center text-center">
+                        <div class="flex items-center justify-between w-full mb-4">
+                            <h3 class="text-xl font-bold">Scan to Give (InstaPay)</h3>
+                            <i class="fa-solid fa-qrcode text-2xl text-jrm-gold"></i>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl shadow-lg mb-4">
+                            <img src="153357.jpg" alt="InstaPay QR Code for Jesus Reigns Ministries" onerror="this.onerror=null; this.src='https://placehold.co/240x240/FFFFFF/0B192C?text=InstaPay+QR';" class="w-48 h-48 sm:w-56 sm:h-56 object-contain rounded-lg">
+                        </div>
+                        <p class="text-slate-300 text-sm mb-4">Scan this QR code to send your tithes and offerings instantly via:</p>
+                        <div class="flex flex-wrap justify-center gap-2">
+                            <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-blue-300">GCash</span>
+                            <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-emerald-300">PayMaya</span>
+                            <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-amber-300">PalawanPay</span>
+                            <span class="px-3 py-1 rounded-full bg-jrm-gold/20 border border-jrm-gold/40 text-xs font-semibold text-jrm-gold">All Online Banks</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== DONATION AREA & PURPOSES ==================== -->
+                <div class="mt-20 pt-14 border-t border-slate-200">
+                    <div class="text-center max-w-2xl mx-auto mb-12">
+                        <span class="text-jrm-gold font-bold uppercase tracking-widest text-xs">Partner With Us</span>
+                        <h3 class="font-serif text-3xl sm:text-4xl font-bold text-jrm-navy mt-2 mb-3">Special Donations & Ministry Causes</h3>
+                        <p class="text-slate-600 text-sm sm:text-base">
+                            You may use the same <strong>BDO Account (012806007247)</strong> or <strong>InstaPay QR code</strong> above to support any of the following outreach and building initiatives.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Cause 1: Poor Children School Supplies -->
+                        <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 hover:-translate-y-1 transition-transform">
+                            <div class="w-12 h-12 rounded-xl bg-blue-50 text-jrm-royal flex items-center justify-center text-xl mb-4">
+                                <i class="fa-solid fa-book-open-reader"></i>
+                            </div>
+                            <h4 class="font-bold text-jrm-navy text-lg mb-2">School Supplies for Children</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed">Providing notebooks, bags, uniforms, and learning materials to underprivileged children in outreach communities.</p>
+                        </div>
+
+                        <!-- Cause 2: Gifts & Community Care -->
+                        <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 hover:-translate-y-1 transition-transform">
+                            <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl mb-4">
+                                <i class="fa-solid fa-gift"></i>
+                            </div>
+                            <h4 class="font-bold text-jrm-navy text-lg mb-2">Gifts & Relief Packages</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed">Sharing love through Christmas gifts, toys, and emergency relief goods for families in need.</p>
+                        </div>
+
+                        <!-- Cause 3: Feeding Program -->
+                        <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 hover:-translate-y-1 transition-transform">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-4">
+                                <i class="fa-solid fa-bowl-food"></i>
+                            </div>
+                            <h4 class="font-bold text-jrm-navy text-lg mb-2">Feeding Program</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed">Nourishing hungry children and families through regular community meals and nutrition drives.</p>
+                        </div>
+
+                        <!-- Cause 4: Bibles -->
+                        <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 hover:-translate-y-1 transition-transform">
+                            <div class="w-12 h-12 rounded-xl bg-amber-50 text-yellow-600 flex items-center justify-center text-xl mb-4">
+                                <i class="fa-solid fa-bible"></i>
+                            </div>
+                            <h4 class="font-bold text-jrm-navy text-lg mb-2">Bibles Distribution</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed">Putting the Word of God into the hands of new believers, students, and mission outreach areas.</p>
+                        </div>
+
+                        <!-- Cause 5: Church Structures -->
+                        <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 hover:-translate-y-1 transition-transform">
+                            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-4">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                            </div>
+                            <h4 class="font-bold text-jrm-navy text-lg mb-2">Church Structures & Improvements</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed">Maintaining, renovating, and upgrading existing sanctuaries and worship facilities for growing congregations.</p>
+                        </div>
+
+                        <!-- Cause 6: Building New Churches -->
+                        <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 hover:-translate-y-1 transition-transform">
+                            <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl mb-4">
+                                <i class="fa-solid fa-church"></i>
+                            </div>
+                            <h4 class="font-bold text-jrm-navy text-lg mb-2">Building New Churches</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed">Planting and constructing new Full Gospel chapters and outreach churches across the Philippines.</p>
+                        </div>
+                    </div>
+
+                    <!-- Donation Callout Bar -->
+                    <div class="mt-10 bg-amber-50 border border-jrm-gold/40 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                        <div>
+                            <p class="font-bold text-jrm-navy text-sm sm:text-base">Ready to give toward a specific cause?</p>
+                            <p class="text-slate-600 text-xs sm:text-sm mt-0.5">Use the BDO Account or InstaPay QR above (GCash, PayMaya, PalawanPay & all online banks).</p>
+                        </div>
+                        <button onclick="copyText('012806007247')" class="shrink-0 px-5 py-2.5 rounded-full bg-jrm-navy text-white text-xs sm:text-sm font-bold hover:bg-jrm-royal transition-colors">
+                            <i class="fa-regular fa-copy mr-1.5"></i> Copy BDO: 012806007247
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-jrm-navy text-slate-300 border-t border-white/10 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fa-solid fa-crown text-jrm-gold text-xl"></i>
+                        <span class="font-serif text-white text-xl font-bold">JESUS REIGNS MINISTRIES</span>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        A Philippines-based Full Gospel Christian church and ministry centered on worship, discipleship, missions, and community outreach.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 uppercase text-sm tracking-wider">Quick Links</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><button onclick="navigateTo('about')" class="hover:text-jrm-gold transition-colors">About & Leadership</button></li>
+                        <li><button onclick="navigateTo('mission-vision')" class="hover:text-jrm-gold transition-colors">Mission & Vision</button></li>
+                        <li><button onclick="navigateTo('devotion')" class="hover:text-jrm-gold transition-colors">Daily Devotion</button></li>
+                        <li><button onclick="navigateTo('giving')" class="hover:text-jrm-gold transition-colors">Tithes & Offering</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 uppercase text-sm tracking-wider">Main Sanctuary</h4>
+                    <p class="text-sm text-slate-400 mb-2"><i class="fa-solid fa-location-dot text-jrm-gold mr-2"></i> 811 J. Nakpil St., Malate, Manila, Philippines</p>
+                    <p class="text-sm text-slate-400 mb-4"><i class="fa-solid fa-clock text-jrm-gold mr-2"></i> Sunday Services: 8:00 AM, 10:30 AM, 3:00 PM</p>
+                    <div class="flex space-x-4 text-lg">
+                        <a href="#" class="text-slate-400 hover:text-jrm-gold transition-colors" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-jrm-gold transition-colors" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-jrm-gold transition-colors" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/10 mt-10 pt-6 text-center text-xs text-slate-500">
+                &copy; 2026 Jesus Reigns Ministries (JRM). Celebrating 40 Years (1986–2026). All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Livestream Modal -->
+    <div id="livestream-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-8 text-center shadow-2xl relative">
+            <button onclick="closeLivestreamModal()" class="absolute top-4 right-4 text-slate-400 hover:text-jrm-navy text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="w-16 h-16 mx-auto rounded-full bg-red-50 text-red-600 flex items-center justify-center text-3xl mb-4">
+                <i class="fa-solid fa-tower-broadcast"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-jrm-navy mb-2">JRM Sunday Livestream</h3>
+            <p class="text-slate-600 text-sm mb-6">Join our worship services online every Sunday at 8:00 AM, 10:30 AM, and 3:00 PM (PST) directly from Malate, Manila.</p>
+            <button onclick="closeLivestreamModal()" class="px-6 py-3 rounded-full bg-jrm-navy text-white font-semibold text-sm hover:bg-jrm-royal transition-colors">Close Window</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-jrm-navy text-white px-5 py-3 rounded-xl shadow-2xl border border-jrm-gold/40 flex items-center space-x-3 text-sm font-medium">
+        <i class="fa-solid fa-circle-check text-jrm-gold"></i>
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <!-- JavaScript for Navigation & Interactivity -->
+    <script>
+        function navigateTo(pageId) {
+            // Hide all sections
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            // Show target section
+            const targetSection = document.getElementById('page-' + pageId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+            // Update desktop nav active state
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.dataset.target === pageId) {
+                    link.classList.add('text-jrm-gold');
+                    link.classList.remove('text-slate-200');
+                } else {
+                    link.classList.remove('text-jrm-gold');
+                    link.classList.add('text-slate-200');
+                }
+            });
+            // Close mobile menu if open
+            document.getElementById('mobile-menu').classList.add('hidden');
+            // Scroll smoothly to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Copy to clipboard helper using execCommand for iframe compatibility
+        function copyText(text) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Copied: ' + text);
+        }
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Livestream Modal Controls
+        function openLivestreamModal() {
+            document.getElementById('livestream-modal').classList.remove('hidden');
+        }
+        function closeLivestreamModal() {
+            document.getElementById('livestream-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
+```
