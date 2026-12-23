@@ -70,3 +70,56 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 /* ---------- Footer: quieter rhythm ---------- */
 .site-footer { position: relative; }
 .site-footer .copy { letter-spacing: 0.02em; }
+
+/* ==========================================================================
+   App tab bar (phones) and tighter Feeds cards
+   ========================================================================== */
+.tabbar { display: none; }
+
+@media (max-width: 767px) {
+  body { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px)); }
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 0.4rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
+    background: rgba(11, 27, 52, 0.92);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    backdrop-filter: saturate(160%) blur(14px);
+    border-top: 1px solid rgba(215, 180, 90, 0.35);
+    box-shadow: 0 -10px 30px rgba(4, 15, 31, 0.25);
+  }
+  .tabbar a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.35rem 0;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border-radius: 0.75rem;
+  }
+  .tabbar i { font-size: 1.1rem; }
+  .tabbar a[aria-current="page"] { color: var(--gold-strong); }
+  .tabbar a[aria-current="page"] i { transform: translateY(-1px); }
+  /* Keep the floating chat above the tab bar */
+  .float-tools { bottom: 5rem; }
+  /* Feeds cards: less padding, cleaner pills on small screens */
+  .feeds-hero { padding: 1.75rem 1.5rem; }
+  .feeds-hero .pill { white-space: normal; line-height: 1.35; text-align: left; }
+  .social-card, .action, .connect { padding: 1.25rem; }
+  .feed-head { gap: 0.75rem; }
+}
+
+@media (min-width: 768px) {
+  .tabbar { display: none; }
+  .feeds-hero .pill { white-space: normal; }
+  .feeds-hero { padding: 3rem; }
+}
