@@ -1,22 +1,20 @@
 # Jesus Reigns Ministries: Official Website
 
-Static single-page website for Jesus Reigns Ministries (JRM), Malate, Manila.
+Static website for Jesus Reigns Ministries (JRM), Malate, Manila. No build step.
 
 ## Structure
 
 ```
-index.html              The whole site (HTML, styles, and script in one file)
+index.html                 All pages (sections, switched by the URL hash)
 assets/
-  images/               Photos used on the site
-    hero-anniversary.jpg          Home page banner (40th anniversary)
-    anniversary-1986-2026.png     40th anniversary graphic
-    leader-*.jpg                  Leadership portraits
-    gallery-01..08.jpg            "JRM in Action" photo strip
-    qr-instapay.jpg               InstaPay QR code for giving
-  brand/
-    jrm-logo.png                  Logo (header, footer, favicon)
-    logo-alt.png                  Alternate logo, not currently used
+  css/site.css             Site styles (hand-written, no Tailwind)
+  js/devotions.js          Daily devotion list and daily picker
+  js/site.js               Navigation, copy buttons, livestream popup, Facebook loader
+  images/                  Photos used on the site
+  brand/                   Logos (jrm-logo.png is used in the header, footer, and favicon)
 ```
+
+Pages are chosen by the URL hash: `#home`, `#about`, `#mission-vision`, `#devotion`, `#feeds`, `#giving`.
 
 ## Running locally
 
@@ -28,26 +26,18 @@ Then visit http://localhost:8000.
 
 ## Deploying
 
-No build step. Deploy the folder as a static site (for example Cloudflare Pages,
-build command empty, output directory `/`).
+Deploy the folder as a static site (Cloudflare Pages: build command empty, output directory `/`).
 
-## Items to keep up to date
+## Updating content
 
-- **Daily devotion** (`#page-devotion`): the date and text are hard-coded for
-  one day. Update them each day or move devotions to a list.
-- **Giving details** (`#page-giving`): the BDO account number and the InstaPay
-  QR code appear in several places. Change all of them together.
-- **Service times**: listed in the home page, footer, and livestream modal.
-- **Facebook**: the timeline embed uses `facebook.com/jrmcentral`; the footer
-  link uses a different `facebook.com/share/...` URL. Confirm both point to the
-  official page.
-- **Photo gallery**: `gallery-*.jpg` files are inserted twice to make a seamless
-  loop. Add new photos to both sets.
+- **Daily devotions:** edit the `DEVOTIONS` list in `assets/js/devotions.js`. One entry is shown per day, chosen by the date in Manila time.
+- **Giving details:** the BDO account number (012806007247) appears in the giving page and the footer callout. Change all of them together. The InstaPay QR is `assets/images/qr-instapay.jpg`.
+- **Service times:** shown on the home page, in the footer, and in the livestream popup.
+- **Anniversary details:** the date and venue appear on the home page and the Feeds page.
+- **Photos:** add new gallery photos as `assets/images/gallery-NN.jpg`, then add them to both sets in the gallery marquee in `index.html`.
+- **Social links:** YouTube, Instagram, and Facebook links are in the Feeds page and the footer.
 
-## Known limitations
+## Planned
 
-- Tailwind is loaded from the Play CDN (`cdn.tailwindcss.com`), which Tailwind
-  documents as a development tool. For production, compile the CSS once and
-  ship it as a static file.
-- The "Community Worship" image on the About page is a stock photo from
-  Unsplash, not a photo of JRM. Replace it with a church photo.
+- Backend for prayer requests, event sign-ups, and admin editing (not yet built).
+- Giving is not stored on the site; donations go directly to the bank or GCash account.
