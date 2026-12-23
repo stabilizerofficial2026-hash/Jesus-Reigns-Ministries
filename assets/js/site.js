@@ -79,16 +79,33 @@
 
   // ---------- Livestream modal ----------
   const modal = document.getElementById('live-modal');
+  let liveTrigger = null;
 
-  function openLive() {
+  function openLive(event) {
+    liveTrigger = event.currentTarget;
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
     modal.querySelector('.modal-close').focus();
   }
   function closeLive() {
+    if (!modal.classList.contains('open')) return;
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (liveTrigger && typeof liveTrigger.focus === 'function') liveTrigger.focus();
   }
+  function keepLiveFocus(event) {
+    if (event.key !== 'Tab' || !modal.classList.contains('open')) return;
+    const items = Array.from(modal.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))
+      .filter(function (item) { return item.getClientRects().length > 0; });
+    if (!items.length) { event.preventDefault(); return; }
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
+  document.addEventListener('keydown', keepLiveFocus);
 
   document.querySelectorAll('[data-open-live]').forEach(function (b) {
     b.addEventListener('click', openLive);
