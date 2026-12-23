@@ -59,7 +59,8 @@
   <main id="main" tabindex="-1">
 
     <!-- ==================== PAGE: HOME ==================== -->
-    <section id="page-home" class="page active" aria-label="Home">
+    <section id="page-home" class="page active" aria-labelledby="home-title">
+      <h1 class="sr-only" id="home-title">Jesus Reigns Ministries: Full Gospel church in Malate, Manila</h1>
       <div class="hero">
         <div class="container">
           <div class="hero-frame">
@@ -573,6 +574,43 @@
       <h3 id="live-title">JRM Sunday Livestream</h3>
       <p>Join our worship services online every Sunday at 8:00 AM, 10:30 AM, and 3:00 PM (PST) directly from Malate, Manila.</p>
       <button class="btn btn-navy" type="button" data-close-live>Close Window</button>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING TOOLS ==================== -->
+  <div class="float-tools">
+    <button class="back-top" id="back-top" type="button" aria-label="Back to top" hidden>
+      <span aria-hidden="true">&uarr;</span>
+    </button>
+
+    <div class="chat-widget">
+      <section class="chat-panel" id="chat-panel" aria-labelledby="chat-title" hidden>
+        <header class="chat-head">
+          <strong id="chat-title">Chat with JRM</strong>
+          <button class="chat-close" id="chat-close" type="button" aria-label="Close chat">&times;</button>
+        </header>
+        <p class="chat-intro">Message us on our official pages. Choose where you would like to talk:</p>
+        <a class="chat-opt" href="https://m.me/jrmcentral" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-facebook-messenger"></i>
+          <span><strong>Messenger</strong><small>Message the JRM Central Facebook Page</small></span>
+        </a>
+        <a class="chat-opt" href="https://www.instagram.com/jrmcentral" target="_blank" rel="noopener noreferrer">
+          <i class="fa-brands fa-instagram"></i>
+          <span><strong>Instagram</strong><small>Send a direct message to JRM Central</small></span>
+        </a>
+        <a class="chat-opt" href="#about">
+          <i class="fa-solid fa-location-dot"></i>
+          <span><strong>Plan your visit</strong><small>Address and Sunday service times</small></span>
+        </a>
+        <button class="chat-opt" type="button" data-open-live>
+          <i class="fa-solid fa-tower-broadcast"></i>
+          <span><strong>Watch the livestream</strong><small>Join our Sunday services online</small></span>
+        </button>
+      </section>
+      <button class="chat-fab" id="chat-toggle" type="button" aria-expanded="false" aria-controls="chat-panel">
+        <i class="fa-solid fa-comments" aria-hidden="true"></i>
+        <span>Chat with us</span>
+      </button>
     </div>
   </div>
 

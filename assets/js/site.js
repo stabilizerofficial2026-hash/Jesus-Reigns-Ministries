@@ -103,6 +103,32 @@
     }
   });
 
+  // ---------- Floating chat widget and back-to-top ----------
+  const chatToggle = document.getElementById('chat-toggle');
+  const chatPanel = document.getElementById('chat-panel');
+  const chatClose = document.getElementById('chat-close');
+  const backTop = document.getElementById('back-top');
+
+  function setChat(open) {
+    chatPanel.hidden = !open;
+    chatToggle.setAttribute('aria-expanded', String(open));
+    if (open) chatPanel.querySelector('.chat-opt').focus();
+  }
+  chatToggle.addEventListener('click', function () { setChat(chatPanel.hidden); });
+  chatClose.addEventListener('click', function () { setChat(false); chatToggle.focus(); });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !chatPanel.hidden) { setChat(false); chatToggle.focus(); }
+  });
+
+  function updateBackTop() {
+    backTop.hidden = window.scrollY < 600;
+  }
+  backTop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+  window.addEventListener('scroll', updateBackTop, { passive: true });
+  updateBackTop();
+
   // ---------- Facebook timeline loading message ----------
   const fbFrame = document.querySelector('.embed iframe');
   const fbLoading = document.querySelector('.embed-loading');
