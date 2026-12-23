@@ -25,20 +25,38 @@ const DEVOTIONS = [
 (function renderDailyDevotion() {
   const card = document.getElementById('devotion-card');
   if (!card) return;
-  const now = new Date();
-  // YYYYMMDD in Manila time, used as the hash input
-  const key = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' })
-    .format(now).replace(/-/g, '');
-  let h = 0;
-  for (const ch of key) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }
-  const d = DEVOTIONS[h % DEVOTIONS.length];
 
   const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-  set('devotion-date', new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', year: 'numeric', month: 'long', day: 'numeric' }).format(now));
-  set('devotion-title', d.t);
-  set('devotion-verse-text', '\u201C' + d.v + '\u201D');
-  set('devotion-verse-ref', '\u2014 ' + d.ref);
-  set('devotion-body-1', d.b1);
-  set('devotion-body-2', d.b2);
-  set('devotion-prayer', '\u201C' + d.p + '\u201D');
+
+  function render(list) {
+    const now = new Date();
+    // YYYYMMDD in Manila time, used as the hash input
+    const key = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .format(now).replace(/-/g, '');
+    let h = 0;
+    for (const ch of key) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }
+    const d = list[h % list.length];
+
+    set('devotion-date', new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', year: 'numeric', month: 'long', day: 'numeric' }).format(now));
+    set('devotion-title', d.t);
+    set('devotion-verse-text', '\u201C' + d.v + '\u201D');
+    set('devotion-verse-ref', '\u2014 ' + d.ref);
+    set('devotion-body-1', d.b1);
+    set('devotion-body-2', d.b2);
+    set('devotion-prayer', '\u201C' + d.p + '\u201D');
+  }
+
+  // Show the built-in list at once, so the page never waits on the network.
+  render(DEVOTIONS);
+
+  // Then switch to devotions published in the database, if they can be reached.
+  if (!window.JRM_API) return;
+  window.JRM_API.fetchDevotions()
+    .then(function (rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return;
+      render(rows.map(function (r) {
+        return { t: r.title, ref: r.verse_ref, v: r.verse_text, b1: r.body_1, b2: r.body_2, p: r.prayer };
+      }));
+    })
+    .catch(function () { /* keep the built-in list */ });
 })();

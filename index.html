@@ -17,6 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/forms.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -309,6 +310,29 @@
             <p id="devotion-prayer"></p>
           </div>
         </article>
+
+        <section class="form-panel" aria-labelledby="prayer-title">
+          <span class="eyebrow">Prayer Support</span>
+          <h3 id="prayer-title">Send Us a Prayer Request</h3>
+          <p>Our pastoral team reads each request and prays for it. Your name is optional.</p>
+          <form class="form" data-form="prayer" novalidate>
+            <div class="hp" aria-hidden="true">
+              <label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+            </div>
+            <label>Name (optional)
+              <input type="text" name="name" maxlength="120" autocomplete="name">
+              <span class="field-error" data-error="name"></span>
+            </label>
+            <label>Your prayer request
+              <textarea name="request" maxlength="2000" required></textarea>
+              <span class="field-error" data-error="request"></span>
+            </label>
+            <div>
+              <button class="btn btn-navy" type="submit">Submit Prayer Request</button>
+            </div>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
       </div>
     </section>
 
@@ -324,6 +348,35 @@
           <span class="pill"><i class="fa-solid fa-star"></i> Celebrating 40 Years • 1986–2026</span>
           <span class="pill"><i class="fa-regular fa-calendar"></i> Anniversary celebration: September 13, 2026, PICC Reception Hall</span>
         </div>
+
+        <section class="form-panel" aria-labelledby="signup-title">
+          <span class="eyebrow amber">40th Anniversary</span>
+          <h3 id="signup-title">Sign Up for the September 13 Celebration</h3>
+          <p>Tell us who is coming so we can plan seating and programs at PICC Reception Hall.</p>
+          <form class="form" data-form="signup" novalidate>
+            <div class="hp" aria-hidden="true">
+              <label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+            </div>
+            <div class="form-grid">
+              <label>Full name
+                <input type="text" name="full_name" maxlength="120" required autocomplete="name">
+                <span class="field-error" data-error="full_name"></span>
+              </label>
+              <label>Phone or email
+                <input type="text" name="contact" maxlength="120" required autocomplete="tel">
+                <span class="field-error" data-error="contact"></span>
+              </label>
+            </div>
+            <label>Number of attendees
+              <input type="number" name="attendees" min="1" max="20" value="1" required>
+              <span class="field-error" data-error="attendees"></span>
+            </label>
+            <div>
+              <button class="btn btn-gold" type="submit">Reserve My Spot</button>
+            </div>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
 
         <div class="feed-head">
           <div>
@@ -619,7 +672,10 @@
     <span id="toast-msg"></span>
   </div>
 
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/backend.js" defer></script>
   <script src="assets/js/devotions.js" defer></script>
+  <script src="assets/js/forms.js" defer></script>
   <script src="assets/js/site.js" defer></script>
 </body>
 </html>
