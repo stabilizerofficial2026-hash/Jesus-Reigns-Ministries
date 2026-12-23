@@ -46,7 +46,7 @@
     loginView.hidden = true;
     appView.hidden = false;
     signOutBtn.hidden = false;
-    await Promise.all([loadPrayers(), loadSignups(), loadDevotions()]);
+    await Promise.all([loadPrayers(), loadSignups(), loadMembers(), loadDevotions()]);
   }
 
   // ----- Prayer requests -----
@@ -76,6 +76,22 @@
         '<td>' + esc(s.contact) + '</td><td>' + esc(s.attendees) + '</td><td>' + esc(s.event_slug) + '</td>' +
         '<td><button class="action danger" type="button" data-del-signup="' + esc(s.id) + '">Delete</button></td></tr>';
     }).join('') || '<tr><td colspan="6" class="muted">No sign-ups yet.</td></tr>';
+  }
+
+  // ----- Members (visitor accounts) -----
+  async function loadMembers() {
+    const { data, error } = await sb.from('members')
+      .select('id,full_name,address,email,phone,outreach,created_at')
+      .order('created_at', { ascending: false }).limit(1000);
+    if (error) return say($('#admin-msg'), 'Could not load members: ' + error.message, 'bad');
+    const members = data || [];
+    $('#member-count').textContent = '(' + members.length + ')';
+    $('#member-body').innerHTML = members.map(function (m) {
+      return '<tr><td>' + esc(fmtDate(m.created_at)) + '</td><td>' + esc(m.full_name) + '</td>' +
+        '<td>' + esc(m.address) + '</td><td>' + esc(m.email) + '</td><td>' + esc(m.phone) + '</td>' +
+        '<td>' + esc(m.outreach || '') + '</td>' +
+        '<td><button class="action danger" type="button" data-del-member="' + esc(m.id) + '">Remove</button></td></tr>';
+    }).join('') || '<tr><td colspan="7" class="muted">No members yet.</td></tr>';
   }
 
   // ----- Devotions -----
@@ -128,6 +144,14 @@
       if (error) return say(msg, 'Delete failed: ' + error.message, 'bad');
       say(msg, 'Deleted.', 'good');
       return isPrayer ? loadPrayers() : loadSignups();
+    }
+
+    if (t.dataset.delMember) {
+      if (!confirm('Remove this member record? The person can still sign in, but their details are deleted here.')) return;
+      const { error } = await sb.from('members').delete().eq('id', t.dataset.delMember);
+      if (error) return say(msg, 'Remove failed: ' + error.message, 'bad');
+      say(msg, 'Removed.', 'good');
+      return loadMembers();
     }
 
     if (t.dataset.editDevotion) {

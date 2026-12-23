@@ -39,6 +39,7 @@
         <a href="#mission-vision" data-page="mission-vision">Mission &amp; Vision</a>
         <a href="#devotion" data-page="devotion">Devotion</a>
         <a href="#feeds" data-page="feeds">Feeds &amp; Projects</a>
+        <button class="btn btn-navy btn-sm" type="button" data-auth-open>Sign in / Sign up</button>
         <a class="btn btn-gold" href="#giving" data-page="giving"><i class="fa-solid fa-heart"></i> Tithes &amp; Offering</a>
       </nav>
 
@@ -53,6 +54,7 @@
       <a href="#mission-vision" data-page="mission-vision">Mission &amp; Vision</a>
       <a href="#devotion" data-page="devotion">Daily Devotion</a>
       <a href="#feeds" data-page="feeds">JRM Feeds &amp; Projects</a>
+      <button class="btn btn-navy" type="button" data-auth-open>Sign in / Sign up</button>
       <a class="btn btn-gold" href="#giving" data-page="giving">Tithes &amp; Offering</a>
     </nav>
   </header>
@@ -349,27 +351,6 @@
           <span class="pill"><i class="fa-regular fa-calendar"></i> Anniversary celebration: September 13, 2026, PICC Reception Hall</span>
         </div>
 
-        <section class="form-panel form-account" aria-label="Sign up or sign in">
-          <form class="form" id="account-form" data-form="account" novalidate>
-            <label data-only="signup">Full name
-              <input type="text" name="full_name" maxlength="120" autocomplete="name">
-            </label>
-            <label>Email
-              <input type="email" name="email" maxlength="254" required autocomplete="email">
-            </label>
-            <label>Password
-              <input type="password" name="password" minlength="8" maxlength="72" required autocomplete="new-password">
-            </label>
-            <div>
-              <button class="btn btn-gold" type="submit">Sign up</button>
-            </div>
-            <p class="form-status" role="status" aria-live="polite"></p>
-            <div>
-              <button class="text-link-btn" id="account-toggle" type="button">Already have an account? Sign in</button>
-            </div>
-          </form>
-        </section>
-
         <div class="feed-head">        <div class="feed-head">
           <div>
             <span class="eyebrow amber">From our official Facebook Page</span>
@@ -655,6 +636,45 @@
         <i class="fa-solid fa-comments" aria-hidden="true"></i>
         <span>Chat with us</span>
       </button>
+    </div>
+  </div>
+
+  <!-- ==================== SIGN IN / SIGN UP (glass panel) ==================== -->
+  <div class="glass-backdrop" id="auth-modal" hidden>
+    <div class="glass-panel" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="glass-close" id="auth-close" type="button" aria-label="Close">&times;</button>
+      <h2 id="auth-title">Sign in</h2>
+      <div id="auth-signed-in" hidden>
+        <p>You are signed in as <strong id="auth-email"></strong>.</p>
+        <button class="btn btn-gold" id="auth-signout" type="button">Sign out</button>
+      </div>
+      <form class="form" id="account-form" novalidate>
+        <label data-only="signup">Name
+          <input type="text" name="full_name" maxlength="120" autocomplete="name">
+        </label>
+        <label data-only="signup">Address
+          <input type="text" name="address" maxlength="300" autocomplete="street-address">
+        </label>
+        <label>Email Address
+          <input type="email" name="email" maxlength="254" autocomplete="email">
+        </label>
+        <label data-only="signup">Phone Number
+          <input type="tel" name="phone" maxlength="30" autocomplete="tel">
+        </label>
+        <label data-only="signup">Outreach / Church <span class="opt">(optional)</span>
+          <input type="text" name="outreach" maxlength="120">
+        </label>
+        <label>Password <span class="opt">(at least 8 characters)</span>
+          <input type="password" name="password" maxlength="72" autocomplete="new-password">
+        </label>
+        <div>
+          <button class="btn btn-gold" type="submit">Sign up</button>
+        </div>
+        <p class="form-status" role="status" aria-live="polite"></p>
+        <div>
+          <button class="text-link-btn" id="account-toggle" type="button">Already have an account? Sign in</button>
+        </div>
+      </form>
     </div>
   </div>
 

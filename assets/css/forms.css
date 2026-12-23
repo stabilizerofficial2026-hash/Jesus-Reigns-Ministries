@@ -74,3 +74,55 @@
   cursor: pointer;
   justify-self: start;
 }
+
+/* Glass sign-in panel */
+.glass-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(11, 25, 44, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.glass-backdrop[hidden] { display: none !important; }
+.glass-panel {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 28px 24px 24px;
+  border-radius: 22px;
+  color: #fff;
+  background: rgba(11, 25, 44, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+.glass-panel h2 { margin: 0 0 14px; color: #fff; font-size: 1.5rem; }
+.glass-panel .form label { color: #fff; }
+.glass-panel .form-status { color: #e2e8f0; }
+.glass-panel .form-status.ok { color: #6ee7b7; }
+.glass-panel .form-status.err { color: #fecaca; }
+.glass-panel .text-link-btn { color: #fff; }
+.glass-panel .opt { font-weight: 400; opacity: 0.8; font-size: 0.85rem; }
+.glass-panel p { color: #e2e8f0; }
+.glass-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+body.auth-open { overflow: hidden; }
