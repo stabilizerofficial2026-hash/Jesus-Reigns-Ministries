@@ -239,7 +239,7 @@ footer{background:linear-gradient(120deg,#071426,#102b50 75%,#173d78)}footer .bo
                 <!-- Roots & Mission Arms -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-20">
                     <div class="rounded-3xl overflow-hidden shadow-2xl">
-                        <img src="assets/images/gallery-01.jpg" alt="Jesus Reigns Ministries congregation at a church gathering" class="w-full h-80 sm:h-96 object-cover">
+                        <img src="assets/images/prayer-garden.jpg" alt="JRM Prayer Garden at the JRM Altar of Worship, Malate" class="w-full h-80 sm:h-96 object-cover">
                     </div>
                     <div class="space-y-6">
                         <h3 class="font-serif text-3xl font-bold text-jrm-navy">Our Roots & Education Arm</h3>
@@ -448,28 +448,23 @@ footer{background:linear-gradient(120deg,#071426,#102b50 75%,#173d78)}footer .bo
                 </div>
 
                 <!-- Featured Devotion Card -->
-                <article class="bg-white rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-100 mb-10">
+                <article id="devotion-card" class="bg-white rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-100 mb-10">
                     <div class="flex flex-wrap items-center gap-3 text-sm text-slate-500 mb-4">
                         <span class="px-3 py-1 rounded-full bg-blue-50 text-jrm-royal font-semibold">Today's Reflection</span>
-                        <span><i class="fa-regular fa-calendar mr-1"></i> December 23, 2026</span>
+                        <span><i class="fa-regular fa-calendar mr-1"></i> <span id="devotion-date"></span></span>
                     </div>
-                    <h3 class="font-serif text-3xl font-bold text-jrm-navy mb-4">Walking in His Reign Every Day</h3>
+                    <h3 id="devotion-title" class="font-serif text-3xl font-bold text-jrm-navy mb-4"></h3>
                     <blockquote class="border-l-4 border-jrm-gold pl-5 py-2 my-6 bg-amber-50/50 rounded-r-xl italic text-slate-700 text-lg">
-                        "The Lord reigns, let the earth be glad; let the distant shores rejoice." — Psalm 97:1 (NIV)
+                        <span id="devotion-verse-text"></span>
+                        <footer class="not-italic text-sm text-slate-500 mt-2" id="devotion-verse-ref"></footer>
                     </blockquote>
                     <div class="space-y-4 text-slate-600 leading-relaxed">
-                        <p>
-                            As we reflect on 40 years of God's faithfulness in Jesus Reigns Ministries, we are reminded that true peace is not found in the absence of storms, but in the certainty of who sits on the throne.
-                        </p>
-                        <p>
-                            Today, whatever challenges lie before your family, workplace, or ministry, invite Jesus to reign over them. When Christ is at the center, our worship becomes our weapon, our discipleship bears lasting fruit, and our lives become a living testimony to our communities.
-                        </p>
+                        <p id="devotion-body-1"></p>
+                        <p id="devotion-body-2"></p>
                     </div>
                     <div class="mt-8 pt-6 border-t border-slate-100">
                         <h4 class="font-bold text-jrm-navy mb-2"><i class="fa-solid fa-hands-praying text-jrm-gold mr-2"></i> Prayer of the Day</h4>
-                        <p class="text-slate-600 italic text-sm">
-                            "Lord Jesus, we declare that You reign over our lives, our families, and the Philippines. Give us fresh strength to serve, love, and share Your Gospel with boldness today. In Jesus' name, Amen."
-                        </p>
+                        <p id="devotion-prayer" class="text-slate-600 italic text-sm"></p>
                     </div>
                 </article>
             </div>
@@ -861,6 +856,42 @@ footer{background:linear-gradient(120deg,#071426,#102b50 75%,#173d78)}footer .bo
                 document.getElementById('mobile-menu-btn').setAttribute('aria-expanded', 'false');
             }
         });
+        // Daily devotion: one entry per day, chosen by a hash of the Manila date.
+        // Same day = same devotion for every visitor; the rotation looks random.
+        const DEVOTIONS = [
+            { t: "Walking in His Reign Every Day", ref: "Psalm 97:1 (KJV)", v: "The LORD reigneth; let the earth rejoice; let the multitude of isles be glad thereof.", b1: "True peace is not found in the absence of storms, but in the certainty of who sits on the throne.", b2: "Invite Jesus to reign over your family, your work, and your plans today, and let your gladness show.", p: "Lord Jesus, we declare that You reign over our lives, our families, and the Philippines. Give us fresh strength to serve, love, and share Your Gospel with boldness today. In Jesus' name, Amen." },
+            { t: "This Is the Day", ref: "Psalm 118:24 (KJV)", v: "This is the day which the LORD hath made; we will rejoice and be glad in it.", b1: "Every morning is a gift from the Lord, even when the day looks heavy or uncertain.", b2: "Before you check your messages or your to-do list, thank God for the day He has given you.", p: "Father, thank You for this day. Help me rejoice in You, even in the ordinary moments. Amen." },
+            { t: "Strength for the Weary", ref: "Isaiah 40:31 (KJV)", v: "They that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles.", b1: "Waiting on God is not wasted time; it is where strength is renewed.", b2: "If you are tired today, bring your tiredness to the Lord and ask Him to carry what you cannot.", p: "Lord, renew my strength. Help me wait on You and not faint in the work You have given me. Amen." },
+            { t: "Do Not Be Anxious", ref: "Philippians 4:6 (KJV)", v: "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.", b1: "Anxiety asks what if; prayer brings the need to God with thanksgiving.", b2: "Name the one worry on your heart today, then give it to God in prayer and thank Him before you see the answer.", p: "Lord, I bring You my worries today. Replace my anxious thoughts with Your peace. Amen." },
+            { t: "Strong and Courageous", ref: "Joshua 1:9 (KJV)", v: "Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.", b1: "God's command to be strong rests on His promise to be with us.", b2: "Whatever you face at home, at work, or in ministry today, you do not go alone.", p: "Lord, make me strong and courageous. Thank You that You go with me wherever I go. Amen." },
+            { t: "Great Is Thy Faithfulness", ref: "Lamentations 3:22-23 (KJV)", v: "They are new every morning: great is thy faithfulness.", b1: "Yesterday's failures do not decide how God's love treats you today.", b2: "His compassions are new every morning, so you can begin again today.", p: "Thank You, Lord, for Your mercies that are new every morning. Help me receive them and walk in them. Amen." },
+            { t: "Come and Rest", ref: "Matthew 11:28 (KJV)", v: "Come unto me, all ye that labour and are heavy laden, and I will give you rest.", b1: "Jesus does not wait for us to be strong before He invites us to Him.", b2: "Take five minutes today to stop, sit quietly, and simply come to Him.", p: "Jesus, I come to You now. Give me the rest that only You can give. Amen." },
+            { t: "God's Good Plans", ref: "Jeremiah 29:11 (KJV)", v: "For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil.", b1: "Even when the path is unclear, God's thoughts toward us are thoughts of peace.", b2: "Ask Him for direction today and trust that He is working toward a good end for you.", p: "Lord, I trust Your plans for my life and my family. Lead me in peace. Amen." },
+            { t: "A Very Present Help", ref: "Psalm 46:1 (KJV)", v: "God is our refuge and strength, a very present help in trouble.", b1: "God is not distant from our trouble; He is our refuge in it.", b2: "Turn to Him first when pressure rises, before you turn to anything else.", p: "Father, You are my refuge and strength. Be present with me and with everyone I love today. Amen." },
+            { t: "Whatever You Do", ref: "Colossians 3:23 (KJV)", v: "And whatsoever ye do, do it heartily, as to the Lord, and not unto men.", b1: "Ordinary work becomes worship when it is offered to the Lord.", b2: "Whether you are teaching, cooking, working, or serving, do it today as unto Him.", p: "Lord, let my work today be an offering to You. Help me serve with all my heart. Amen." },
+            { t: "Cast Your Care", ref: "1 Peter 5:7 (KJV)", v: "Casting all your care upon him; for he careth for you.", b1: "You are not carrying your burdens alone; God already cares for you.", b2: "Write down the care you are holding onto and hand it over to Him.", p: "Lord, I cast my cares on You, because You care for me. Amen." },
+            { t: "Enter with Thanksgiving", ref: "Psalm 100:4 (KJV)", v: "Enter into his gates with thanksgiving, and into his courts with praise: be thankful unto him, and bless his name.", b1: "Thanksgiving opens the door to God's presence before we ask for anything.", b2: "Start your prayers today by naming three things you are thankful for.", p: "Thank You, Lord, for Your goodness. Let praise fill my heart today. Amen." },
+            { t: "Faith in the Unseen", ref: "Hebrews 11:1 (KJV)", v: "Now faith is the substance of things hoped for, the evidence of things not seen.", b1: "Faith is confidence in what God has promised, even before we see it.", b2: "Think of one promise you are waiting on, and thank God that He is already at work.", p: "Lord, increase my faith. Help me trust You for what I cannot yet see. Amen." },
+            { t: "Abiding in the Vine", ref: "John 15:5 (KJV)", v: "I am the vine, ye are the branches: He that abideth in me, and I in him, the same bringeth forth much fruit.", b1: "Fruitfulness comes from staying connected to Jesus, not from striving alone.", b2: "Spend time in His Word today and let Him shape what you produce this week.", p: "Jesus, I abide in You. Let Your life flow through me and bear fruit for Your glory. Amen." },
+            { t: "Trust in the Lord", ref: "Proverbs 3:5-6 (KJV)", v: "Trust in the LORD with all thine heart; and lean not unto thine own understanding.", b1: "We do not have to understand the whole road to trust the One who walks it with us.", b2: "Lean on God's wisdom today, not just your own, and ask Him to direct your steps.", p: "Lord, I trust You with all my heart. Direct my paths today. Amen." }
+        ];
+        (function renderDailyDevotion() {
+            const now = new Date();
+            const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
+            const key = parts.map(p => p.value).join('');
+            let h = 0;
+            for (const ch of key) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }
+            const d = DEVOTIONS[h % DEVOTIONS.length];
+            const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+            set('devotion-date', new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', year: 'numeric', month: 'long', day: 'numeric' }).format(now));
+            set('devotion-title', d.t);
+            set('devotion-verse-text', '"' + d.v + '"');
+            set('devotion-verse-ref', '— ' + d.ref);
+            set('devotion-body-1', d.b1);
+            set('devotion-body-2', d.b2);
+            set('devotion-prayer', '"' + d.p + '"');
+        })();
+
         const initialPage = location.hash.slice(1);
         if (initialPage && document.getElementById('page-' + initialPage)) navigateTo(initialPage);
     </script>
