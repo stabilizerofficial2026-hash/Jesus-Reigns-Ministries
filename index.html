@@ -34,6 +34,31 @@
             }
         }
     </script>
+    <style id="jrm-premium-ui">
+:root{color-scheme:light;--jrm-ink:#09172b;--jrm-navy:#0b1b34;--jrm-blue:#173d78;--jrm-gold:#d7b45a;--jrm-ivory:#fbf8f1}
+html{scroll-padding-top:5.5rem}body{background:var(--jrm-ivory);color:#263246}::selection{background:var(--jrm-gold);color:var(--jrm-ink)}
+a,button{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--jrm-gold);outline-offset:3px}
+.glass-nav{background:linear-gradient(105deg,rgba(7,20,39,.97),rgba(16,42,78,.95));border-bottom:1px solid rgba(215,180,90,.28);box-shadow:0 12px 35px rgba(4,15,31,.18)}
+header .h-20{height:5.5rem}header img{border:1px solid rgba(215,180,90,.55);box-shadow:0 5px 22px rgba(0,0,0,.22)}
+.nav-link{position:relative}.nav-link:after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;background:var(--jrm-gold);transform:scaleX(0);transform-origin:left;transition:transform .22s ease}.nav-link:hover:after,.nav-link[aria-current=page]:after{transform:scaleX(1)}
+main{background:radial-gradient(ellipse at 50% 0,rgba(215,180,90,.08),transparent 45%),var(--jrm-ivory)}
+.page-section{animation:fadeIn .35s ease both}.page-section h2,.page-section h3{letter-spacing:-.025em}
+.page-section .rounded-2xl,.page-section .rounded-3xl{transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+.page-section .shadow-xl,.page-section .shadow-2xl{box-shadow:0 18px 50px rgba(10,25,48,.10)}.page-section .border-slate-100{border-color:#e9e3d7}
+.page-section .bg-white{background:linear-gradient(145deg,#fff 0%,#fdfbf6 100%)}.page-section button:not(.nav-link){transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
+.page-section button:hover{filter:saturate(1.08)}.page-section button:active{transform:translateY(1px)}
+.page-section .bg-gradient-to-r{background-image:linear-gradient(118deg,#0a1a32 0%,#153b73 58%,#244d88 100%)}
+.page-section .text-jrm-gold{color:#d9b85f}.page-section .bg-jrm-gold{background-color:#dfbd68}.page-section .rounded-3xl{border-radius:1.5rem}.page-section img{max-width:100%}
+#page-home>div:first-child{background:radial-gradient(ellipse at 50% 0%,#1c4278 0%,#0b1b34 66%)}
+#page-home>div:first-child>div>div:first-child{border:1px solid rgba(215,180,90,.35);box-shadow:0 25px 65px rgba(0,0,0,.3)}
+#page-home>div:first-child img{width:100%;max-height:clamp(260px,54vw,620px);object-fit:cover}
+#mobile-menu{background:linear-gradient(145deg,#09172b,#153b73);border-top:1px solid rgba(215,180,90,.35)}#mobile-menu button{min-height:46px}
+footer{background:linear-gradient(120deg,#071426,#102b50 75%,#173d78)}footer .border-t{border-color:rgba(215,180,90,.22)}
+#toast{max-width:calc(100vw - 2rem)}#livestream-modal{overscroll-behavior:contain}
+@media(min-width:1024px){.page-section .hover\:-translate-y-1:hover{transform:translateY(-5px);box-shadow:0 22px 48px rgba(10,25,48,.15)}}
+@media(max-width:640px){header .h-20{height:4.75rem}header img{width:3.25rem;height:3.25rem}header .font-serif{font-size:1rem}#page-home>div:first-child>div{padding-top:1.25rem;padding-bottom:4rem}#page-home .rounded-3xl{border-radius:1.15rem}#page-home .py-20{padding-top:3.5rem;padding-bottom:3.5rem}.page-section h2{line-height:1.15}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
     <style>
         /* Custom subtle animations and utilities */
         .page-section {
@@ -81,7 +106,7 @@
                 </nav>
 
                 <!-- Mobile Menu Button -->
-                <button id="mobile-menu-btn" class="lg:hidden text-white p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="Toggle Menu">
+                <button id="mobile-menu-btn" class="lg:hidden text-white p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="Toggle Menu" aria-controls="mobile-menu" aria-expanded="false">
                     <i class="fa-solid fa-bars text-2xl"></i>
                 </button>
             </div>
@@ -628,6 +653,8 @@
             });
             // Close mobile menu if open
             document.getElementById('mobile-menu').classList.add('hidden');
+            document.getElementById('mobile-menu-btn').setAttribute('aria-expanded', 'false');
+            if (history.replaceState) history.replaceState(null, '', '#' + pageId);
             // Scroll smoothly to top
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -635,7 +662,9 @@
         // Mobile menu toggle
         document.getElementById('mobile-menu-btn').addEventListener('click', () => {
             const menu = document.getElementById('mobile-menu');
+            const isOpen = !menu.classList.contains('hidden');
             menu.classList.toggle('hidden');
+            document.getElementById('mobile-menu-btn').setAttribute('aria-expanded', String(!isOpen));
         });
 
         // Copy to clipboard helper using execCommand for iframe compatibility
@@ -643,10 +672,14 @@
             const tempInput = document.createElement('input');
             tempInput.value = text;
             document.body.appendChild(tempInput);
+            tempInput.setAttribute('readonly', '');
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
             tempInput.select();
-            document.execCommand('copy');
+            let copied = false;
+            try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
             document.body.removeChild(tempInput);
-            showToast('Copied: ' + text);
+            showToast(copied ? 'Copied: ' + text : 'Copy unavailable. Please copy manually: ' + text);
         }
 
         // Toast notification
@@ -662,11 +695,23 @@
 
         // Livestream Modal Controls
         function openLivestreamModal() {
-            document.getElementById('livestream-modal').classList.remove('hidden');
+            const modal = document.getElementById('livestream-modal');
+            modal.classList.remove('hidden');
+            modal.setAttribute('role', 'dialog');
+            modal.setAttribute('aria-modal', 'true');
+            modal.setAttribute('aria-label', 'JRM Sunday Livestream');
+            modal.querySelector('button').focus();
         }
-        function closeLivestreamModal() {
-            document.getElementById('livestream-modal').classList.add('hidden');
-        }
+        function closeLivestreamModal() { document.getElementById('livestream-modal').classList.add('hidden'); }
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                closeLivestreamModal();
+                document.getElementById('mobile-menu').classList.add('hidden');
+                document.getElementById('mobile-menu-btn').setAttribute('aria-expanded', 'false');
+            }
+        });
+        const initialPage = location.hash.slice(1);
+        if (initialPage && document.getElementById('page-' + initialPage)) navigateTo(initialPage);
     </script>
 </body>
 </html>
