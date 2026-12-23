@@ -472,14 +472,16 @@ main { flex: 1; padding-top: var(--header-h); }
 .embed-col { max-width: 540px; margin: 0 auto 3.5rem; }
 .embed {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   padding: 0.5rem;
   background: #fff;
   border: 1px solid rgba(215, 180, 90, 0.4);
   border-radius: 1.5rem;
   box-shadow: var(--shadow);
 }
-.embed iframe { position: relative; z-index: 1; display: block; width: 100%; height: clamp(520px, 78vh, 850px); border: 0; background: transparent; }
+/* Tall enough to show the whole Facebook timeline without cropping the posts */
+.embed iframe { position: relative; z-index: 1; display: block; width: 100%; height: 1000px; max-width: 100%; border: 0; background: transparent; }
+.social-card iframe { overflow: visible; }
 .embed-loading {
   position: absolute;
   inset: 0;
