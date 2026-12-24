@@ -19,6 +19,7 @@
   const searchInput = $('bible-search');
   const cache = new Map();
   let translationEntries = [];
+  let allTranslationEntries = [];
   let bibleSb = null;
   let bibleUser = null;
   let highlightRows = [];
@@ -92,7 +93,10 @@
         return rank(lang(a)) - rank(lang(b)) || a.label.localeCompare(b.label);
       });
       translationEntries = entries;
-      entries.forEach(entry => translationSelect.appendChild(option(entry.label, entry.key)));
+      allTranslationEntries = entries.slice();
+      renderTranslationOptions('');
+      const translationSearch = $('bible-translation-search');
+      if (translationSearch) translationSearch.addEventListener('input', () => renderTranslationOptions(translationSearch.value));
       initBibleHighlights();
       if (!entries.length) throw new Error('No public-domain or approved Bible translations were found.');
       selected = entries[0];
@@ -116,6 +120,30 @@
       setStatus('The Bible reader could not connect. Please refresh and try again.');
       reading.innerHTML = '<p class="bible-placeholder">Scripture could not be loaded right now. Please try again later.</p>';
       console.error('JRM Bible reader:', error);
+    }
+  }
+
+  function renderTranslationOptions(query) {
+    const q = String(query || '').trim().toLocaleLowerCase();
+    const filtered = !q ? allTranslationEntries : allTranslationEntries.filter(e =>
+      e.label.toLocaleLowerCase().includes(q) ||
+      String(e.data.language || e.data.languageEnglishName || '').toLocaleLowerCase().includes(q) ||
+      String(e.data.abbreviation || '').toLocaleLowerCase().includes(q)
+    );
+    const current = selected && selected.key;
+    translationSelect.innerHTML = '';
+    if (!filtered.length) {
+      translationSelect.appendChild(option('No openly licensed match — try another search', ''));
+      translationSelect.disabled = true;
+      return;
+    }
+    translationSelect.disabled = false;
+    filtered.forEach(entry => translationSelect.appendChild(option(entry.label,entry.key)));
+    const chosen = filtered.find(e => e.key === current) || filtered[0];
+    translationSelect.value = chosen.key;
+    if (!filtered.some(e => e.key === current) && selected) {
+      selected = chosen;
+      loadBooks();
     }
   }
 
