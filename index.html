@@ -634,17 +634,34 @@
         <section class="panel jrm-giving-form" aria-labelledby="giving-form-title">
           <div class="section-head compact"><span class="eyebrow">Giving Reference</span><h3 id="giving-form-title">Submit Your Tithes &amp; Offering</h3>
             <p>Enter your amount and payment method. Donor details and transaction reference are optional. This form records your submission; it does not process or automatically verify bank payments.</p></div>
-          <form id="donation-form" class="auth-form" novalidate>
-            <label class="auth-field"><span class="lbl">Amount (PHP)</span><span class="auth-input"><input name="amount" type="number" min="1" max="10000000" step="0.01" inputmode="decimal" placeholder="Enter amount" required></span></label>
-            <label class="auth-field"><span class="lbl">Donor information</span><select name="donor_mode"><option value="anonymous">Anonymous donor</option><option value="named">Include my name (optional)</option><option value="none">No donor / sender name</option></select></label>
-            <div id="donor-details" hidden>
-              <label class="auth-field"><span class="lbl">Name (optional)</span><span class="auth-input"><input name="donor_name" maxlength="120" placeholder="Donor name"></span></label>
-              <label class="auth-field"><span class="lbl">Email (optional)</span><span class="auth-input"><input name="donor_email" type="email" maxlength="254" placeholder="Email for your reference"></span></label>
+          <form id="donation-form" class="auth-form giving-form" novalidate>
+            <div class="giving-form-intro"><span class="giving-form-step">YOUR GIFT • YOUR PURPOSE</span><h4>Every gift helps move the mission forward.</h4><p>Complete the details below, then choose your payment method when you're ready.</p></div>
+            <div class="giving-form-grid">
+              <label class="auth-field giving-field giving-field-wide"><span class="lbl"><i class="fa-solid fa-heart"></i> What is your giving for? <em class="opt">Required</em></span>
+                <select name="giving_purpose" id="giving-purpose" required>
+                  <option value="" selected disabled>Select a giving purpose</option>
+                  <option value="Tithes">Tithes</option>
+                  <option value="General Offering">General Offering</option>
+                  <option value="Missions &amp; Evangelism">Missions &amp; Evangelism</option>
+                  <option value="Church Building &amp; Facilities">Church Building &amp; Facilities</option>
+                  <option value="Education &amp; Scholarships">Education &amp; Scholarships</option>
+                  <option value="Feeding &amp; Community Outreach">Feeding &amp; Community Outreach</option>
+                  <option value="Relief &amp; Benevolence">Relief &amp; Benevolence</option>
+                  <option value="Other">Other / Special Purpose</option>
+                </select>
+              </label>
+              <label class="auth-field giving-field giving-field-wide" id="giving-purpose-other-wrap" hidden><span class="lbl">Please specify your purpose</span><span class="auth-input"><input name="giving_purpose_other" maxlength="120" placeholder="Describe your special giving purpose"></span></label>
+              <label class="auth-field giving-field"><span class="lbl"><i class="fa-solid fa-peso-sign"></i> Amount (PHP)</span><span class="auth-input"><input name="amount" type="number" min="1" max="10000000" step="0.01" inputmode="decimal" placeholder="e.g. 500.00" required></span></label>
+              <label class="auth-field giving-field"><span class="lbl"><i class="fa-solid fa-user"></i> Donor information</span><select name="donor_mode"><option value="anonymous">Give anonymously</option><option value="named">Include my name (optional)</option><option value="none">No donor / sender name</option></select></label>
+              <div id="donor-details" class="giving-field giving-field-wide" hidden>
+                <label class="auth-field"><span class="lbl">Name (optional)</span><span class="auth-input"><input name="donor_name" maxlength="120" placeholder="Donor name"></span></label>
+                <label class="auth-field"><span class="lbl">Email (optional)</span><span class="auth-input"><input name="donor_email" type="email" maxlength="254" placeholder="Email for your reference"></span></label>
+              </div>
+              <label class="auth-field giving-field giving-field-wide"><span class="lbl"><i class="fa-solid fa-receipt"></i> Transaction / receipt reference <em class="opt">(optional)</em></span><span class="auth-input"><input name="receipt_reference" maxlength="120" placeholder="Enter reference number if available"></span></label>
             </div>
             <input type="hidden" name="payment_method" id="donation-payment-method" value="">
-            <label class="auth-field"><span class="lbl">Transaction / receipt reference <em class="opt">(optional)</em></span><span class="auth-input"><input name="receipt_reference" maxlength="120" placeholder="Enter reference number if available"></span></label>
-            <p class="note">Donor name and transaction reference may be left blank. No receipt image upload is required.</p>
-            <button class="auth-submit" type="submit" id="donation-send">Send</button>
+            <div class="giving-form-footnote"><i class="fa-solid fa-shield-heart"></i><span>Your details are used to record this giving submission. Bank or e-wallet payments are not processed or automatically verified by this form. Donor name and transaction reference are optional.</span></div>
+            <button class="auth-submit giving-submit" type="submit" id="donation-send"><i class="fa-solid fa-paper-plane"></i> Continue to Payment</button>
             <p class="form-status" id="donation-status" role="status" aria-live="polite"></p>
           </form>
           <section id="donation-scan-step" hidden aria-live="polite">
@@ -661,6 +678,11 @@
             <button class="btn btn-ghost btn-sm" type="button" id="donation-new">Make another submission</button>
           </section>
         </section>
+
+        <aside class="giving-scripture" aria-label="Bible verse about giving">
+          <div class="giving-scripture-mark"><i class="fa-solid fa-book-bible" aria-hidden="true"></i></div>
+          <div><span class="giving-form-step">A WORD TO ENCOURAGE YOU</span><blockquote>“Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.”</blockquote><strong>2 Corinthians 9:7 · KJV</strong><p>Thank you for partnering with the ministry. May your generosity help share Christ's love, strengthen families, and bless communities.</p></div>
+        </aside>
 
         <div class="causes-block">
           <div class="section-head">
@@ -890,6 +912,6 @@
   <script src="assets/js/journal.js?v=20261224b" defer></script>
   <script src="assets/js/account.js?v=20261224f" defer></script>
   <script src="assets/js/site.js?v=20261224e" defer></script>
-  <script src="assets/js/donations.js?v=20261224b" defer></script>
+  <script src="assets/js/donations.js?v=20261224c" defer></script>
 </body>
 </html>
