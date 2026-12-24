@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="assets/css/site.css?v=20261224c">
   <link rel="stylesheet" href="assets/css/forms.css?v=20261224c">
-  <link rel="stylesheet" href="assets/css/premium.css?v=20261224q">
+  <link rel="stylesheet" href="assets/css/premium.css?v=20261224r">
 
   <style>
     .jrm-live-chat{margin:18px 0 14px;text-align:left}.jrm-live-chat h3{font-size:1.05rem;margin:0 0 6px;color:inherit}.jrm-live-chat>p{font-size:.88rem;line-height:1.5;opacity:.8;margin:0 0 12px}.jrm-chat-thread{display:flex;flex-direction:column;gap:9px;max-height:280px;overflow:auto;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:rgba(15,23,42,.04);margin-bottom:12px}.jrm-chat-empty{font-size:.88rem;opacity:.7;margin:0}.jrm-chat-bubble{max-width:88%;padding:9px 12px;border-radius:13px;background:#e2e8f0;color:#0f172a;align-self:flex-start;overflow-wrap:anywhere}.jrm-chat-bubble.mine{align-self:flex-end;background:#0b192c;color:#fff}.jrm-chat-bubble strong{display:block;font-size:.72rem;opacity:.72;margin-bottom:3px}.jrm-chat-bubble time{display:block;font-size:.68rem;opacity:.65;margin-top:5px}.jrm-live-chat .auth-form{margin:0}
@@ -51,6 +51,38 @@
         <a class="btn btn-gold" href="#giving" data-page="giving"><i class="fa-solid fa-heart"></i> Tithes &amp; Offering</a>
       </nav>
 
+      <div class="header-tools" aria-label="World clock and notifications">
+        <div class="world-clock">
+          <span class="clock-label"><i class="fa-regular fa-clock" aria-hidden="true"></i> WORLD TIME</span>
+          <div class="clock-current"><strong id="header-clock-time">--:--:--</strong><span id="header-clock-date">---</span></div>
+          <label class="sr-only" for="world-clock-zone">Choose a country time zone</label>
+          <select id="world-clock-zone" aria-label="Choose a country time zone">
+            <option value="Asia/Manila">Manila · Philippines</option>
+            <option value="America/New_York">New York · USA</option>
+            <option value="America/Los_Angeles">Los Angeles · USA</option>
+            <option value="America/Chicago">Chicago · USA</option>
+            <option value="Asia/Shanghai">China · Beijing</option>
+            <option value="Asia/Singapore">Singapore</option>
+            <option value="Europe/London">London · UK</option>
+            <option value="Asia/Tokyo">Tokyo · Japan</option>
+            <option value="Asia/Dubai">Dubai · UAE</option>
+            <option value="Australia/Sydney">Sydney · Australia</option>
+          </select>
+        </div>
+        <div class="header-notifications">
+          <button type="button" class="notification-toggle" id="notification-toggle" aria-label="Open notifications" aria-expanded="false" aria-controls="notification-panel">
+            <i class="fa-regular fa-bell" aria-hidden="true"></i><span class="notification-dot" aria-hidden="true"></span>
+          </button>
+          <div class="notification-panel" id="notification-panel" hidden>
+            <div class="notification-panel-head"><strong>Notifications</strong><span>JRM updates</span></div>
+            <a href="#devotion" data-page="devotion"><i class="fa-solid fa-book-open"></i><span><strong>Daily Devotion</strong><small>Open today's scripture and reflection.</small></span></a>
+            <a href="#feeds" data-page="feeds"><i class="fa-solid fa-newspaper"></i><span><strong>Ministry News &amp; Updates</strong><small>View announcements, posts and projects.</small></span></a>
+            <a href="#journal" data-page="journal"><i class="fa-solid fa-calendar-check"></i><span><strong>My Reminders</strong><small>Review your saved church activity reminders.</small></span></a>
+            <button type="button" id="notification-enable"><i class="fa-regular fa-bell"></i><span><strong>Enable browser notifications</strong><small id="notification-permission-text">Allow reminders while this website is open.</small></span></button>
+            <p class="notification-footnote">Personal activity reminders can notify you while the website is open. Push alerts while the browser is closed require a separate push service.</p>
+          </div>
+        </div>
+      </div>
       <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
@@ -1024,7 +1056,7 @@
   <script src="assets/js/forms.js?v=20261224c" defer></script>
   <script src="assets/js/journal.js?v=20261224b" defer></script>
   <script src="assets/js/account.js?v=20261224f" defer></script>
-  <script src="assets/js/site.js?v=20261224h" defer></script>
+  <script src="assets/js/site.js?v=20261224i" defer></script>
   <script src="assets/js/donations.js?v=20261224d" defer></script>
   <script src="assets/js/store.js?v=20261224c" defer></script>
 </body>
