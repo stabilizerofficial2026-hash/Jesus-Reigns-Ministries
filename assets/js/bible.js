@@ -39,7 +39,7 @@
     return node;
   }
   function setStatus(text) { status.textContent = text; }
-  function gbLicenseOpen(t) { return /public domain|\\bGPL\\b/i.test(t && t.distribution_license || ''); }
+  function gbLicenseOpen(t) { return /public domain|\bGPL\b/i.test(t && t.distribution_license || ''); }
   function aoLicenseOpen(t) {
     const l = t && t.license;
     return !!(l && (l.publicDomain === true || (l.commercialUse === 'allowed' && l.derivatives === 'allowed')));
@@ -57,12 +57,30 @@
       aoTranslations = Array.isArray(aoData.translations) ? aoData.translations : [];
       const kjv = gbTranslations.kjv;
       const tagalog = gbTranslations.tagalog;
-      const cebuano = aoTranslations.find(t => /cebuano/i.test(t.languageEnglishName || t.languageName || '') && aoLicenseOpen(t));
       translationSelect.innerHTML = '';
       const entries = [];
       if (kjv && gbLicenseOpen(kjv)) entries.push({ key:'gb:kjv', label:'English — King James Version (KJV)', data:kjv, source:'gb' });
       if (tagalog && gbLicenseOpen(tagalog)) entries.push({ key:'gb:tagalog', label:'Tagalog — Ang Dating Biblia (1905)', data:tagalog, source:'gb' });
-      if (cebuano) entries.push({ key:'ao:' + cebuano.id, label:'Bisaya / Cebuano — ' + (cebuano.shortName || cebuano.englishName || cebuano.name), data:cebuano, source:'ao' });
+
+      // Add every AO Lab translation whose machine-readable license explicitly
+      // permits redistribution (public domain) or both commercial use and derivatives.
+      // This intentionally excludes copyrighted/unclear-license editions.
+      const openAo = aoTranslations.filter(aoLicenseOpen).sort((a,b) => {
+        const languageA = a.languageEnglishName || a.languageName || '';
+        const languageB = b.languageEnglishName || b.languageName || '';
+        return languageA.localeCompare(languageB) ||
+          String(a.englishName || a.shortName || a.name || a.id).localeCompare(String(b.englishName || b.shortName || b.name || b.id));
+      });
+      openAo.forEach(t => {
+        const language = t.languageEnglishName || t.languageName || t.language || 'Other language';
+        const version = t.shortName || t.englishName || t.name || t.id;
+        entries.push({
+          key:'ao:' + t.id,
+          label:language + ' — ' + version + (t.abbreviation ? ' (' + t.abbreviation + ')' : ''),
+          data:t,
+          source:'ao'
+        });
+      });
       entries.forEach(entry => translationSelect.appendChild(option(entry.label, entry.key)));
       if (!entries.length) throw new Error('No public-domain or approved Bible translations were found.');
       selected = entries[0];
