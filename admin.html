@@ -68,6 +68,7 @@
     <section id="app-view" hidden>
       <div class="tabs" role="tablist">
         <button type="button" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+        <button type="button" role="tab" data-tab="community" aria-selected="false">Community moderation</button>
         <button type="button" role="tab" data-tab="prayers" aria-selected="false">Prayer requests</button>
         <button type="button" role="tab" data-tab="signups" aria-selected="false">Event sign-ups</button>
         <button type="button" role="tab" data-tab="members" aria-selected="false">Members</button>
@@ -93,6 +94,14 @@
       <p class="msg" id="admin-msg" role="status"></p>
       <div id="admin-alert" class="card" style="padding:12px;border-color:#d6a84f;background:#fffbeb" hidden role="status" aria-live="polite"></div>
 
+      <section class="card" data-panel="community" hidden>
+        <h2>Community post moderation <span class="muted" id="community-post-count"></span></h2>
+        <p class="muted">Review member submissions before publishing. Approved posts become visible in the community feed; declined posts remain unpublished.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Submitted</th><th>Member</th><th>Type</th><th>Post</th><th>Review</th></tr></thead>
+          <tbody id="community-post-body"></tbody>
+        </table></div>
+      </section>
       <section class="card" data-panel="prayers">
         <h2>Prayer requests <span class="muted" id="prayer-count"></span></h2>
         <div class="table-wrap"><table>
@@ -184,6 +193,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/config.js?v=20261224c"></script>
-  <script src="assets/js/admin.js?v=20261224j"></script>
+  <script src="assets/js/admin.js?v=20261224k"></script>
 </body>
 </html>
