@@ -65,6 +65,4 @@ jobs:
           git add assets/css/premium.css assets/js/community.js index.html service-worker.js
           git commit -m "Prepare JRM member profile improvements for review"
           git push origin "$BRANCH"
-          gh pr create --base main --head "$BRANCH" \\
-            --title "Review: JRM member profile improvements" \\
-            --body "This PR applies the four-file update from the uploaded jrm-profile-rebuild.zip / patch. It adds member profile Info, Posts, and Groups tabs, removes the self-declared giving display, updates the Facebook link, and refreshes cache versions. The ZIP archive was path-validated and the patch was dry-run checked before application. This PR does not deploy until merged into main."
+          gh pr create --base main --head "$BRANCH" --title "Review: JRM member profile improvements" --body "This PR applies the four-file update from the uploaded jrm-profile-rebuild.zip / patch. It adds member profile Info, Posts, and Groups tabs, removes the self-declared giving display, updates the Facebook link, and refreshes cache versions. The ZIP archive was path-validated and the patch was dry-run checked before application. This PR does not deploy until merged into main."
