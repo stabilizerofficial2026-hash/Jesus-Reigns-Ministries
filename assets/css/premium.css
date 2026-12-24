@@ -953,3 +953,27 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 .install-app-button:focus-visible{outline:3px solid #e8c76f;outline-offset:3px}
 @media(max-width:760px){.header-tools{gap:5px}.install-app-button{min-height:33px;padding:0 8px;gap:5px;font-size:.58rem}.install-app-button i{font-size:.72rem}}
 @media(max-width:390px){.install-app-button{width:32px;min-width:32px;padding:0;border-radius:9px}.install-app-button span{display:none}.install-app-button i{font-size:.85rem}}
+
+
+/* Mobile app: eliminate the header-to-home seam and fit the hero to the viewport. */
+@media (max-width: 767px) {
+  :root { --header-h: 58px; }
+  .site-header { border-bottom: 0 !important; box-shadow: 0 5px 18px rgba(4,15,31,.12); }
+  .header-inner { min-height: 58px !important; }
+  main { padding-top: 58px !important; }
+  #page-home.page.active { padding-top: 0 !important; }
+  #page-home .hero { margin-top: 0 !important; padding-top: 0 !important; }
+  #page-home .hero > .container { width: 100%; max-width: none; padding-left: 0; padding-right: 0; }
+  #page-home .hero-frame { border: 0; border-radius: 0; box-shadow: none; }
+  #page-home .hero-frame img { width: 100%; height: auto; max-height: none; object-fit: contain; }
+  #page-home .home-store-showcase,
+  #page-home .hero-text { width: calc(100% - 24px); margin-left: auto; margin-right: auto; }
+  #page-home .hero-text { margin-top: 1.25rem; }
+  #page-home .highlights { margin-top: -2rem; }
+  .page.active:not(#page-home) { padding-top: 1.25rem !important; }
+}
+@media (max-width: 380px) {
+  .brand-name { font-size: .82rem !important; }
+  .brand-sub { font-size: .49rem !important; letter-spacing: .08em !important; }
+  .header-inner { gap: 5px !important; }
+}
