@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
                     Intent pickerIntent = params.createIntent();
                     startActivityForResult(pickerIntent, FILE_CHOOSER_REQUEST_CODE);
                     return true;
-                } catch (ActivityNotFoundException | RuntimeException error) {
+                } catch (RuntimeException error) {
                     filePathCallback = null;
                     callback.onReceiveValue(null);
                     return false;
