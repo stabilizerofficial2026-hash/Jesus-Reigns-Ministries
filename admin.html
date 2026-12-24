@@ -67,6 +67,7 @@
         <button type="button" role="tab" data-tab="members" aria-selected="false">Members</button>
         <button type="button" role="tab" data-tab="messages" aria-selected="false">Messages</button>
         <button type="button" role="tab" data-tab="devotions" aria-selected="false">Devotions</button>
+        <button type="button" role="tab" data-tab="donations" aria-selected="false">Giving submissions</button>
       </div>
       <p class="msg" id="admin-msg" role="status"></p>
 
@@ -139,11 +140,20 @@
           <tbody id="devotion-body"></tbody>
         </table></div>
       </section>
+
+      <section class="card" data-panel="donations" hidden>
+        <h2>Giving submissions <span class="muted" id="donation-count"></span></h2>
+        <p class="muted">These are donor-submitted references, not automatic bank confirmations. Verify transfers independently before marking them confirmed.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Received</th><th>Donor</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status / Action</th></tr></thead>
+          <tbody id="donation-body"></tbody>
+        </table></div>
+      </section>
     </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/config.js?v=20261224c"></script>
-  <script src="assets/js/admin.js?v=20261224d"></script>
+  <script src="assets/js/admin.js?v=20261224f"></script>
 </body>
 </html>
