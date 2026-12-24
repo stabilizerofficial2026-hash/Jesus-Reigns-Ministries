@@ -56,17 +56,24 @@
       </button>
     </div>
 
-    <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
-      <a href="#home" data-page="home">Home</a>
-      <a href="#about" data-page="about">About &amp; Leadership</a>
-      <a href="#mission-vision" data-page="mission-vision">Mission &amp; Vision</a>
-      <a href="#devotion" data-page="devotion">Daily Devotion</a>
-      <a href="#bible" data-page="bible">Holy Bible</a>
-      <a href="#journal" data-page="journal">My Journal &amp; Reminders</a>
-      <a href="#store" data-page="store">JRM Store</a>
-      <a href="#feeds" data-page="feeds">JRM Feeds &amp; Projects</a>
-      <button class="btn btn-navy" type="button" data-auth-open>Sign in / Sign up</button>
-      <a class="btn btn-gold" href="#giving" data-page="giving">Tithes &amp; Offering</a>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Main pages">
+      <div class="menu-links-primary" aria-label="Main destinations">
+        <a href="#home" data-page="home"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></a>
+        <a href="#store" data-page="store"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>Holy Store</span></a>
+        <a href="#bible" data-page="bible"><i class="fa-solid fa-book-bible" aria-hidden="true"></i><span>Holy Bible</span></a>
+        <a href="#devotion" data-page="devotion"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Daily Devotion</span></a>
+        <a href="#journal" data-page="journal"><i class="fa-solid fa-book-open-reader" aria-hidden="true"></i><span>Journal &amp; Reminders</span></a>
+        <a href="#giving" data-page="giving"><i class="fa-solid fa-heart" aria-hidden="true"></i><span>Tithes &amp; Offering</span></a>
+      </div>
+      <div class="menu-links-secondary" aria-label="More about the ministry">
+        <span class="menu-section-label">Explore the ministry</span>
+        <a href="#about" data-page="about"><i class="fa-solid fa-church" aria-hidden="true"></i><span>About &amp; Leadership</span></a>
+        <a href="#mission-vision" data-page="mission-vision"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>Mission &amp; Vision</span></a>
+        <a href="#feeds" data-page="feeds"><i class="fa-solid fa-newspaper" aria-hidden="true"></i><span>Feeds &amp; Projects</span></a>
+      </div>
+      <div class="menu-account-actions">
+        <button class="btn btn-navy" type="button" data-auth-open><i class="fa-solid fa-user" aria-hidden="true"></i> Sign in / Sign up</button>
+      </div>
     </nav>
   </header>
 
