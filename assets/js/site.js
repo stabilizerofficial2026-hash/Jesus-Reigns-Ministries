@@ -189,7 +189,7 @@
   }
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/service-worker.js').catch(function (error) {
+      navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' }).then(function (registration) {\n        registration.update().catch(function () {});\n        window.setInterval(function () { registration.update().catch(function () {}); }, 5 * 60 * 1000);\n      }).catch(function (error) {
         console.warn('JRM offline support could not be registered:', error);
       });
     });
