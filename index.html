@@ -664,7 +664,10 @@
           <button class="btn btn-gold" type="button" data-auth-open>Sign in / Create account</button>
         </div>
         <div id="community-app" hidden>
-          <section class="community-panel profile-panel">
+          <nav class="community-subnav" aria-label="Community dashboard sections">
+            <a href="#community-dashboard">Dashboard</a><a href="#community-profile">My Profile</a><a href="#community-groups">Groups</a><a href="#community-activity-hub">Activities</a><a href="#community-feed">News Feed</a>
+          </nav>
+          <section class="community-panel profile-panel" id="community-dashboard">
             <div class="community-section-heading"><div><span class="eyebrow">My Personal Dashboard</span><h3>My Faith Profile</h3></div><span class="community-private-note"><i class="fa-solid fa-shield-halved"></i> Privacy controls included</span></div>
             <div class="profile-editor">
               <div class="profile-avatar-column">
@@ -673,27 +676,45 @@
                 <input id="community-avatar" type="file" accept="image/png,image/jpeg,image/webp" hidden>
                 <small>JPG, PNG or WebP • max 5 MB</small>
               </div>
-              <form id="community-profile-form" class="community-form">
-                <label>Full Name<input name="display_name" maxlength="120" required placeholder="Your name"></label>
-                <label>Outreach<input name="outreach" maxlength="160" placeholder="Your outreach / location"></label>
-                <label>Donated Amount (₱)<input name="donated_amount" type="number" min="0" max="999999999" step="0.01" placeholder="Optional self-declared amount"></label>
-                <label>Donation visibility<select name="donation_visibility"><option value="private">Private — only me</option><option value="public">Public — show on my profile</option></select></label>
-                <label>Ministry (optional)<input name="ministry" maxlength="160" placeholder="Ministry or serving team"></label>
-                <label class="community-span">Bio<textarea name="bio" rows="3" maxlength="1200" placeholder="Share a little about your walk with Christ"></textarea></label>
-                <label class="community-span">Life Verse<input name="life_verse" maxlength="300" placeholder="e.g. Philippians 4:13 — I can do all things..."></label>
-                <label class="community-check community-span"><input type="checkbox" name="profile_public" checked> Make my profile discoverable to other JRM members</label>
-                <button class="btn btn-gold community-span" type="submit">Save My Profile</button>
-                <p id="community-profile-status" class="community-status community-span" role="status"></p>
-                <small class="community-span">Donated amount is self-declared, not an official JRM accounting record or receipt. Keep it private unless you choose to display it.</small>
-              </form>
+              <div class="community-profile-sections">
+                <form id="community-profile-basic-form" class="community-form community-profile-card">
+                  <h4>Basic Information</h4>
+                  <label>Display Name<input name="display_name" maxlength="120" required placeholder="Your name"></label>
+                  <label>Outreach<input name="outreach" maxlength="160" placeholder="Your outreach / location"></label>
+                  <label>Ministry (optional)<input name="ministry" maxlength="160" placeholder="Ministry or serving team"></label>
+                  <button class="btn btn-gold community-span" type="submit">Save Basic Information</button>
+                  <p id="community-profile-basic-status" class="community-status community-span" role="status"></p>
+                </form>
+                <form id="community-profile-story-form" class="community-form community-profile-card">
+                  <h4>My Faith Story</h4>
+                  <label class="community-span">Bio<textarea name="bio" rows="3" maxlength="1200" placeholder="Share a little about your walk with Christ"></textarea></label>
+                  <label class="community-span">Life Verse<input name="life_verse" maxlength="300" placeholder="e.g. Philippians 4:13"></label>
+                  <button class="btn btn-gold community-span" type="submit">Save Faith Story</button>
+                  <p id="community-profile-story-status" class="community-status community-span" role="status"></p>
+                </form>
+                <form id="community-profile-giving-form" class="community-form community-profile-card">
+                  <h4>Giving Display</h4>
+                  <label>Donated Amount (₱)<input name="donated_amount" type="number" min="0" max="999999999" step="0.01" placeholder="Optional self-declared amount"></label>
+                  <label>Donation visibility<select name="donation_visibility"><option value="private">Private — only me</option><option value="public">Public — show on my profile</option></select></label>
+                  <button class="btn btn-gold community-span" type="submit">Save Giving Display</button>
+                  <p id="community-profile-giving-status" class="community-status community-span" role="status"></p>
+                  <small class="community-span">This amount is self-declared, not an official JRM accounting record or receipt.</small>
+                </form>
+                <form id="community-profile-privacy-form" class="community-form community-profile-card">
+                  <h4>Profile Privacy</h4>
+                  <label class="community-check community-span"><input type="checkbox" name="profile_public" checked> Allow other JRM members to discover my profile</label>
+                  <button class="btn btn-navy community-span" type="submit">Save Privacy Settings</button>
+                  <p id="community-profile-privacy-status" class="community-status community-span" role="status"></p>
+                </form>
+              </div>
             </div>
           </section>
-          <section class="community-panel">
+          <section class="community-panel" id="community-members-section">
             <div class="community-section-heading"><div><span class="eyebrow">Meet the Community</span><h3>Member Directory</h3></div></div>
             <label class="community-directory-search">Find a member<input id="community-member-search" type="search" placeholder="Search name, outreach, or ministry"></label>
             <div id="community-members" class="community-member-grid"><p class="community-muted">Loading member profiles…</p></div>
           </section>
-          <section class="community-panel">
+          <section class="community-panel" id="community-groups">
             <div class="community-section-heading"><div><span class="eyebrow">Find Your People</span><h3>Prayer &amp; Discipleship Groups</h3></div></div>
             <form id="community-group-form" class="community-form group-create-form">
               <label>Group Name<input name="name" maxlength="100" required placeholder="e.g. Morning Prayer Circle"></label>
@@ -702,16 +723,20 @@
               <button class="btn btn-navy community-span" type="submit">Create My Group</button>
               <p id="community-group-status" class="community-status community-span" role="status"></p>
             </form>
-            <div id="community-groups" class="community-group-grid"><p class="community-muted">Loading groups…</p></div>
+            <div id="community-groups-list" class="community-group-grid"><p class="community-muted">Loading groups…</p></div>
           </section>
-          <section class="community-panel">
+          <section class="community-panel" id="community-activity-hub">
+            <div class="community-section-heading"><div><span class="eyebrow">Stay Connected</span><h3>Upcoming Group Activities</h3></div></div>
+            <div id="community-activity-list" class="community-activity-hub-list"><p class="community-muted">Loading group activities…</p></div>
+          </section>
+          <section class="community-panel" id="community-feed">
             <div class="community-section-heading"><div><span class="eyebrow">Faith-Focused Sharing</span><h3>Community News Feed</h3></div></div>
             <form id="community-post-form" class="community-post-form">
               <label for="community-post-type">Share type</label>
               <select id="community-post-type" name="post_type"><option value="devotion">Devotion</option><option value="scripture">Bible Verse</option><option value="testimony">Testimony</option><option value="prayer">Prayer &amp; Encouragement</option></select>
               <label class="sr-only" for="community-post-body">Your faith-centered post</label>
               <textarea id="community-post-body" name="body" rows="4" maxlength="2000" required placeholder="Share a Bible verse, devotion, testimony, or prayer encouragement…"></textarea>
-              <div class="community-post-footer"><small>Text only. Links, advertisements, sexual content, scams, harassment, and divisive debates are not allowed.</small><button class="btn btn-gold" type="submit">Share with Community</button></div>
+              <div class="community-post-footer"><small>Community sharing guidelines: Please submit text-only, Christ-centered content, including Scripture, devotionals, personal testimonies, and prayer encouragement. External links, advertisements, promotional content, sexual material, scams or fraudulent claims, harassment, and divisive or inflammatory debates are not permitted. Submissions are reviewed by ministry moderators before they are shared publicly.</small><button class="btn btn-gold" type="submit">Share with Community</button></div>
               <p id="community-post-status" class="community-status" role="status"></p>
             </form>
             <div id="community-posts" class="community-post-list"><p class="community-muted">Loading community posts…</p></div>
