@@ -146,6 +146,55 @@
   window.addEventListener('scroll', updateBackTop, { passive: true });
   updateBackTop();
 
+  // ---------- Installable JRM app (PWA) ----------
+  const installButton = document.getElementById('install-app-button');
+  let deferredInstallPrompt = null;
+  function setInstallButtonLabel(label, icon) {
+    if (!installButton) return;
+    const span = installButton.querySelector('span');
+    const glyph = installButton.querySelector('i');
+    if (span) span.textContent = label;
+    if (glyph && icon) glyph.className = icon;
+  }
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    setInstallButtonLabel('INSTALL APP', 'fa-solid fa-download');
+    if (installButton) installButton.hidden = false;
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredInstallPrompt = null;
+    setInstallButtonLabel('APP INSTALLED', 'fa-solid fa-check');
+    if (installButton) installButton.disabled = true;
+  });
+  if (installButton) {
+    installButton.addEventListener('click', async function () {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') setInstallButtonLabel('INSTALLING', 'fa-solid fa-spinner fa-spin');
+        return;
+      }
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (standalone) {
+        setInstallButtonLabel('APP INSTALLED', 'fa-solid fa-check');
+        installButton.disabled = true;
+      } else if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+        window.alert('To install JRM on iPhone or iPad: tap the Share button in Safari, then choose “Add to Home Screen”.');
+      } else {
+        window.alert('To install JRM: open your browser menu (⋮), then choose “Install app” or “Add to Home screen”. If the option is not shown, try opening this website in Chrome.');
+      }
+    });
+  }
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/service-worker.js').catch(function (error) {
+        console.warn('JRM offline support could not be registered:', error);
+      });
+    });
+  }
+
   // ---------- Header world clock ----------
   const zoneSelect = document.getElementById('world-clock-zone');
   const clockTime = document.getElementById('header-clock-time');
