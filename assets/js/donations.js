@@ -56,7 +56,7 @@
       userId = sessionResult.data && sessionResult.data.session ? sessionResult.data.session.user.id : null;
     } catch (_) {}
     const reference = form.elements.receipt_reference.value.trim() || null;
-    const submissionId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'jrm-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+    const submissionId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
     const payload = {
       id: submissionId,
       donor_name: donorName,
