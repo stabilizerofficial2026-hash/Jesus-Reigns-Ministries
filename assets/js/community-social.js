@@ -87,7 +87,9 @@
         sb.from('community_post_comments').select('id,post_id,user_id,body,created_at').eq('status','published').in('post_id',ids).order('created_at',{ascending:true}).limit(240),
         sb.from('community_follows').select('followed_user_id').eq('follower_id',session.user.id)
       ]);
-      const profiles=new Map((profilesRes.data||[]).map(p=>[p.user_id,p]));
+      const commentUserIds=[...new Set((commentRes.data||[]).map(x=>x.user_id))];
+      const extraProfiles=commentUserIds.length?await sb.from('member_profiles').select('user_id,display_name,avatar_path,profile_public').in('user_id',commentUserIds):{data:[]};
+      const profiles=new Map([...(profilesRes.data||[]),...(extraProfiles.data||[])].map(p=>[p.user_id,p]));
       following=new Set((myFollowRes.data||[]).map(x=>x.followed_user_id));
       const liked=new Set((myLikesRes.data||[]).map(x=>x.post_id));
       const likeCount=new Map(), followerCount=new Map(), commentCount=new Map();
@@ -120,6 +122,7 @@
           '<div class="jrm-comments">'+recent+'<form class="jrm-comment-form" data-comment-post="'+p.id+'"><input name="body" maxlength="1000" required placeholder="Write a supportive comment…"><button type="submit">Comment</button></form></div></article>';
       }));
       root.innerHTML=cards.join('')||'<p class="community-muted">Your Following feed is empty. Follow members to see their updates here.</p>';
+      enhanceMemberDirectory();
     }catch(err){console.error('JRM social feed:',err);root.innerHTML='<p class="community-muted">The community timeline could not be refreshed. Please try again.</p>';}
     finally{loading=false;}
   }
@@ -144,6 +147,7 @@
       '<form id="jrm-checkin-form" class="community-form jrm-checkin-form"><label>Discipleship group<select name="group_id" required><option value="">Loading your groups…</option></select></label><label>Scripture reference<input name="scripture_ref" maxlength="200" placeholder="e.g. John 15:1–8" required></label><label>What did God teach you today?<textarea name="reflection" rows="3" maxlength="4000" placeholder="Write your devotion reflection…"></textarea></label><label>Question / Answer<textarea name="question_answer" rows="3" maxlength="4000" placeholder="Answer today’s group question or ask for prayer…"></textarea></label><button class="btn btn-gold" type="submit">Submit Devotion Check-in</button><p id="jrm-checkin-status" class="community-status" role="status"></p></form>'+
       '<div id="jrm-checkin-progress" class="jrm-checkin-progress"><p class="community-muted">Your group check-ins will appear here.</p></div>';
     host.insertBefore(panel,host.firstChild);
+    panel.querySelector('input[name="scripture_ref"]').required=false;
     panel.addEventListener('submit',async e=>{
       const form=e.target.closest('#jrm-checkin-form');if(!form)return;e.preventDefault();
       const f=form.elements,groupId=f.group_id.value,scripture=f.scripture_ref.value.trim(),reflection=f.reflection.value.trim(),answer=f.question_answer.value.trim();
@@ -165,6 +169,7 @@
     ]);
     const joined=new Set((membersRes.data||[]).map(x=>x.group_id));
     const groups=(groupsRes.data||[]).filter(g=>g.leader_id===session.user.id||joined.has(g.id));
+    if(!select.dataset.changeBound){select.dataset.changeBound='1';select.addEventListener('change',loadCheckins);}
     const previous=select.value;
     select.innerHTML='<option value="">Choose your group</option>'+groups.map(g=>'<option value="'+g.id+'">'+escapeHtml(g.name)+(g.leader_id===session.user.id?' · Leader':'')+'</option>').join('');
     if(groups.some(g=>g.id===previous))select.value=previous;else if(groups.length===1)select.value=groups[0].id;
