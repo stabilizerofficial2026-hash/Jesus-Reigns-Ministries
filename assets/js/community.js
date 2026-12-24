@@ -251,13 +251,27 @@
 
   async function loadNotifications(){
     const root=$('community-notifications');if(!root||!session)return;
-    const {data,error}=await sb.from('jrm_notifications').select('*').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(30);
+    const [{data,error},{data:invites}]=await Promise.all([
+      sb.from('jrm_notifications').select('*').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(30),
+      sb.from('discipleship_group_invitations').select('id,group_id,inviter_id,created_at').eq('invitee_id',session.user.id).eq('status','invited').order('created_at',{ascending:false})
+    ]);
     if(error){root.innerHTML='<p class="community-muted">Notifications are temporarily unavailable.</p>';return;}
     const unread=(data||[]).filter(n=>!n.is_read).length;
     const badge=$('community-notification-count');if(badge)badge.textContent=String(unread);
-    root.innerHTML=(data||[]).map(n=>'<article class="community-notice '+(!n.is_read?'is-unread':'')+'"><div><strong>'+escapeHtml(n.title)+'</strong><p>'+escapeHtml(n.body||'')+'</p><small>'+escapeHtml(fmt(n.created_at))+'</small></div>'+(!n.is_read?'<button type="button" class="text-button" data-notice-read="'+n.id+'">Mark read</button>':'')+'</article>').join('')||'<p class="community-muted">You are all caught up.</p>';
+    const noticeHtml=(data||[]).map(n=>'<article class="community-notice '+(!n.is_read?'is-unread':'')+'"><div><strong>'+escapeHtml(n.title)+'</strong><p>'+escapeHtml(n.body||'')+'</p><small>'+escapeHtml(fmt(n.created_at))+'</small></div>'+(!n.is_read?'<button type="button" class="text-button" data-notice-read="'+n.id+'">Mark read</button>':'')+'</article>').join('');
+    const inviteHtml=(invites||[]).map(i=>'<article class="community-notice is-unread"><div><strong>Group invitation</strong><p>You have been invited to join a JRM group.</p><small>'+escapeHtml(fmt(i.created_at))+'</small></div><button type="button" class="btn btn-gold btn-sm" data-accept-invite="'+i.id+'" data-invite-group="'+i.group_id+'">Accept invitation</button></article>').join('');
+    root.innerHTML=inviteHtml+noticeHtml||'<p class="community-muted">You are all caught up.</p>';
   }
   $('community-notifications')?.addEventListener('click',async e=>{
+    const accept=e.target.closest('[data-accept-invite]');if(accept){
+      const groupId=accept.dataset.inviteGroup;
+      const {error:memberError}=await sb.from('discipleship_group_members').upsert({group_id:groupId,user_id:session.user.id,status:'requested',requested_at:new Date().toISOString()},{onConflict:'group_id,user_id'});
+      if(memberError){status('community-group-status','Could not accept invitation: '+memberError.message,true);return;}
+      const {error:inviteError}=await sb.from('discipleship_group_invitations').update({status:'accepted'}).eq('id',accept.dataset.acceptInvite);
+      if(inviteError)status('community-group-status','Membership request sent, but invitation status could not update.',true);
+      else status('community-group-status','Invitation accepted. Your membership request is now with the group leader.',false);
+      await Promise.all([loadNotifications(),loadGroups()]);return;
+    }
     const b=e.target.closest('[data-notice-read]');if(!b)return;
     const {error}=await sb.from('jrm_notifications').update({is_read:true}).eq('id',b.dataset.noticeRead);
     if(error)status('community-post-status','Could not update notification: '+error.message,true);else await loadNotifications();
