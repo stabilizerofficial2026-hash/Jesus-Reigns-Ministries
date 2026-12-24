@@ -1078,8 +1078,8 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 
 /* JRM member dashboard: quick section navigation and independent profile saves. */
 .community-subnav{display:flex;gap:8px;overflow-x:auto;padding:5px 2px 12px;margin:0 0 8px;scrollbar-width:thin;position:relative;z-index:2}
-.community-subnav a{flex:0 0 auto;padding:9px 13px;border:1px solid #dce3ec;border-radius:999px;background:#fff;color:#172b48;text-decoration:none;font-size:.78rem;font-weight:750;white-space:nowrap}
-.community-subnav a:focus-visible,.community-subnav a:hover{border-color:#c69a43;background:#fbf6e9;outline:2px solid transparent}
+.community-subnav button{flex:0 0 auto;padding:9px 13px;border:1px solid #dce3ec;border-radius:999px;background:#fff;color:#172b48;text-decoration:none;font-size:.78rem;font-weight:750;white-space:nowrap}
+.community-subnav button:focus-visible,.community-subnav button:hover{border-color:#c69a43;background:#fbf6e9;outline:2px solid transparent}
 .community-profile-sections{display:grid;gap:14px;min-width:0;flex:1}
 .community-profile-card{padding:15px;border:1px solid #e7ebf1;border-radius:14px;background:#fbfcfe}
 .community-profile-card h4{grid-column:1/-1;margin:0;color:var(--navy);font-size:1rem}
