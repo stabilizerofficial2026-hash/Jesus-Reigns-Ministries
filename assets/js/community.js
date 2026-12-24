@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id);
   const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const blocked = /(https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|porn|pornograph|onlyfans|escort|sex tape|casino|crypto giveaway|investment guaranteed|loan scam|scam|hate speech|political debate|harass|explicit nude)/i;
-  let session = null, profile = null, channel = null, activityChannel = null, groupRows = [];
+  let session = null, profile = null, channel = null, activityChannel = null, groupRows = [], memberDirectory = [];
   const status = (id, message, bad) => { const el=$(id); if(el){el.textContent=message;el.className='community-status'+(bad?' is-error':'');} };
   const fmt = value => new Date(value).toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'short'});
   const avatarUrl = path => path ? sb.storage.from('jrm-avatars').getPublicUrl(path).data.publicUrl : 'assets/brand/jrm-logo.png';
@@ -20,7 +20,7 @@
     if(activityChannel){sb.removeChannel(activityChannel);activityChannel=null;}
     if(!session) return;
     await loadProfile();
-    await Promise.all([loadGroups(),loadPosts()]);
+    await Promise.all([loadGroups(),loadPosts(),loadMembers()]);
     subscribeActivityNotices();
   }
 
@@ -46,7 +46,7 @@
     if(!row.display_name)return status('community-profile-status','Please enter your name.',true);
     const {error}=await sb.from('member_profiles').upsert(row,{onConflict:'user_id'});
     status('community-profile-status',error?'Could not save profile: '+error.message:'Your profile has been saved.',!!error);
-    if(!error){await loadProfile();await loadGroups();await loadPosts();}
+    if(!error){await loadProfile();await loadGroups();await loadPosts();await loadMembers();}
   });
 
   $('community-avatar').addEventListener('change',async e=>{
@@ -59,6 +59,31 @@
     const {error:saveError}=await sb.from('member_profiles').upsert({user_id:session.user.id,display_name:(profile&&profile.display_name)||session.user.user_metadata?.full_name||'Member',avatar_path:path},{onConflict:'user_id'});
     if(saveError){status('community-profile-status','Photo uploaded, but profile update failed: '+saveError.message,true);return;}
     status('community-profile-status','Profile photo updated.',false);await loadProfile();
+  });
+
+  async function loadMembers() {
+    const root=$('community-members');if(!root||!session)return;
+    const {data,error}=await sb.from('member_profiles').select('user_id,display_name,outreach,ministry,bio,life_verse,avatar_path,updated_at').eq('profile_public',true).order('updated_at',{ascending:false}).limit(100);
+    if(error){root.innerHTML='<p class="community-muted">Member directory could not be loaded.</p>';return;}
+    memberDirectory=data||[];renderMembers();
+  }
+  function renderMembers(){
+    const root=$('community-members');if(!root)return;
+    const q=($('community-member-search').value||'').trim().toLowerCase();
+    const rows=memberDirectory.filter(p=>[p.display_name,p.outreach,p.ministry].join(' ').toLowerCase().includes(q));
+    root.innerHTML=rows.map(p=>'<article class="community-member-card"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><div><strong>'+escapeHtml(p.display_name||'JRM Member')+'</strong><small>'+escapeHtml(p.outreach||'JRM Community')+'</small><small>'+escapeHtml(p.ministry||'')+'</small></div><button type="button" class="btn btn-navy btn-sm" data-view-profile="'+p.user_id+'">View profile</button></article>').join('')||'<p class="community-muted">No public profiles match your search yet.</p>';
+  }
+  $('community-member-search').addEventListener('input',renderMembers);
+  $('community-members').addEventListener('click',async e=>{
+    const b=e.target.closest('[data-view-profile]');if(!b)return;
+    const p=memberDirectory.find(x=>x.user_id===b.dataset.viewProfile);
+    if(!p)return;
+    const {data:full}=await sb.from('member_profiles').select('display_name,outreach,ministry,bio,life_verse,avatar_path,donated_amount,donation_visibility').eq('user_id',p.user_id).maybeSingle();
+    if(!full)return;
+    const donation=full.donation_visibility==='public'&&Number(full.donated_amount)>0?'<p><strong>Donated amount (self-declared):</strong> ₱'+Number(full.donated_amount).toLocaleString('en-PH')+'</p>':'';
+    const box=$('community-profile-view');
+    box.innerHTML='<button type="button" class="community-profile-close" aria-label="Close profile">×</button><div class="community-profile-modal"><img src="'+escapeHtml(avatarUrl(full.avatar_path))+'" alt=""><h3>'+escapeHtml(full.display_name||'JRM Member')+'</h3><p><strong>Outreach:</strong> '+escapeHtml(full.outreach||'—')+'</p><p><strong>Ministry:</strong> '+escapeHtml(full.ministry||'—')+'</p><p>'+escapeHtml(full.bio||'')+'</p><p><strong>Life Verse:</strong> '+escapeHtml(full.life_verse||'—')+'</p>'+donation+'</div>';
+    box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'center'});
   });
 
   $('community-group-form').addEventListener('submit',async e=>{
