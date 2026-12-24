@@ -1415,3 +1415,16 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
  .community-giving-downloads{display:grid;grid-template-columns:1fr}
  .community-giving-downloads button{min-height:44px}
 }
+
+
+/* Christmas and New Year 2027 homepage feature */
+.jrm-holiday-section{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(20px,4vw,48px);padding-top:clamp(28px,5vw,64px);padding-bottom:clamp(28px,5vw,64px)}
+.jrm-holiday-message{min-width:0;padding:clamp(20px,3vw,36px);border:1px solid rgba(179,138,39,.24);border-radius:22px;background:linear-gradient(145deg,#102c4b,#173e67);color:#fff;box-shadow:0 18px 45px rgba(10,25,48,.14)}
+.jrm-holiday-greeting{margin:0 0 18px;color:#fff;font-size:clamp(1.25rem,2.5vw,2rem);font-weight:750;line-height:1.35}
+.jrm-holiday-declaration{margin:0 0 8px;color:#e8d7a8;font-weight:650}
+.jrm-holiday-message h2{margin:0;color:#f5d78d;font-size:clamp(1.65rem,3.6vw,3rem);line-height:1.12}
+.jrm-holiday-verse{margin:12px 0 0;color:#e5edf5;font-weight:650}
+.jrm-holiday-photo{min-width:0;margin:0;overflow:hidden;border:1px solid rgba(11,27,52,.1);border-radius:22px;background:#f4f6f8;box-shadow:0 18px 45px rgba(10,25,48,.13)}
+.jrm-holiday-photo img{display:block;width:100%;height:auto;max-height:660px;object-fit:contain}
+@media(max-width:760px){.jrm-holiday-section{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:24px;padding-bottom:24px}.jrm-holiday-message{padding:20px;border-radius:16px}.jrm-holiday-photo{border-radius:16px}}
+@media(prefers-reduced-motion:reduce){.jrm-holiday-section *{scroll-behavior:auto}}

@@ -1,68 +1,50 @@
-# Jesus Reigns Ministries: Official Website
+# Jesus Reigns Ministries — Website and Web App
 
-Static website for Jesus Reigns Ministries (JRM), Malate, Manila. No build step.
+Static, responsive JRM website hosted on Cloudflare Pages. The site uses Supabase for authentication, member community features, prayer requests, event registrations, giving references, and admin tools.
 
-## Structure
+## Main files
 
+- `index.html` — public pages and application shell.
+- `admin.html` — administrator dashboard; database access is enforced by Supabase RLS.
+- `assets/css/` — site, form, and responsive feature styles.
+- `assets/js/` — account, community, Bible, devotion, journal, giving, store, and admin functionality.
+- `assets/images/` and `assets/brand/` — ministry photography and brand assets.
+- `service-worker.js` and `manifest.webmanifest` — installable PWA and offline shell.
+- `android/` — Android WebView wrapper and GitHub Actions build workflow.
+
+## Local preview
+
+Serve the repository root with any static web server, for example:
+
+```sh
+python3 -m http.server 8000
 ```
-index.html                 All pages (sections, switched by the URL hash)
-admin.html                 Private admin page (noindex; sign-in required)
-assets/
-  css/site.css             Site styles (hand-written, no Tailwind)
-  js/devotions.js          Daily devotion list (fallback) and daily picker
-  js/config.js             Public backend settings (Supabase URL and publishable key)
-  js/backend.js            Small client for the Supabase REST API
-  js/forms.js              Prayer request and event sign-up forms
-  js/admin.js              Admin page logic (sign-in, lists, devotion editor)
-  css/forms.css            Form styles
-  js/site.js               Navigation, copy buttons, livestream popup, Facebook loader
-  images/                  Photos used on the site
-  brand/                   Logos (jrm-logo.png is used in the header, footer, and favicon)
-```
 
-Pages are chosen by the URL hash: `#home`, `#about`, `#mission-vision`, `#devotion`, `#feeds`, `#giving`.
+Then open `http://localhost:8000`.
 
-## Running locally
+## Deployment
 
-Open `index.html` in a browser, or serve the folder:
+Cloudflare Pages serves the repository root. No build command is required. The production branch is `main`.
 
-    python3 -m http.server 8000
+## Backend
 
-Then visit http://localhost:8000.
+The frontend uses the Supabase publishable key from `assets/js/config.js`. A publishable key is designed for browser use; it is not an administrative secret. Database Row Level Security and Storage policies must remain enabled and are the actual access boundary.
 
-## Deploying
+The backend includes:
+- Published daily devotions and public prayer/event submissions.
+- Member accounts, profiles, private devotional journals, Bible highlights, and reminders.
+- Community posts, reactions, comments, follows, group membership, discipleship assignments, and check-ins.
+- Giving-reference submissions with administrator confirmation and private member statements.
+- Store orders and administrator review tools.
 
-Deploy the folder as a static site (Cloudflare Pages: build command empty, output directory `/`).
+### Giving statements
 
-## Updating content
+Only confirmed giving records are included in a member's statement. A member can view their own confirmed records; administrators can review submissions. A submitted receipt is not proof of a confirmed bank payment. Confirm transfers independently before marking a record confirmed.
 
-- **Daily devotions:** edit the `DEVOTIONS` list in `assets/js/devotions.js`. One entry is shown per day, chosen by the date in Manila time.
-- **Giving details:** the BDO account number (012806007247) appears in the giving page and the footer callout. Change all of them together. The InstaPay QR is `assets/images/qr-instapay.jpg`.
-- **Service times:** shown on the home page, in the footer, and in the livestream popup.
-- **Anniversary details:** the date and venue appear on the home page and the Feeds page.
-- **Photos:** add new gallery photos as `assets/images/gallery-NN.jpg`, then add them to both sets in the gallery marquee in `index.html`.
-- **Social links:** YouTube, Instagram, and Facebook links are in the Feeds page and the footer.
+### Administrator access
 
-## Backend (Supabase)
+Administrators are users listed in `public.admins`. Create the user in Supabase Authentication, then add their Auth user ID to that table using the Supabase SQL editor. Keep public sign-up settings and administrator membership under regular review.
 
-Project `jrm-website`. The browser uses only the publishable key in `assets/js/config.js`; it is safe to publish. Row-level security decides what it can do:
+## Release checks
 
-- Anyone can submit prayer requests and event sign-ups (insert only).
-- Anyone can read devotions marked published.
-- Only accounts listed in `public.admins` can read, change, or delete prayer requests, sign-ups, and devotions.
-
-### Adding an administrator
-
-1. In the Supabase dashboard, create the user under Authentication > Users (or let them sign up, then turn sign-ups off).
-2. Run once in the SQL editor:
-
-       insert into public.admins (user_id)
-       select id from auth.users where email = 'admin@example.org';
-
-3. The administrator signs in at `/admin.html`.
-
-Recommended: turn off public sign-ups under Authentication > Providers > Email.
-
-### Giving
-
-Giving is not stored on the site; donations go directly to the bank or GCash account.
+Before a public release, test sign-up/sign-in, password reset, mobile navigation, media uploads, group permissions, admin moderation, donation confirmation, CSV/PDF statements, offline behavior, and the Android package on real devices. The current Android workflow creates a debug-signed APK for testing only; configure a protected production signing key before distributing production updates.
