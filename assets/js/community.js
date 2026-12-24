@@ -41,6 +41,7 @@
     giving.elements.donated_amount.value=givingProfile&&givingProfile.donated_amount!=null?givingProfile.donated_amount:'';
     giving.elements.donation_visibility.value=givingProfile&&givingProfile.donation_visibility||'private';
     privacy.elements.profile_public.checked=data?data.profile_public!==false:true;
+    $('community-stat-privacy').textContent=data&&data.profile_public===false?'Private':'Discoverable';
     $('community-avatar-preview').src=avatarUrl(data&&data.avatar_path);
   }
 
@@ -147,7 +148,7 @@
     const {data:groups,error}=await sb.from('discipleship_groups').select('*').eq('is_open',true).order('created_at',{ascending:false}).limit(80);
     if(error){root.innerHTML='<p class="community-muted">Could not load groups. Please refresh.</p>';return;}
     groupRows=groups||[];
-    if(!groupRows.length){root.innerHTML='<p class="community-muted">No groups yet. Create the first prayer or discipleship group.</p>';const activityRoot=$('community-activity-list');if(activityRoot)activityRoot.innerHTML='<p class="community-muted">Join or create a group to see upcoming activities here.</p>';return;}
+    if(!groupRows.length){root.innerHTML='<p class="community-muted">No groups yet. Create the first prayer or discipleship group.</p>';const activityRoot=$('community-activity-list');if(activityRoot)activityRoot.innerHTML='<p class="community-muted">Join or create a group to see upcoming activities here.</p>';$('community-stat-groups').textContent='0';$('community-stat-activities').textContent='0';return;}
     const ids=groupRows.map(g=>g.id);
     const [membersRes,profilesRes,actsRes]=await Promise.all([
       sb.from('discipleship_group_members').select('id,group_id,user_id,status').in('group_id',ids),
@@ -155,9 +156,11 @@
       sb.from('discipleship_activities').select('*').in('group_id',ids).order('activity_at',{ascending:true}).limit(100)
     ]);
     const members=membersRes.data||[],profiles=profilesRes.data||[],activities=actsRes.data||[];
+    $('community-stat-groups').textContent=String(groupRows.filter(g=>g.leader_id===session.user.id||members.some(m=>m.group_id===g.id&&m.user_id===session.user.id&&m.status==='approved')).length);
     const activityRoot=$('community-activity-list');
     if(activityRoot){
       const visibleActivities=activities.filter(a=>new Date(a.activity_at)>=new Date()).sort((a,b)=>new Date(a.activity_at)-new Date(b.activity_at));
+      $('community-stat-activities').textContent=String(visibleActivities.length);
       activityRoot.innerHTML=visibleActivities.map(a=>{const group=groupRows.find(g=>g.id===a.group_id);return '<article class="community-activity-hub-card"><span class="community-type">'+escapeHtml(group&&group.group_type||'Group activity')+'</span><strong>'+escapeHtml(a.title)+'</strong><time>'+escapeHtml(fmt(a.activity_at))+'</time><p>'+escapeHtml(group&&group.name||'JRM Group')+' · '+escapeHtml(a.details||'')+'</p></article>';}).join('')||'<p class="community-muted">No upcoming activities in your groups yet. Join a group or check back later.</p>';
     }
     root.innerHTML=groupRows.map(g=>{
@@ -212,7 +215,7 @@
     e.preventDefault();if(!session)return;
     const f=e.currentTarget,body=f.elements.body.value.trim(),type=f.elements.post_type.value;
     if(body.length<3||body.length>2000)return status('community-post-status','Write between 3 and 2,000 characters.',true);
-    if(blocked.test(body))return status('community-post-status','This post was blocked. The JRM community accepts only faith-focused text, Bible verses, devotions, testimonies, and prayer encouragement. Links, promotions, scams, sexual content, harassment, and divisive debates are not allowed.',true);
+    if(blocked.test(body))return status('community-post-status','Your submission could not be accepted because it appears to fall outside the JRM Community Guidelines. Please share text-only, Christ-centered content such as Scripture, devotionals, testimonies, or prayer encouragement. External links, advertisements, promotional material, sexual content, scams or fraudulent claims, harassment, and divisive or inflammatory debates are not permitted.',true);
     const {data:authData,error:authError}=await sb.auth.getUser();
     const currentUser=authData&&authData.user;
     if(authError||!currentUser)return status('community-post-status','Your sign-in session is not valid. Please sign out and sign in again before posting.',true);
@@ -228,6 +231,7 @@
     const {data:posts,error}=await sb.from('community_posts').select('*').or('status.eq.published,user_id.eq.'+session.user.id).order('created_at',{ascending:false}).limit(80);
     if(error){root.innerHTML='<p class="community-muted">Could not load posts right now. Please refresh and try again.</p>';return;}
     if(!posts||!posts.length){root.innerHTML='<p class="community-muted">No posts to show yet. Your published posts and submissions awaiting review will appear here.</p>';return;}
+    $('community-stat-posts').textContent=String(posts.filter(p=>p.user_id===session.user.id).length);
     const userIds=[...new Set(posts.map(p=>p.user_id))];
     const [profilesRes,givingRes]=await Promise.all([
       sb.from('member_profiles').select('user_id,display_name,avatar_path,profile_public').in('user_id',userIds),
