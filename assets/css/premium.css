@@ -1439,9 +1439,9 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 
 /* Restore the original JRM mobile header and full-page menu from the supplied reference screenshots. */
 @media (max-width: 767px) {
-  :root { --header-h: calc(60px + var(--jrm-status-inset, 30px)); }
+  :root { --header-h: 60px; }
   .site-header {
-    top: var(--jrm-status-inset, 30px) !important;
+    top: 0 !important;
     border-bottom: 1px solid rgba(215,180,90,.3) !important;
     box-shadow: 0 5px 18px rgba(4,15,31,.14) !important;
   }
@@ -1464,8 +1464,6 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
     border-radius: 12px !important; background: rgba(255,255,255,.08) !important;
   }
   .menu-toggle span { left: 11px !important; right: 11px !important; }
-  main { padding-top: var(--header-h) !important; padding-bottom: 0 !important; }
-  body { padding-bottom: 0 !important; }
 
   /* Full-height navy navigation panel; it begins below the fixed brand header. */
   .mobile-menu,
@@ -1544,9 +1542,6 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
   .mobile-menu .menu-account-actions { padding-top: 12px !important; border-top: 1px solid rgba(215,180,90,.2) !important; }
   .mobile-menu .menu-account-actions button.btn { width: 100% !important; min-height: 46px !important; }
 
-  /* The legacy layout uses page content and the full menu, not a fixed bottom tab strip. */
-  .tabbar { display: none !important; }
-  .page.active:not(#page-home) { padding-top: 2.5rem !important; }
 }
 @media (max-width: 390px) {
   .header-inner { width: calc(100% - 24px) !important; }
