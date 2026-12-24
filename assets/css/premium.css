@@ -907,3 +907,9 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 .store-feature-tile small { color:#f3d986; font-size:.7rem; font-weight:700; }
 @media(max-width:760px) { .store-featured-heading { align-items:flex-start; flex-direction:column; } .store-featured-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); } .store-feature-tile { height:clamp(145px,36vw,210px); } }
 @media(max-width:390px) { .store-featured-gallery { gap:8px; } .store-feature-tile { height:145px; } .store-feature-tile>span { left:9px; bottom:9px; } .store-feature-tile strong { font-size:.78rem; } }
+
+/* Home page featured store showcase directly beneath the anniversary hero image */
+.home-store-showcase{width:min(100%,1100px);margin:18px auto 8px;padding:0 2px}
+.home-store-showcase .store-featured{margin:0 0 12px}
+.home-store-link{display:inline-flex;align-items:center;gap:9px;margin:0 0 8px}
+@media(max-width:760px){.home-store-showcase{margin:14px auto 4px;padding:0}.home-store-showcase .store-featured{border-radius:15px}}
