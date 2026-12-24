@@ -1428,3 +1428,10 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 .jrm-holiday-photo img{display:block;width:100%;height:auto;max-height:660px;object-fit:contain}
 @media(max-width:760px){.jrm-holiday-section{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:24px;padding-bottom:24px}.jrm-holiday-message{padding:20px;border-radius:16px}.jrm-holiday-photo{border-radius:16px}}
 @media(prefers-reduced-motion:reduce){.jrm-holiday-section *{scroll-behavior:auto}}
+
+
+/* Mobile menu install action: keep the header uncluttered and make install easy to find. */
+.mobile-menu-top{display:flex;justify-content:flex-end;align-items:center;padding:8px 2px 12px;border-bottom:1px solid rgba(215,180,90,.22);margin-bottom:8px}
+.mobile-menu-top .install-app-button{min-height:42px;padding:0 16px;border-radius:12px;background:linear-gradient(135deg,#ffe7a1,#d4a83f);color:#0b192c;border:1px solid rgba(255,231,161,.9);box-shadow:0 5px 18px rgba(212,168,63,.32);font-size:.72rem;font-weight:900;letter-spacing:.06em}
+.mobile-menu-top .install-app-button i{font-size:.95rem}
+.mobile-menu-top .install-app-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
