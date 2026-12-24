@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const PAGES = ['home', 'about', 'mission-vision', 'devotion', 'bible', 'journal', 'store', 'feeds', 'giving'];
+  const PAGES = ['home', 'about', 'mission-vision', 'devotion', 'bible', 'journal', 'store', 'feeds', 'community', 'giving'];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- Routing ----------
@@ -189,7 +189,10 @@
   }
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' }).then(function (registration) {\n        registration.update().catch(function () {});\n        window.setInterval(function () { registration.update().catch(function () {}); }, 5 * 60 * 1000);\n      }).catch(function (error) {
+      navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' }).then(function (registration) {
+        registration.update().catch(function () {});
+        window.setInterval(function () { registration.update().catch(function () {}); }, 5 * 60 * 1000);
+      }).catch(function (error) {
         console.warn('JRM offline support could not be registered:', error);
       });
     });
