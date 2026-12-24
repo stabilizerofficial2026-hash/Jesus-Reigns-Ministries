@@ -270,7 +270,7 @@
       if(memberError){status('community-group-status','Could not accept invitation: '+memberError.message,true);return;}
       const {error:inviteError}=await sb.from('discipleship_group_invitations').update({status:'accepted'}).eq('id',accept.dataset.acceptInvite);
       if(inviteError)status('community-group-status','Membership request sent, but invitation status could not update.',true);
-      else status('community-group-status','Invitation accepted. Your membership request is now with the group leader.',false);
+      else status('community-group-status','Invitation accepted. You are now an approved member of the group.',false);
       await Promise.all([loadNotifications(),loadGroups()]);return;
     }
     const b=e.target.closest('[data-notice-read]');if(!b)return;
