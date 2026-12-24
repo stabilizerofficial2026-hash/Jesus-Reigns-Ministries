@@ -45,6 +45,7 @@
         <a href="#devotion" data-page="devotion">Devotion</a>
         <a href="#bible" data-page="bible"><i class="fa-solid fa-book-bible"></i> Holy Bible</a>
         <a href="#journal" data-page="journal"><i class="fa-solid fa-book-open-reader"></i> My Devotional Journal</a>
+        <a href="#store" data-page="store"><i class="fa-solid fa-bag-shopping"></i> JRM Store</a>
         <a href="#feeds" data-page="feeds">Feeds &amp; Projects</a>
         <button class="btn btn-navy btn-sm" type="button" data-auth-open>Sign in / Sign up</button>
         <a class="btn btn-gold" href="#giving" data-page="giving"><i class="fa-solid fa-heart"></i> Tithes &amp; Offering</a>
@@ -62,6 +63,7 @@
       <a href="#devotion" data-page="devotion">Daily Devotion</a>
       <a href="#bible" data-page="bible">Holy Bible</a>
       <a href="#journal" data-page="journal">My Journal &amp; Reminders</a>
+      <a href="#store" data-page="store">JRM Store</a>
       <a href="#feeds" data-page="feeds">JRM Feeds &amp; Projects</a>
       <button class="btn btn-navy" type="button" data-auth-open>Sign in / Sign up</button>
       <a class="btn btn-gold" href="#giving" data-page="giving">Tithes &amp; Offering</a>
@@ -739,6 +741,64 @@
       </div>
     </section>
 
+
+    <!-- ==================== PAGE: JRM STORE ==================== -->
+    <section id="page-store" class="page" aria-labelledby="store-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Shop • Serve • Support</span>
+          <h2 id="store-title">JRM 40th Anniversary Store</h2>
+          <p>Every purchase helps support Jesus Reigns Ministries—ministry expenses, feeding programs, community outreach, and planting or building new churches. Thank you for partnering with the mission.</p>
+        </div>
+        <div class="store-purpose-banner"><i class="fa-solid fa-hands-holding-circle"></i><div><strong>Your purchase supports the ministry.</strong><span>Orders are reviewed by the ministry team. Payment is made directly using the same official InstaPay QR or BDO transfer details shown below.</span></div></div>
+        <div class="store-products">
+          <article class="store-product">
+            <div class="store-product-image"><img src="assets/images/store-tshirt.jpg" alt="Jesus Reigns 40th Anniversary T-shirt" loading="lazy"></div>
+            <div class="store-product-copy"><span class="store-product-kicker">40TH ANNIVERSARY COLLECTION</span><h3>Jesus Reigns Anniversary T-shirt</h3><p>Commemorative cream shirt with the JRM 40 Years design. Available in men's and women's fits and multiple sizes.</p><div class="store-product-bottom"><strong>₱380</strong><button type="button" class="btn btn-gold" data-store-product="anniversary_tshirt">Order T-shirt</button></div></div>
+          </article>
+          <article class="store-product">
+            <div class="store-product-image"><img src="assets/images/store-journal.jpg" alt="Jesus Reigns 40th Anniversary Journal" loading="lazy"></div>
+            <div class="store-product-copy"><span class="store-product-kicker">FAITH &amp; REFLECTION</span><h3>40th Anniversary Journal</h3><p>A commemorative journal for Scripture notes, prayers, reflections, and daily devotion.</p><div class="store-product-bottom"><strong>₱280</strong><button type="button" class="btn btn-gold" data-store-product="anniversary_journal">Order Journal</button></div></div>
+          </article>
+          <article class="store-product">
+            <div class="store-product-image"><img src="assets/images/store-bible.jpg" alt="Jesus Reigns 40th Anniversary NIV Holy Bible" loading="lazy"></div>
+            <div class="store-product-copy"><span class="store-product-kicker">SPECIAL COMMEMORATIVE EDITION</span><h3>40th Anniversary NIV Holy Bible</h3><p>Special JRM anniversary Bible edition in a burgundy cover. NIV edition.</p><div class="store-product-bottom"><strong>₱790</strong><button type="button" class="btn btn-gold" data-store-product="anniversary_niv_bible">Order Bible</button></div></div>
+          </article>
+        </div>
+        <section class="panel store-order-panel" id="store-order-panel" aria-labelledby="store-order-title" hidden>
+          <div class="section-head compact"><span class="eyebrow">Secure Order Submission</span><h3 id="store-order-title">Place Your Order</h3><p>Fill in your delivery details. Choose InstaPay QR or BDO transfer to view the official payment instructions.</p></div>
+          <form id="store-order-form" class="auth-form store-order-form" novalidate>
+            <input type="hidden" name="product_key">
+            <div class="store-selected-product"><strong id="store-selected-name"></strong><span id="store-selected-price"></span></div>
+            <div class="giving-form-grid">
+              <label class="auth-field giving-field"><span class="lbl">Quantity</span><span class="auth-input"><input name="quantity" type="number" min="1" max="20" value="1" required></span></label>
+              <label class="auth-field giving-field store-shirt-only" hidden><span class="lbl">Fit</span><select name="fit"><option value="Men">Men's fit</option><option value="Women">Women's fit</option></select></label>
+              <label class="auth-field giving-field store-shirt-only" hidden><span class="lbl">Size</span><select name="size"><option value="XS">XS</option><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option><option value="2XL">2XL</option><option value="3XL">3XL</option></select></label>
+              <label class="auth-field giving-field"><span class="lbl">Full name</span><span class="auth-input"><input name="buyer_name" maxlength="120" autocomplete="name" required></span></label>
+              <label class="auth-field giving-field"><span class="lbl">Mobile number</span><span class="auth-input"><input name="buyer_phone" type="tel" maxlength="30" autocomplete="tel" required placeholder="09XX XXX XXXX"></span></label>
+              <label class="auth-field giving-field giving-field-wide"><span class="lbl">Email <em class="opt">(Optional)</em></span><span class="auth-input"><input name="buyer_email" type="email" maxlength="254" autocomplete="email"></span></label>
+              <label class="auth-field giving-field giving-field-wide"><span class="lbl">Complete delivery address</span><span class="auth-input"><textarea name="shipping_address" rows="3" maxlength="500" required placeholder="House/Unit, Street, Barangay, City, Province, ZIP code"></textarea></span></label>
+              <label class="auth-field giving-field"><span class="lbl">Payment method</span><select name="payment_method" required><option value="">Choose payment method</option><option value="instapay">InstaPay QR (GCash / Maya / Banks)</option><option value="bdo">BDO Bank Transfer</option></select></label>
+              <label class="auth-field giving-field"><span class="lbl">Transaction reference <em class="opt">(Optional)</em></span><span class="auth-input"><input name="receipt_reference" maxlength="120" placeholder="Enter after payment if available"></span></label>
+            </div>
+            <div class="store-total-line"><span>Order total</span><strong id="store-order-total">₱380.00</strong></div>
+            <p class="giving-form-footnote"><i class="fa-solid fa-circle-info"></i><span>Shipping or delivery charges, if applicable, will be confirmed by the ministry team before dispatch. Submitting an order does not confirm payment or guarantee stock availability.</span></p>
+            <button class="auth-submit giving-submit" type="submit" id="store-order-submit">Submit Order &amp; View Payment</button>
+            <p class="form-status" id="store-order-status" role="status" aria-live="polite"></p>
+          </form>
+          <section id="store-payment-step" hidden aria-live="polite">
+            <h3>Payment instructions</h3><p id="store-payment-note"></p>
+            <div id="store-payment-qr" class="qr-img"><img src="assets/images/qr-instapay.jpg" alt="Official Jesus Reigns Ministries InstaPay QR code" width="224" height="224"></div>
+            <div id="store-payment-bdo" class="giving-account-card" hidden><span>BDO UNIBANK · ACCOUNT NAME</span><strong>Jesus Reigns Ministries</strong><div class="giving-account-number"><span><small>ACCOUNT NUMBER</small><b>012806007247</b></span><button type="button" class="giving-copy" data-copy="012806007247">Copy</button></div></div>
+            <p><strong>Order reference:</strong> <span id="store-order-reference"></span></p>
+            <p class="note">Your order is pending payment verification. Please keep your transaction reference. The ministry team will contact you about payment confirmation and delivery.</p>
+            <button type="button" class="btn btn-gold" id="store-order-done">Done</button>
+          </section>
+        </section>
+        <p class="store-help-note">Questions about an order? Please use the website's member chat or contact the ministry through its official channels.</p>
+      </div>
+    </section>
+
   </main>
 
   <!-- ==================== FOOTER ==================== -->
@@ -794,6 +854,7 @@
     <a href="#devotion" data-page="devotion"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Devotion</span></a>
     <a href="#bible" data-page="bible" class="tabbar-bible"><i class="fa-solid fa-book-bible" aria-hidden="true"></i><span>Bible</span></a>
     <a href="#journal" data-page="journal"><i class="fa-solid fa-book-open-reader" aria-hidden="true"></i><span>Journal</span></a>
+    <a href="#store" data-page="store"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>Store</span></a>
     <a href="#giving" data-page="giving"><i class="fa-solid fa-heart" aria-hidden="true"></i><span>Give</span></a>
   </nav>
 
@@ -915,5 +976,6 @@
   <script src="assets/js/account.js?v=20261224f" defer></script>
   <script src="assets/js/site.js?v=20261224e" defer></script>
   <script src="assets/js/donations.js?v=20261224c" defer></script>
+  <script src="assets/js/store.js?v=20261224a" defer></script>
 </body>
 </html>
