@@ -72,6 +72,34 @@
     if (lastFocus) lastFocus.focus();
   }
 
+  let memberChatChannel = null;
+  const memberChatThread = document.getElementById('member-chat-thread');
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function formatChatTime(value) {
+    return new Date(value).toLocaleString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'short', timeStyle: 'short' });
+  }
+  async function loadMemberChat() {
+    if (!session || !memberChatThread) return;
+    const { data, error } = await sb.from('messages')
+      .select('id,user_id,body,sender_role,is_read,created_at')
+      .eq('user_id', session.user.id).order('created_at', { ascending: true }).limit(300);
+    if (error) {
+      memberChatThread.innerHTML = '<p class="jrm-chat-empty">Your conversation could not be loaded. Please refresh and try again.</p>';
+      return;
+    }
+    memberChatThread.innerHTML = (data || []).map(function (m) {
+      const mine = m.sender_role !== 'facilitator';
+      return '<div class="jrm-chat-bubble' + (mine ? ' mine' : '') + '">' +
+        '<strong>' + (mine ? 'You' : 'Authorized Ministry Facilitator') + '</strong>' +
+        '<span>' + escapeHtml(m.body).replace(/\n/g, '<br>') + '</span>' +
+        '<time>' + escapeHtml(formatChatTime(m.created_at)) + '</time></div>';
+    }).join('') || '<p class="jrm-chat-empty">Welcome. Send a message to start your conversation with the ministry facilitator.</p>';
+    memberChatThread.scrollTop = memberChatThread.scrollHeight;
+  }
   function refresh(newSession) {
     session = newSession;
     const signedIn = !!session;
@@ -81,6 +109,19 @@
     openBtns.forEach(function (b) {
       b.textContent = signedIn ? 'Sign out' : 'Sign in / Sign up';
     });
+    if (memberChatChannel) {
+      sb.removeChannel(memberChatChannel);
+      memberChatChannel = null;
+    }
+    if (signedIn) {
+      loadMemberChat();
+      memberChatChannel = sb.channel('member-live-chat-' + session.user.id)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: 'user_id=eq.' + session.user.id }, function () {
+          loadMemberChat();
+        }).subscribe();
+    } else if (memberChatThread) {
+      memberChatThread.innerHTML = '<p class="jrm-chat-empty">Sign in to view your ministry conversation.</p>';
+    }
   }
 
   openBtns.forEach(function (b) {
@@ -192,7 +233,7 @@
       btn.disabled = true;
       messageStatus.textContent = 'Sending…';
       messageStatus.className = 'form-status';
-      const { error } = await sb.from('messages').insert({ user_id: session.user.id, body: body });
+      const { error } = await sb.from('messages').insert({ user_id: session.user.id, body: body, sender_role: 'member' });
       btn.disabled = false;
       if (error) {
         messageStatus.textContent = 'Your message could not be sent. Please try again.';
@@ -200,8 +241,9 @@
         return;
       }
       messageForm.reset();
-      messageStatus.textContent = 'Thank you. Your message has been sent to the church.';
+      messageStatus.textContent = 'Message sent. A ministry facilitator will reply here when available.';
       messageStatus.className = 'form-status ok';
+      await loadMemberChat();
     });
   }
 
