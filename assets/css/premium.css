@@ -369,3 +369,50 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 .bible-bookmark-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:.86rem}
 .bible-bookmark-item button{border:0;background:transparent;color:var(--royal);font:inherit;text-decoration:underline}
 @media(max-width:640px){.bible-toolbar{grid-template-columns:1fr 1fr}.bible-toolbar label:first-child{grid-column:1/-1}.bible-reading{font-size:1.05rem}.bible-actions .btn{flex:0 0 auto}.bible-search{flex-basis:100%}}
+
+
+/* ---------- Private devotional journal and activity reminders ---------- */
+.journal-wrap{max-width:1120px}
+.journal-signin,.journal-panel{background:#fff;border:1px solid rgba(11,27,52,.1);border-radius:18px;box-shadow:0 12px 34px rgba(10,25,48,.06);padding:clamp(16px,3vw,26px);margin-bottom:18px}
+.journal-signin{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--navy)}
+.journal-signin>i{font-size:1.5rem;color:#b28a3b}
+.journal-signin p,.journal-hint{color:var(--muted);font-size:.86rem;line-height:1.55;margin:.25rem 0}
+.journal-signin .btn{margin-left:auto}
+.journal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.journal-panel h3{margin:.3rem 0 1rem;color:var(--navy)}
+.journal-form{display:grid;gap:12px}
+.journal-form label{display:grid;gap:6px;font-size:.86rem;font-weight:650;color:var(--navy)}
+.journal-form input,.journal-form textarea,.journal-form select{width:100%;min-width:0;border:1px solid #d9e0e8;border-radius:10px;padding:11px 12px;background:#fff;color:#17243a;font:inherit;font-weight:400}
+.journal-form textarea{resize:vertical;line-height:1.55}
+.journal-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.journal-form-actions{display:flex;gap:8px;flex-wrap:wrap}
+.journal-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.journal-list-heading h3{margin:.2rem 0}
+.journal-count{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.journal-list{display:grid;gap:10px}
+.journal-empty{color:var(--muted);padding:14px 0}
+.journal-entry,.journal-reminder{border:1px solid #e7ebf0;border-radius:13px;padding:14px;background:#fff;min-width:0}
+.journal-entry-meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.75rem}
+.journal-entry h4,.journal-reminder h4{margin:6px 0;color:var(--navy);font-size:1.02rem}
+.journal-entry p,.journal-reminder p{color:#455468;line-height:1.6;margin:.35rem 0;overflow-wrap:anywhere}
+.journal-prayer{border-left:3px solid #c49a4a;padding-left:10px;margin-top:10px}
+.journal-prayer strong{font-size:.78rem;color:var(--navy)}
+.journal-entry-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:10px}
+.journal-entry-actions button{border:0;background:transparent;color:var(--royal);text-decoration:underline;font:inherit;font-size:.82rem;cursor:pointer}
+.journal-reminder{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.journal-reminder-date{font-size:.78rem;color:#9a722e;font-weight:700}
+.journal-reminder small{color:var(--muted)}
+.journal-reminder.is-complete{opacity:.62}
+.journal-reminder.is-complete h4{text-decoration:line-through}
+.bible-saved-heading{display:block;margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0}
+.bible-verse{position:relative;padding:.18rem .2rem;border-radius:6px}
+.bible-verse.is-highlighted{background:#fff0bd}
+.bible-highlight-toggle{border:0;background:transparent;color:#b28a3b;padding:2px 5px;margin-left:4px;cursor:pointer;opacity:.65;font-size:.78rem}
+.bible-highlight-toggle:hover,.bible-verse.is-highlighted .bible-highlight-toggle{opacity:1}
+.bible-highlight-item{display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid #edf0f4;padding:9px 0}
+.bible-highlight-item>button:first-child{flex:1;min-width:0;border:0;background:transparent;text-align:left;color:var(--navy);cursor:pointer}
+.bible-highlight-item strong{display:block;font-size:.82rem;margin-bottom:3px}
+.bible-highlight-item span{display:block;font-size:.8rem;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.bible-highlight-item>button:last-child{border:0;background:transparent;color:#9a4d4d;font-size:1.2rem;cursor:pointer}
+@media(max-width:760px){.journal-grid{grid-template-columns:1fr}.journal-signin .btn{margin-left:0}.journal-reminder{flex-direction:column}.journal-reminder .journal-entry-actions{width:100%}}
+@media(max-width:420px){.journal-form-row{grid-template-columns:1fr}.journal-panel{padding:14px}}
