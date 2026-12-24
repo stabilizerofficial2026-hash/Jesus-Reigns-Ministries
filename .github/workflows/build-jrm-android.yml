@@ -52,6 +52,7 @@ jobs:
           PY
 
       - name: Build APK
+        working-directory: android
         run: gradle --no-daemon :app:assembleDebug --stacktrace
 
       - name: Prepare direct-download release and QR
@@ -68,4 +69,4 @@ jobs:
           PY
           TAG="jrm-android-v1.0.0"
           gh release delete "$TAG" --yes 2>/dev/null || true
-          gh release create "$TAG" app/build/outputs/apk/debug/app-debug.apk#JRM-Android.apk JRM-Install-QR.png JRM-INSTALL.txt --title "JRM Android App v1.0.0" --notes "Initial Android app package for Jesus Reigns Ministries. Signed with the Android debug certificate for initial testing. A production release signing key must be configured before publishing updates to a wider audience."
+          gh release create "$TAG" android/app/build/outputs/apk/debug/app-debug.apk#JRM-Android.apk JRM-Install-QR.png JRM-INSTALL.txt --title "JRM Android App v1.0.0" --notes "Initial Android app package for Jesus Reigns Ministries. Signed with the Android debug certificate for initial testing. A production release signing key must be configured before publishing updates to a wider audience."
