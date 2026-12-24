@@ -236,7 +236,8 @@
       const statusLabel=p.status==='pending'?'Awaiting ministry review':p.status==='removed'?'Not approved':'Published';
       const statusClass=p.status==='pending'?'is-pending':p.status==='removed'?'is-removed':'is-published';
       const own=p.user_id===session.user.id;
-      return '<article class="community-post-card '+(own?'is-own-post':'')+'"><div class="community-post-author"><img src="'+escapeHtml(avatar)+'" alt=""><div><strong>'+escapeHtml(name)+(own?' <span class="community-you-tag">You</span>':'')+'</strong><small>'+escapeHtml(fmt(p.created_at))+' • '+escapeHtml(p.post_type)+'</small>'+donation+'</div><span class="community-post-status '+statusClass+'">'+statusLabel+'</span><button type="button" class="text-button" data-view-profile="'+p.user_id+'">View profile</button></div><p>'+escapeHtml(p.body).replace(/\n/g,'<br>')+'</p></article>';
+      const profileAction=person.user_id?'<button type="button" class="text-button" data-view-profile="'+p.user_id+'">View profile</button>':'';
+      return '<article class="community-post-card '+(own?'is-own-post':'')+'"><div class="community-post-author"><img src="'+escapeHtml(avatar)+'" alt=""><div><strong>'+escapeHtml(name)+(own?' <span class="community-you-tag">You</span>':'')+'</strong><small>'+escapeHtml(fmt(p.created_at))+' • '+escapeHtml(p.post_type)+'</small>'+donation+'</div><span class="community-post-status '+statusClass+'">'+statusLabel+'</span>'+profileAction+'</div><p>'+escapeHtml(p.body).replace(/\n/g,'<br>')+'</p></article>';
     }).join('');
   }
   $('community-profile-view').addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('.community-profile-close'))e.currentTarget.hidden=true;});
