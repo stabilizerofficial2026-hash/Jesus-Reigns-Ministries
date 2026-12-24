@@ -163,7 +163,7 @@
     if(error||!p)return;
     const donation=p.donation_visibility==='public'&&Number(p.donated_amount)>0?'<p><strong>Donated amount (self-declared):</strong> ₱'+Number(p.donated_amount).toLocaleString('en-PH')+'</p>':'';
     const content='<div class="community-profile-modal"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><h3>'+escapeHtml(p.display_name||'JRM Member')+'</h3><p><strong>Outreach:</strong> '+escapeHtml(p.outreach||'—')+'</p><p><strong>Ministry:</strong> '+escapeHtml(p.ministry||'—')+'</p><p>'+escapeHtml(p.bio||'')+'</p><p><strong>Life Verse:</strong> '+escapeHtml(p.life_verse||'—')+'</p>'+donation+'</div>';
-    const box=$('community-profile-view');box.innerHTML=content;box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'center'});
+    const box=$('community-profile-view');box.innerHTML='<button type="button" class="community-profile-close" aria-label="Close profile">×</button>'+content;box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'center'});
   });
 
   sb.auth.getSession().then(({data})=>refreshAuth(data.session||null));
