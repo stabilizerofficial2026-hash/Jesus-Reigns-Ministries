@@ -394,7 +394,7 @@
     }).join('')||'<p class="community-muted">This member does not lead any groups yet.</p>';
     const postsHtml=posts.map(x=>'<article class="community-profile-post"><small>'+escapeHtml(fmt(x.created_at))+' • '+escapeHtml(x.post_type)+'</small><p>'+escapeHtml(x.body).replace(/\n/g,'<br>')+'</p></article>').join('')||'<p class="community-muted">No posts yet.</p>';
     box.innerHTML='<button type="button" class="community-profile-close" aria-label="Close profile">×</button>'+
-      '<div class="community-profile-modal"><div class="community-profile-head"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><div><h3>'+escapeHtml(p.display_name||'JRM Member')+'</h3><small>'+escapeHtml(p.outreach||'JRM Community')+'</small></div></div>'+
+      '<div class="community-profile-modal" data-profile-user="'+p.user_id+'"><div class="community-profile-head"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><div><h3>'+escapeHtml(p.display_name||'JRM Member')+'</h3><small>'+escapeHtml(p.outreach||'JRM Community')+'</small></div></div>'+
       '<nav class="community-profile-tabs" aria-label="Profile sections">'+
         '<button type="button" aria-selected="true" data-profile-tab="info">Info</button>'+
         '<button type="button" aria-selected="false" data-profile-tab="posts">Posts ('+posts.length+')</button>'+

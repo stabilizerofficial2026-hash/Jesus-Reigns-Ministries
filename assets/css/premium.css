@@ -1208,3 +1208,53 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 .community-profile-group p,.community-profile-post p{margin:4px 0 0;font-size:.88rem;color:#475569}
 .community-profile-post small{color:#64748b;font-size:.78rem}
 .community-profile-group .btn{flex:0 0 auto}
+
+
+/* Facebook-style JRM Community social layer */
+.jrm-social-composer-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.jrm-media-picker{display:inline-flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid #dfd4b8;border-radius:999px;background:#fffaf0;color:#17304a;font-weight:700;cursor:pointer}
+.jrm-media-picker input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.jrm-media-help,.jrm-comment-count{font-size:.8rem;color:#718096}
+.jrm-media-preview{position:relative;flex-basis:100%;max-width:420px}
+.jrm-media-preview img,.jrm-media-preview video{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#111}
+.jrm-media-remove{margin-top:6px;border:0;background:#f2e8d8;border-radius:20px;padding:6px 12px;cursor:pointer}
+.jrm-social-feed-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px;padding:12px 14px;border:1px solid #e8dfcf;border-radius:14px;background:#fff}
+.jrm-social-feed-tools>span{font-weight:800;color:#172d46}
+.jrm-social-feed-tools>div{display:flex;gap:7px;flex-wrap:wrap}
+.jrm-social-feed-tools button,.jrm-follow-button{border:1px solid #e0d5bd;border-radius:999px;padding:7px 13px;background:#fff;color:#243b53;font-weight:700;cursor:pointer}
+.jrm-social-feed-tools button[aria-pressed=true],.jrm-follow-button.is-following{background:#173b5e;color:#fff;border-color:#173b5e}
+.jrm-follow-button{margin-left:auto;white-space:nowrap;font-size:.8rem}
+.jrm-social-post{overflow:hidden}
+.jrm-post-media{margin:12px -2px 4px;border-radius:12px;overflow:hidden;background:#101820}
+.jrm-post-media img{display:block;width:100%;max-height:560px;object-fit:contain;margin:auto}
+.jrm-post-media video{display:block;width:100%;max-height:560px;background:#000}
+.jrm-social-post .community-post-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.jrm-comments{padding-top:10px;border-top:1px solid #eee8dc;margin-top:10px}
+.jrm-comment{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;padding:7px 0;font-size:.86rem}
+.jrm-comment strong{color:#1b3550}
+.jrm-comment span{overflow-wrap:anywhere}
+.jrm-comment small{grid-column:2;color:#8492a6;font-size:.72rem}
+.jrm-comment-form{display:flex;gap:8px;margin-top:10px}
+.jrm-comment-form input{flex:1;min-width:0;border:1px solid #dce3e9;border-radius:999px;padding:10px 14px;font:inherit}
+.jrm-comment-form button{border:0;border-radius:999px;background:#173b5e;color:#fff;padding:9px 15px;font-weight:700;cursor:pointer}
+.jrm-checkin-panel{margin-top:18px}
+.jrm-checkin-links{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 16px}
+.jrm-checkin-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.jrm-checkin-form label{display:grid;gap:6px}
+.jrm-checkin-form label:nth-child(1),.jrm-checkin-form label:nth-child(3),.jrm-checkin-form label:nth-child(4),.jrm-checkin-form button,.jrm-checkin-form .community-status{grid-column:1/-1}
+.jrm-checkin-form input,.jrm-checkin-form select,.jrm-checkin-form textarea{width:100%;border:1px solid #d9e1e8;border-radius:10px;padding:11px;font:inherit;background:#fff}
+.jrm-checkin-entry{padding:12px 0;border-bottom:1px solid #eee8dc}
+.jrm-checkin-entry>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.jrm-checkin-entry small{color:#7b8794}
+.jrm-checkin-entry p{margin:6px 0 0;color:#405266;white-space:pre-wrap;overflow-wrap:anywhere}
+.community-member-card .jrm-follow-button{margin-left:0}
+@media(max-width:640px){
+ .jrm-social-feed-tools{align-items:flex-start}
+ .jrm-social-feed-tools>div{width:100%}
+ .jrm-social-feed-tools button{flex:1}
+ .jrm-comment-form{align-items:stretch}
+ .jrm-comment-form input{width:100%}
+ .jrm-checkin-form{grid-template-columns:1fr}
+ .jrm-checkin-form label,.jrm-checkin-form button,.jrm-checkin-form .community-status{grid-column:1}
+ .jrm-follow-button{padding:6px 10px}
+}
