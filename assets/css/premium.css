@@ -459,3 +459,42 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 .giving-transfer-note{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;color:#64748b;font-size:.76rem;line-height:1.5}
 .giving-transfer-note i{color:#a47b2a;margin-top:2px}
 @media(max-width:560px){.giving-methods-toggle{gap:10px;padding:15px 13px}.giving-toggle-icon{width:40px;height:40px}.giving-toggle-copy strong{font-size:.95rem}.giving-toggle-copy small{font-size:.7rem}.giving-toggle-action{font-size:0}.giving-toggle-action i{font-size:.9rem}.giving-methods-content{padding:12px}.giving-method-options{grid-template-columns:1fr}.giving-method-option{padding:12px}.giving-method-detail{padding:14px}.giving-account-number{align-items:flex-start;flex-direction:column}.giving-copy{width:100%}}
+
+
+/* ---------- JRM hybrid giving form ---------- */
+.jrm-giving-form{position:relative;overflow:hidden;padding:clamp(18px,4vw,34px);border:1px solid rgba(196,154,74,.3);border-radius:24px;background:linear-gradient(145deg,#fff 0%,#f7f9fc 58%,#fdfaf1 100%);box-shadow:0 22px 55px rgba(11,27,52,.1),inset 0 1px 0 #fff}
+.jrm-giving-form:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#0b1b34,#c49a4a,#f1d98c,#0b1b34)}
+.jrm-giving-form>.section-head{max-width:680px;margin:0 auto 22px;text-align:center}
+.jrm-giving-form>.section-head h3{font-family:"Playfair Display",Georgia,serif;font-size:clamp(1.4rem,4vw,2rem);color:#0b1b34}
+.jrm-giving-form>.section-head p{font-size:.9rem;line-height:1.65;color:#64748b}
+.giving-form{display:grid;gap:18px;max-width:760px;margin:0 auto}
+.giving-form-intro{padding:17px 18px;border:1px solid rgba(196,154,74,.22);border-radius:17px;background:linear-gradient(120deg,rgba(11,27,52,.045),rgba(196,154,74,.09))}
+.giving-form-step{display:block;color:#967024;font-size:.65rem;font-weight:850;letter-spacing:.16em}
+.giving-form-intro h4{margin:5px 0;color:#0b1b34;font-family:"Playfair Display",Georgia,serif;font-size:1.18rem}
+.giving-form-intro p{margin:0;color:#64748b;font-size:.82rem;line-height:1.5}
+.giving-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.giving-field{display:grid;gap:7px;min-width:0;margin:0}
+.giving-field-wide{grid-column:1/-1}
+.giving-field .lbl{display:flex;align-items:center;gap:7px;color:#14243b;font-size:.82rem;font-weight:750}
+.giving-field .lbl i{color:#a47b2a}
+.giving-field .opt{margin-left:auto;color:#8b6a25;font-size:.68rem;font-style:normal;font-weight:700}
+.giving-field .auth-input,.giving-field select{width:100%;min-width:0;min-height:52px;box-sizing:border-box;border:1px solid #d7e0eb;border-radius:13px;background:rgba(255,255,255,.94);box-shadow:0 3px 12px rgba(11,27,52,.035);transition:border-color .18s,box-shadow .18s}
+.giving-field .auth-input{display:flex;align-items:center;padding:0 14px}
+.giving-field .auth-input input{width:100%;min-width:0;padding:13px 0;border:0;outline:0;background:transparent;color:#0b1b34;font:inherit;font-size:1rem;box-shadow:none}
+.giving-field select{padding:0 13px;color:#0b1b34;font:inherit;font-size:.93rem}
+.giving-field .auth-input:focus-within,.giving-field select:focus{outline:0;border-color:#c49a4a;box-shadow:0 0 0 4px rgba(196,154,74,.16)}
+.giving-field .auth-input input::placeholder{color:#94a3b8}
+#donor-details{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#donor-details[hidden],#giving-purpose-other-wrap[hidden]{display:none!important}
+.giving-form-footnote{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;border:1px solid #e2e8f0;border-radius:13px;background:#f8fafc;color:#64748b;font-size:.76rem;line-height:1.55}
+.giving-form-footnote i{flex:none;margin-top:2px;color:#a47b2a}
+.giving-submit{width:100%;min-height:56px;border-radius:14px;letter-spacing:.01em;box-shadow:0 12px 25px rgba(11,27,52,.15)}
+.giving-submit i{margin-right:7px}
+.giving-form .form-status{min-height:1.2em;margin:0;text-align:center;font-size:.86rem}
+.giving-scripture{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;max-width:900px;margin:24px auto 34px;padding:clamp(18px,4vw,28px);border:1px solid rgba(196,154,74,.35);border-radius:22px;background:linear-gradient(125deg,#0b1b34 0%,#17365c 68%,#10233d 100%);color:#fff;box-shadow:0 18px 40px rgba(11,27,52,.17)}
+.giving-scripture-mark{width:48px;height:48px;display:grid;place-items:center;border:1px solid rgba(229,196,111,.45);border-radius:15px;background:rgba(229,196,111,.12);color:#f0d77f;font-size:1.2rem}
+.giving-scripture .giving-form-step{color:#f0d77f}
+.giving-scripture blockquote{margin:9px 0;color:#fff;font-family:"Playfair Display",Georgia,serif;font-size:clamp(1.02rem,2.6vw,1.35rem);line-height:1.55}
+.giving-scripture strong{color:#f0d77f;font-size:.78rem;letter-spacing:.04em}
+.giving-scripture p{margin:10px 0 0;color:#d7e0ed;font-size:.82rem;line-height:1.6}
+@media(max-width:560px){.jrm-giving-form{padding:18px 14px;border-radius:20px}.giving-form-grid,#donor-details{grid-template-columns:1fr}.giving-field-wide{grid-column:auto}.giving-scripture{grid-template-columns:1fr;gap:12px;margin:18px auto 26px}.giving-scripture-mark{width:42px;height:42px}.giving-field .lbl{font-size:.79rem}.giving-form-intro{padding:14px}}
