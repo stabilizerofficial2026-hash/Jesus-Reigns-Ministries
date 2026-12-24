@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="assets/css/site.css?v=20261224d">
   <link rel="stylesheet" href="assets/css/forms.css?v=20261224d">
-  <link rel="stylesheet" href="assets/css/premium.css?v=20261225a">
+  <link rel="stylesheet" href="assets/css/premium.css?v=20261225b">
 
   <style>
     .jrm-live-chat{margin:18px 0 14px;text-align:left}.jrm-live-chat h3{font-size:1.05rem;margin:0 0 6px;color:inherit}.jrm-live-chat>p{font-size:.88rem;line-height:1.5;opacity:.8;margin:0 0 12px}.jrm-chat-thread{display:flex;flex-direction:column;gap:9px;max-height:280px;overflow:auto;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:rgba(15,23,42,.04);margin-bottom:12px}.jrm-chat-empty{font-size:.88rem;opacity:.7;margin:0}.jrm-chat-bubble{max-width:88%;padding:9px 12px;border-radius:13px;background:#e2e8f0;color:#0f172a;align-self:flex-start;overflow-wrap:anywhere}.jrm-chat-bubble.mine{align-self:flex-end;background:#0b192c;color:#fff}.jrm-chat-bubble strong{display:block;font-size:.72rem;opacity:.72;margin-bottom:3px}.jrm-chat-bubble time{display:block;font-size:.68rem;opacity:.65;margin-top:5px}.jrm-live-chat .auth-form{margin:0}
@@ -665,7 +665,7 @@
         </div>
         <div id="community-app" hidden>
           <nav class="community-subnav" id="community-subnav" aria-label="Community dashboard sections">
-            <button type="button" data-community-target="community-dashboard">Dashboard</button><button type="button" data-community-target="community-profile">My Profile</button><button type="button" data-community-target="community-members-section">Members</button><button type="button" data-community-target="community-groups">Groups</button><button type="button" data-community-target="community-activity-hub">Activities</button><button type="button" data-community-target="community-feed">News Feed</button>
+            <button type="button" data-community-target="community-dashboard">Dashboard</button><button type="button" data-community-target="community-profile">My Profile</button><button type="button" data-community-target="community-members-section">Members</button><button type="button" data-community-target="community-groups">Groups</button><button type="button" data-community-target="community-activity-hub">Activities</button><button type="button" data-community-target="community-giving-statements">My Giving</button><button type="button" data-community-target="community-feed">News Feed</button>
           </nav>
           <section class="community-panel profile-panel" id="community-dashboard">
             <div class="community-section-heading"><div><span class="eyebrow">My Personal Dashboard</span><h3>My Faith Profile</h3></div><span class="community-private-note"><i class="fa-solid fa-shield-halved"></i> Privacy controls included</span></div>
@@ -706,6 +706,40 @@
                 </form>
               </div>
             </div>
+            <section class="community-giving-statements" id="community-giving-statements" aria-labelledby="community-giving-title">
+              <div class="community-giving-heading">
+                <div><span class="eyebrow">Private • Only visible to you</span><h3 id="community-giving-title">My Giving Statements</h3><p>Review your confirmed tithes, offerings and other donations. Choose a statement period and download your records.</p></div>
+                <span class="community-private-note"><i class="fa-solid fa-lock"></i> Private account record</span>
+              </div>
+              <div class="community-giving-controls">
+                <label for="community-giving-period">Statement period
+                  <select id="community-giving-period">
+                    <option value="1">Past 1 month</option>
+                    <option value="2">Past 2 months</option>
+                    <option value="3">Past 3 months</option>
+                  </select>
+                </label>
+                <button class="btn btn-navy btn-sm" type="button" id="community-giving-refresh">Refresh statement</button>
+              </div>
+              <p id="community-giving-status" class="community-status" role="status" aria-live="polite">Loading your private giving statement…</p>
+              <div class="community-giving-totals" aria-live="polite">
+                <article><small>Tithes</small><strong id="community-giving-tithes">₱0.00</strong></article>
+                <article><small>Offerings</small><strong id="community-giving-offerings">₱0.00</strong></article>
+                <article><small>Other donations</small><strong id="community-giving-other">₱0.00</strong></article>
+                <article class="community-giving-grand-total"><small>Total confirmed giving</small><strong id="community-giving-total">₱0.00</strong></article>
+              </div>
+              <div class="community-giving-table-wrap">
+                <table class="community-giving-table">
+                  <thead><tr><th>Date</th><th>Category / Purpose</th><th>Designation</th><th>Payment</th><th>Reference</th><th class="numeric">Amount</th></tr></thead>
+                  <tbody id="community-giving-rows"><tr><td colspan="6">Loading your records…</td></tr></tbody>
+                </table>
+              </div>
+              <div class="community-giving-downloads">
+                <button class="btn btn-gold btn-sm" type="button" id="community-giving-csv" disabled><i class="fa-solid fa-file-csv"></i> Download CSV</button>
+                <button class="btn btn-navy btn-sm" type="button" id="community-giving-pdf" disabled><i class="fa-solid fa-file-pdf"></i> Print / Save PDF</button>
+              </div>
+              <p class="community-giving-footnote">Only payments that JRM has marked <strong>confirmed</strong> are included. Pending or unverified submissions, and guest gifts not linked to your signed-in account, will not appear. This is a personal giving summary, not an official tax receipt. Contact the ministry office if a record needs correction.</p>
+            </section>
           </section>
           <section class="community-panel" id="community-members-section">
             <div class="community-section-heading"><div><span class="eyebrow">Meet the Community</span><h3>Member Directory</h3></div></div>
@@ -1163,5 +1197,6 @@
   <script src="assets/js/store.js?v=20261224d" defer></script>
   <script src="assets/js/community.js?v=20261225a" defer></script>
   <script src="assets/js/community-social.js?v=20261225a" defer></script>
+<script src="assets/js/giving-statements.js?v=20261225b" defer></script>
 </body>
 </html>
