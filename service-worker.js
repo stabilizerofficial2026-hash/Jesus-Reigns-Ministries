@@ -1,5 +1,5 @@
 /* JRM PWA shell cache — bump the version whenever shell assets change. */
-const CACHE_NAME='jrm-shell-v26';
+const CACHE_NAME='jrm-shell-v27';
 const APP_SHELL=[
   '/',
   '/index.html',
@@ -35,5 +35,5 @@ self.addEventListener('fetch',event=>{
   event.respondWith(fetch(req).then(response=>{
     if(response&&response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(req,copy));}
     return response;
-  }).catch(()=>caches.match(req).then(cached=>cached||((req.mode==='navigate')?caches.match('/index.html'):null)));
+  }).catch(()=>caches.match(req).then(cached=>cached||((req.mode==='navigate')?caches.match('/index.html'):Response.error())));
 });
