@@ -123,7 +123,7 @@
       donor_name: donorName,
       donor_email: donorEmail,
       amount: amount,
-      giving_purpose: purpose,
+      giving_purpose: purpose,\n      outreach_destination: form.elements.outreach_destination.value || null,
       payment_method: method,
       receipt_reference: reference,
       status: 'submitted',
