@@ -3,7 +3,7 @@
   'use strict';
   const cfg = window.JRM_CONFIG;
   if (!cfg || !window.supabase) return;
-  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+  const sb = window.JRM_SUPABASE || (window.JRM_SUPABASE = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey));
   const $ = id => document.getElementById(id);
   const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const blocked = /(https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|porn|pornograph|onlyfans|escort|sex tape|casino|crypto giveaway|investment guaranteed|loan scam|scam|hate speech|political debate|harass|explicit nude)/i;
@@ -163,7 +163,11 @@
     const f=e.currentTarget,body=f.elements.body.value.trim(),type=f.elements.post_type.value;
     if(body.length<3||body.length>2000)return status('community-post-status','Write between 3 and 2,000 characters.',true);
     if(blocked.test(body))return status('community-post-status','This post was blocked. The JRM community accepts only faith-focused text, Bible verses, devotions, testimonies, and prayer encouragement. Links, promotions, scams, sexual content, harassment, and divisive debates are not allowed.',true);
-    const {error}=await sb.from('community_posts').insert({user_id:session.user.id,post_type:type,body,status:'pending'});
+    const {data:authData,error:authError}=await sb.auth.getUser();
+    const currentUser=authData&&authData.user;
+    if(authError||!currentUser)return status('community-post-status','Your sign-in session is not valid. Please sign out and sign in again before posting.',true);
+    if(currentUser.id!==session.user.id)return status('community-post-status','Your account session changed. Please refresh the page and try again.',true);
+    const {error}=await sb.from('community_posts').insert({user_id:currentUser.id,post_type:type,body,status:'pending'});
     if(error){console.error('JRM community post submission failed:',error);return status('community-post-status','Post could not be submitted: '+error.message,true);}
     f.reset();status('community-post-status','Your post was submitted for ministry review. It will appear in the community after an administrator approves it.',false);
   });
