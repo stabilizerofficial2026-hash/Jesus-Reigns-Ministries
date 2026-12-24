@@ -105,7 +105,9 @@
       selected = entries[0];
       translationSelect.value = selected.key;
       translationSelect.addEventListener('change', () => {
-        selected = entries.find(entry => entry.key === translationSelect.value);
+        const entry = entries.find(item => item.key === translationSelect.value);
+        if (!entry) return;
+        selected = entry;
         loadBooks();
       });
       bookSelect.addEventListener('change', () => loadChapters(Number(bookSelect.value)));
@@ -242,7 +244,9 @@
       chapterSelect.innerHTML = '';
       chapters.forEach(n => chapterSelect.appendChild(option('Chapter ' + n, String(n))));
       chapterSelect.disabled = !chapters.length;
-      const target = chapters.includes(Number(preferredChapter)) ? Number(preferredChapter) : chapters[0];
+      const requestedChapter = Number(preferredChapter);
+      const target = chapters.includes(requestedChapter) ? requestedChapter :
+        (requestedChapter > chapters[chapters.length - 1] ? chapters[chapters.length - 1] : chapters[0]);
       chapterSelect.value = String(target);
       await loadChapter(target);
     } catch (error) {
