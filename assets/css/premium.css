@@ -1466,9 +1466,10 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
   .menu-toggle span { left: 11px !important; right: 11px !important; }
 
   /* Full-height navy navigation panel; it begins below the fixed brand header. */
-  .mobile-menu,
-  .mobile-menu.open {
+  .site-header { z-index: 130 !important; }
+  .mobile-menu {
     position: fixed !important;
+    z-index: 131 !important;
     top: var(--header-h) !important;
     right: 0 !important; bottom: 0 !important; left: 0 !important;
     display: none !important;
@@ -1485,7 +1486,13 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
     align-content: start !important;
     gap: 20px !important;
   }
-  .mobile-menu.open { display: flex !important; flex-direction: column !important; }
+  .mobile-menu.open {
+    display: flex !important;
+    flex-direction: column !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
   .mobile-menu-top {
     display: flex !important; justify-content: flex-end !important;
     align-items: center !important; padding: 0 0 10px !important;
