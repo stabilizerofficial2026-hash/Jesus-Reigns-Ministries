@@ -50,7 +50,7 @@ jobs:
         run: |
           git diff --check
           git diff --name-only | sort > /tmp/changed.txt
-          printf '%s\\n' assets/css/premium.css assets/js/community.js index.html service-worker.js | sort > /tmp/expected.txt
+          printf '%s\n' assets/css/premium.css assets/js/community.js index.html service-worker.js | sort > /tmp/expected.txt
           diff -u /tmp/expected.txt /tmp/changed.txt
 
       - name: Push review branch and open pull request
