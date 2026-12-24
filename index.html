@@ -641,7 +641,7 @@
               <label class="auth-field"><span class="lbl">Name (optional)</span><span class="auth-input"><input name="donor_name" maxlength="120" placeholder="Donor name"></span></label>
               <label class="auth-field"><span class="lbl">Email (optional)</span><span class="auth-input"><input name="donor_email" type="email" maxlength="254" placeholder="Email for your reference"></span></label>
             </div>
-            <label class="auth-field"><span class="lbl">Selected payment method</span><select name="payment_method" id="donation-payment-method" required><option value="instapay">InstaPay QR — all supported banks / e-wallets</option><option value="bdo">Send to BDO — bank / e-wallet transfer</option></select></label>
+            <input type="hidden" name="payment_method" id="donation-payment-method" value="">
             <label class="auth-field"><span class="lbl">Transaction / receipt reference <em class="opt">(optional)</em></span><span class="auth-input"><input name="receipt_reference" maxlength="120" placeholder="Enter reference number if available"></span></label>
             <p class="note">Donor name and transaction reference may be left blank. No receipt image upload is required.</p>
             <button class="auth-submit" type="submit" id="donation-send">Send</button>
