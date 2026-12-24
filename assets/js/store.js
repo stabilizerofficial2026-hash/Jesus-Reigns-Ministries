@@ -14,8 +14,59 @@
     anniversary_niv_bible: { name: '40th Anniversary NIV Holy Bible', price: 790, variant: false },
     anniversary_cap: { name: 'Jesus Reigns 40th Anniversary Cap', price: 480, variant: false },
     anniversary_shoulder_bag: { name: 'Jesus Reigns 40th Anniversary Shoulder Bag', price: 380, variant: false },
-    anniversary_backpack: { name: 'Jesus Reigns 40th Anniversary Backpack', price: 980, variant: false }
+    anniversary_backpack: { name: 'Jesus Reigns 40th Anniversary Backpack', price: 980, variant: false },
+    anniversary_polo_shirt: { name: 'Jesus Reigns 40th Anniversary Polo Shirt', price: 480, variant: true }
   };
+
+  const galleries = {
+    anniversary_tshirt:{name:'40th Anniversary T-shirt',images:[['1798097227933.jpg','T-shirt front product view'],['1798097431816.jpg','T-shirt back product view'],['1798098027993.jpg','Men’s model — front'],['1798097844693.jpg','Men’s model — back'],['1798098036442.jpg','Women’s model — front'],['1798098041586.jpg','Women’s model — back']]},
+    anniversary_journal:{name:'40th Anniversary Journal',images:[['1798097402027.jpg','Journal cover'],['1798097407645.jpg','Journal alternate view']]},
+    anniversary_niv_bible:{name:'40th Anniversary NIV Bible',images:[['1798098426233.jpg','Bible cover view'],['1798098564322.jpg','Bible alternate view']]},
+    anniversary_cap:{name:'40th Anniversary Cap',images:[['1798099094876.jpg','Cap front'],['1798099089994.jpg','Cap back']]},
+    anniversary_shoulder_bag:{name:'40th Anniversary Shoulder Bag',images:[['1798098872870.jpg','Shoulder bag front — 40 Years design'],['1798098879955.jpg','Shoulder bag reverse — Jesus Reigns design']]},
+    anniversary_backpack:{name:'40th Anniversary Backpack',images:[['1798098914045.jpg','Backpack front'],['1798098934576.jpg','Backpack back']]},
+    anniversary_polo_shirt:{name:'40th Anniversary Polo Shirt',images:[['1798099228199.jpg','Polo shirt front'],['1798099235333.jpg','Polo shirt back']]}
+  };
+  const galleryModal=document.getElementById('store-gallery-modal');
+  const galleryMain=document.getElementById('store-gallery-main');
+  const galleryName=document.getElementById('store-gallery-name');
+  const galleryCount=document.getElementById('store-gallery-count');
+  const galleryThumbs=document.getElementById('store-gallery-thumbs');
+  let activeGallery=null,activePhoto=0,lastGalleryTrigger=null;
+  function renderGallery(){
+    const g=galleries[activeGallery];if(!g)return;
+    const item=g.images[activePhoto];galleryName.textContent=g.name;
+    galleryCount.textContent=(activePhoto+1)+' / '+g.images.length;
+    galleryMain.src=item[0];galleryMain.alt=g.name+' — '+item[1];galleryThumbs.innerHTML='';
+    g.images.forEach((photo,index)=>{
+      const button=document.createElement('button');button.type='button';
+      button.className='store-gallery-thumb'+(index===activePhoto?' is-active':'');
+      button.setAttribute('aria-label','Show '+photo[1]);button.setAttribute('aria-pressed',index===activePhoto?'true':'false');
+      const img=document.createElement('img');img.src=photo[0];img.alt='';button.appendChild(img);
+      button.addEventListener('click',()=>{activePhoto=index;renderGallery();});galleryThumbs.appendChild(button);
+    });
+  }
+  function openGallery(key,trigger){
+    if(!galleries[key]||!galleryModal)return;
+    activeGallery=key;activePhoto=0;lastGalleryTrigger=trigger||null;renderGallery();
+    galleryModal.hidden=false;document.body.classList.add('store-gallery-open');
+    galleryModal.querySelector('.store-gallery-close').focus();
+  }
+  function closeGallery(){
+    if(!galleryModal)return;galleryModal.hidden=true;document.body.classList.remove('store-gallery-open');
+    if(lastGalleryTrigger)lastGalleryTrigger.focus();activeGallery=null;
+  }
+  document.querySelectorAll('[data-store-gallery]').forEach(button=>button.addEventListener('click',()=>openGallery(button.dataset.storeGallery,button)));
+  galleryModal.querySelectorAll('[data-gallery-close]').forEach(button=>button.addEventListener('click',closeGallery));
+  galleryModal.querySelector('[data-gallery-prev]').addEventListener('click',()=>{const g=galleries[activeGallery];if(g){activePhoto=(activePhoto+g.images.length-1)%g.images.length;renderGallery();}});
+  galleryModal.querySelector('[data-gallery-next]').addEventListener('click',()=>{const g=galleries[activeGallery];if(g){activePhoto=(activePhoto+1)%g.images.length;renderGallery();}});
+  document.addEventListener('keydown',event=>{
+    if(galleryModal.hidden)return;
+    if(event.key==='Escape')closeGallery();
+    else if(event.key==='ArrowLeft')galleryModal.querySelector('[data-gallery-prev]').click();
+    else if(event.key==='ArrowRight')galleryModal.querySelector('[data-gallery-next]').click();
+  });
+
   let currentOrder = null;
   let timer = null;
   let seconds = 300;
