@@ -508,6 +508,37 @@
           </div>
         </div>
 
+        <section class="panel jrm-giving-form" aria-labelledby="giving-form-title">
+          <div class="section-head compact"><span class="eyebrow">Giving Reference</span><h3 id="giving-form-title">Submit Your Tithes &amp; Offering</h3>
+            <p>Enter your amount and payment method. Donor details and transaction reference are optional. This form records your submission; it does not process or automatically verify bank payments.</p></div>
+          <form id="donation-form" class="auth-form" novalidate>
+            <label class="auth-field"><span class="lbl">Amount (PHP)</span><span class="auth-input"><input name="amount" type="number" min="1" max="10000000" step="0.01" inputmode="decimal" placeholder="Enter amount" required></span></label>
+            <label class="auth-field"><span class="lbl">Donor information</span><select name="donor_mode"><option value="anonymous">Anonymous donor</option><option value="named">Include my name (optional)</option><option value="none">No donor / sender name</option></select></label>
+            <div id="donor-details" hidden>
+              <label class="auth-field"><span class="lbl">Name (optional)</span><span class="auth-input"><input name="donor_name" maxlength="120" placeholder="Donor name"></span></label>
+              <label class="auth-field"><span class="lbl">Email (optional)</span><span class="auth-input"><input name="donor_email" type="email" maxlength="254" placeholder="Email for your reference"></span></label>
+            </div>
+            <label class="auth-field"><span class="lbl">Mode of payment</span><select name="payment_method" required><option value="instapay">InstaPay QR — all supported banks / e-wallets</option><option value="bdo">BDO bank transfer</option></select></label>
+            <label class="auth-field"><span class="lbl">Transaction / receipt reference <em class="opt">(optional)</em></span><span class="auth-input"><input name="receipt_reference" maxlength="120" placeholder="Enter reference number if available"></span></label>
+            <p class="note">Donor name and transaction reference may be left blank. No receipt image upload is required.</p>
+            <button class="auth-submit" type="submit" id="donation-send">Send</button>
+            <p class="form-status" id="donation-status" role="status" aria-live="polite"></p>
+          </form>
+          <section id="donation-scan-step" hidden aria-live="polite">
+            <h3>Complete your payment</h3><p id="donation-method-note"></p>
+            <div id="donation-qr-panel" class="qr-img"><img src="assets/images/qr-instapay.jpg" alt="Official InstaPay QR code" width="224" height="224"></div>
+            <p><strong>Time remaining to scan:</strong> <span id="donation-countdown">05:00</span></p>
+            <p class="note">After sending your payment, tap Complete. Your submission will remain pending ministry verification until checked.</p>
+            <button class="btn btn-gold" type="button" id="donation-complete">Complete</button>
+          </section>
+          <section id="donation-thanks" hidden aria-live="polite">
+            <h3>Heavenly Thanks — God Bless You!</h3>
+            <p>Thank you for sowing into the work of the Lord through Jesus Reigns Ministries. May the Lord bless you and your household abundantly. Your giving reference has been submitted and will be reviewed by the ministry.</p>
+            <button class="btn btn-navy btn-sm" type="button" id="donation-download">Download Giving Reference (Optional)</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="donation-new">Make another submission</button>
+          </section>
+        </section>
+
         <div class="causes-block">
           <div class="section-head">
             <span class="eyebrow">Partner With Us</span>
@@ -732,5 +763,6 @@
   <script src="assets/js/forms.js?v=20261224c" defer></script>
   <script src="assets/js/account.js?v=20261224f" defer></script>
   <script src="assets/js/site.js?v=20261224c" defer></script>
+  <script src="assets/js/donations.js?v=20261224a" defer></script>
 </body>
 </html>
