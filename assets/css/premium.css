@@ -1094,3 +1094,9 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 .community-activity-hub-card strong{color:var(--navy);font-size:.95rem}
 .community-activity-hub-card time,.community-activity-hub-card p{margin:0;color:#64748b;font-size:.76rem;line-height:1.5}
 @media(max-width:640px){.community-profile-sections{grid-template-columns:1fr}.community-profile-card button{width:100%;justify-self:stretch}.community-activity-hub-list{grid-template-columns:1fr}.community-post-author{flex-wrap:wrap}.community-post-status{margin-left:52px}}
+
+.community-dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.community-dashboard-stats article{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid #e5eaf0;border-radius:12px;background:linear-gradient(145deg,#fff,#faf8f2)}
+.community-dashboard-stats small{color:#64748b;font-size:.7rem;font-weight:700}
+.community-dashboard-stats strong{color:var(--navy);font-size:1.1rem;overflow-wrap:anywhere}
+@media(max-width:640px){.community-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
