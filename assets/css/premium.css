@@ -693,3 +693,44 @@ textarea, input, select { box-sizing: border-box; }
 @media (prefers-reduced-motion: reduce) {
   .tabbar *, .mobile-menu *, .store-gallery-dialog * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Stable viewport, aligned navigation, and intentional inner scrolling. */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  scroll-behavior: auto !important;
+}
+body { position: relative; touch-action: pan-y pan-x; }
+main, .page, .site-header, .header-inner, .container { box-sizing: border-box; max-width: 100%; }
+.page.active { animation: none !important; transform: none !important; }
+.tabbar {
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  transform: none !important; width: 100% !important; max-width: none !important;
+  margin: 0 !important; border-left: 0 !important; border-right: 0 !important;
+  border-bottom: 0 !important; border-radius: 0 !important;
+  padding-left: max(8px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(8px, env(safe-area-inset-right, 0px)) !important;
+  padding-bottom: calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box; transform-origin: center bottom;
+}
+.tabbar a { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tabbar .tabbar-bible { transform: none !important; margin: 0 2px; }
+.store-gallery-thumbs, .jrm-chat-thread, .mobile-menu { overscroll-behavior: contain; }
+.store-gallery-thumbs { touch-action: pan-x; }
+.mobile-menu { left: auto; right: 0; box-sizing: border-box; width: min(380px, 100vw); }
+.store-product, .store-order-panel, .giving-form-grid, .journal-card, .bible-reader { min-width: 0; max-width: 100%; }
+@media (min-width: 768px) {
+  .tabbar { width: 100% !important; bottom: 0 !important; border-radius: 0 !important; }
+  body { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
+  .float-tools { bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+@media (max-width: 767px) {
+  .tabbar { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+  .tabbar a { font-size: clamp(10px, 2.8vw, 12px); }
+  .header-inner { width: calc(100% - 24px); }
+  .page { padding-top: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
