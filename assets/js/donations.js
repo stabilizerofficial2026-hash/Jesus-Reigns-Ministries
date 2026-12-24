@@ -56,7 +56,9 @@
       userId = sessionResult.data && sessionResult.data.session ? sessionResult.data.session.user.id : null;
     } catch (_) {}
     const reference = form.elements.receipt_reference.value.trim() || null;
+    const submissionId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'jrm-' + Date.now() + '-' + Math.random().toString(16).slice(2);
     const payload = {
+      id: submissionId,
       donor_name: donorName,
       donor_email: donorEmail,
       amount: amount,
@@ -65,13 +67,13 @@
       status: 'submitted',
       user_id: userId
     };
-    const { data, error } = await sb.from('donation_submissions').insert(payload).select('id,created_at').single();
+    const { error } = await sb.from('donation_submissions').insert(payload);
     button.disabled = false;
     if (error) {
       showStatus('We could not submit this reference. Please try again. ' + error.message, 'err');
       return;
     }
-    receipt = { id: data.id, created_at: data.created_at, donor_name: donorName || 'Not provided', amount: amount, method: method, reference: reference || 'Not provided' };
+    receipt = { id: submissionId, created_at: new Date().toISOString(), donor_name: donorName || 'Not provided', amount: amount, method: method, reference: reference || 'Not provided' };
     form.hidden = true;
     scan.hidden = false;
     thanks.hidden = true;
