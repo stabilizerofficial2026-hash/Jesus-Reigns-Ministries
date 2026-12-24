@@ -31,6 +31,9 @@
   let chapters = [];
   let chapterData = null;
   let fontSize = 1.12;
+  let booksRequestId = 0;
+  let chaptersRequestId = 0;
+  let chapterRequestId = 0;
 
   const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   async function json(url) {
@@ -156,27 +159,34 @@
       return;
     }
     translationSelect.disabled = false;
-    filtered.forEach(entry => translationSelect.appendChild(option(entry.label,entry.key)));
-    const chosen = filtered.find(e => e.key === current) || filtered[0];
-    translationSelect.value = chosen.key;
-    if (!filtered.some(e => e.key === current) && selected) {
-      selected = chosen;
-      loadBooks();
+    if (!filtered.some(e => e.key === current)) {
+      translationSelect.appendChild(option('Choose a matching translation…', ''));
     }
+    filtered.forEach(entry => translationSelect.appendChild(option(entry.label,entry.key)));
+    // Searching only filters the list. It must never switch the Bible version
+    // until the reader explicitly chooses a result.
+    translationSelect.value = filtered.some(e => e.key === current) ? current : '';
   }
 
   async function loadBooks(preferredBook, preferredChapter) {
     if (!selected) return;
+    const requestId = ++booksRequestId;
+    ++chaptersRequestId;
+    ++chapterRequestId;
+    const translationKey = selected.key;
     setStatus('Loading ' + translationLabel(selected.data) + ' books…');
     reading.innerHTML = '<p class="bible-placeholder">Loading Scripture…</p>';
     try {
       if (selected.source === 'gb') {
         const data = await json(GB + '/' + selected.data.abbreviation + '/books.json');
+        if (requestId !== booksRequestId || selected.key !== translationKey) return;
         books = Object.values(data).sort((a,b) => a.nr - b.nr).map(b => ({ id:String(b.nr), name:b.name, number:b.nr }));
       } else {
         const data = await json(AO + '/' + encodeURIComponent(selected.data.id) + '/books.json');
+        if (requestId !== booksRequestId || selected.key !== translationKey) return;
         books = (data.books || []).map(b => ({ id:b.id, name:b.commonName || b.name, number:b.order, chapterCount:b.numberOfChapters }));
       }
+      if (requestId !== booksRequestId || selected.key !== translationKey) return;
       bookSelect.innerHTML = '';
       books.forEach(book => bookSelect.appendChild(option(book.name, book.id)));
       bookSelect.disabled = !books.length;
@@ -186,6 +196,7 @@
       renderBookNavigator();
       await loadChapters(chosen.id, preferredChapter || 1);
     } catch (error) {
+      if (requestId !== booksRequestId || selected.key !== translationKey) return;
       setStatus('Unable to load books for this translation. Please try another translation.');
       console.error(error);
     }
@@ -213,15 +224,21 @@
   }
 
   async function loadChapters(bookId, preferredChapter) {
+    const requestId = ++chaptersRequestId;
+    ++chapterRequestId;
+    const translationKey = selected && selected.key;
     const book = books.find(b => b.id === String(bookId));
     if (!book) return;
     try {
+      let nextChapters;
       if (selected.source === 'gb') {
         const data = await json(GB + '/' + selected.data.abbreviation + '/' + book.number + '/chapters.json');
-        chapters = Object.keys(data).map(Number).sort((a,b) => a-b);
+        nextChapters = Object.keys(data).map(Number).sort((a,b) => a-b);
       } else {
-        chapters = Array.from({length:book.chapterCount || 1}, (_,i) => i + 1);
+        nextChapters = Array.from({length:book.chapterCount || 1}, (_,i) => i + 1);
       }
+      if (requestId !== chaptersRequestId || selected.key !== translationKey || bookSelect.value !== String(bookId)) return;
+      chapters = nextChapters;
       chapterSelect.innerHTML = '';
       chapters.forEach(n => chapterSelect.appendChild(option('Chapter ' + n, String(n))));
       chapterSelect.disabled = !chapters.length;
@@ -229,26 +246,32 @@
       chapterSelect.value = String(target);
       await loadChapter(target);
     } catch (error) {
+      if (requestId !== chaptersRequestId || selected.key !== translationKey) return;
       setStatus('Unable to load chapter list. Please try again.');
       console.error(error);
     }
   }
 
   async function loadChapter(number) {
+    const requestId = ++chapterRequestId;
     const book = books.find(b => b.id === bookSelect.value);
     if (!book || !selected) return;
-    const key = selected.key + '/' + book.id + '/' + number;
+    const translationKey = selected.key;
+    const bookId = book.id;
+    const key = translationKey + '/' + book.id + '/' + number;
     setStatus('Loading ' + book.name + ' ' + number + '…');
     reading.innerHTML = '<p class="bible-placeholder">Loading Scripture…</p>';
     try {
-      chapterData = cache.get(key);
-      if (!chapterData) {
+      let result = cache.get(key);
+      if (!result) {
         const url = selected.source === 'gb'
           ? GB + '/' + selected.data.abbreviation + '/' + book.number + '/' + number + '.json'
           : AO + '/' + encodeURIComponent(selected.data.id) + '/' + encodeURIComponent(book.id) + '/' + number + '.simple.json';
-        chapterData = await json(url);
-        cache.set(key, chapterData);
+        result = await json(url);
+        cache.set(key, result);
       }
+      if (requestId !== chapterRequestId || selected.key !== translationKey || bookSelect.value !== String(bookId) || chapterSelect.value !== String(number)) return;
+      chapterData = result;
       chapterSelect.value = String(number);
       searchInput.value = '';
       renderChapter();
@@ -262,6 +285,7 @@
       const count = selected.source === 'gb' ? (chapterData.verses || []).length : (chapterData.chapter.content || []).filter(x => x.type === 'verse').length;
       setStatus(book.name + ' ' + number + ' • ' + count + ' verses');
     } catch (error) {
+      if (requestId !== chapterRequestId || selected.key !== translationKey) return;
       chapterData = null;
       reading.innerHTML = '<p class="bible-placeholder">This chapter could not be loaded. Please try again.</p>';
       setStatus('Unable to load this chapter. Check your connection and try again.');
@@ -393,9 +417,6 @@
       if (bookIndex < 0) return;
       bookSelect.value = books[bookIndex].id;
       await loadChapters(books[bookIndex].id, Number.MAX_SAFE_INTEGER);
-      const last = chapters[chapters.length - 1];
-      chapterSelect.value = String(last);
-      await loadChapter(last);
     } else if (chapterIndex >= chapters.length) {
       bookIndex++;
       if (bookIndex >= books.length) return;
