@@ -107,6 +107,10 @@
     const rows=memberDirectory.filter(p=>[p.display_name,p.outreach,p.ministry].join(' ').toLowerCase().includes(q));
     root.innerHTML=rows.map(p=>'<article class="community-member-card"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><div><strong>'+escapeHtml(p.display_name||'JRM Member')+'</strong><small>'+escapeHtml(p.outreach||'JRM Community')+'</small><small>'+escapeHtml(p.ministry||'')+'</small></div><button type="button" class="btn btn-navy btn-sm" data-view-profile="'+p.user_id+'">View profile</button></article>').join('')||'<p class="community-muted">No public profiles match your search yet.</p>';
   }
+  $('community-subnav').addEventListener('click',e=>{
+    const button=e.target.closest('[data-community-target]');if(!button)return;
+    const target=$(button.dataset.communityTarget);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  });
   $('community-member-search').addEventListener('input',renderMembers);
   $('community-members').addEventListener('click',async e=>{
     const b=e.target.closest('[data-view-profile]');if(!b)return;
