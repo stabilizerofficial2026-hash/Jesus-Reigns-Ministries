@@ -163,9 +163,9 @@
     const f=e.currentTarget,body=f.elements.body.value.trim(),type=f.elements.post_type.value;
     if(body.length<3||body.length>2000)return status('community-post-status','Write between 3 and 2,000 characters.',true);
     if(blocked.test(body))return status('community-post-status','This post was blocked. The JRM community accepts only faith-focused text, Bible verses, devotions, testimonies, and prayer encouragement. Links, promotions, scams, sexual content, harassment, and divisive debates are not allowed.',true);
-    const {error}=await sb.from('community_posts').insert({user_id:session.user.id,post_type:type,body,status:'published'});
-    if(error)return status('community-post-status','Post not published. It may contain restricted content. Please revise it. ('+error.message+')',true);
-    f.reset();status('community-post-status','Your post has been shared with the JRM community.',false);await loadPosts();
+    const {error}=await sb.from('community_posts').insert({user_id:session.user.id,post_type:type,body,status:'pending'});
+    if(error){console.error('JRM community post submission failed:',error);return status('community-post-status','Post could not be submitted: '+error.message,true);}
+    f.reset();status('community-post-status','Your post was submitted for ministry review. It will appear in the community after an administrator approves it.',false);
   });
 
   async function loadPosts(){
