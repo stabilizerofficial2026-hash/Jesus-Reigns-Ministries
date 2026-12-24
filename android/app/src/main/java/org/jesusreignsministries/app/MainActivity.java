@@ -9,6 +9,8 @@ import android.webkit.WebResourceRequest;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.KeyEvent;
+import android.view.View;
+import android.view.WindowInsets;
 import android.webkit.CookieManager;
 
 public class MainActivity extends Activity {
@@ -37,6 +39,20 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        // Android 15 enforces edge-to-edge for target SDK 35. Keep the web app
+        // below the status bar and above the navigation/gesture area so the
+        // website header remains fully visible and easy to tap.
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            webView.setOnApplyWindowInsetsListener((view, insets) -> {
+                android.graphics.Insets bars = insets.getInsets(
+                    WindowInsets.Type.statusBars() |
+                    WindowInsets.Type.navigationBars() |
+                    WindowInsets.Type.displayCutout()
+                );
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return insets;
+            });
+        }
         setContentView(webView);
         if (state == null) webView.loadUrl(HOME); else webView.restoreState(state);
     }
