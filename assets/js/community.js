@@ -189,6 +189,7 @@
       return '<article class="community-group-card"><div class="community-group-top"><div><span class="community-type">'+escapeHtml(g.group_type)+'</span><h4>'+escapeHtml(g.name)+'</h4></div><span class="community-member-count">'+countLabel+'</span></div><p>'+escapeHtml(g.description||'A JRM faith community.')+'</p><p class="community-group-leader">Leader: '+escapeHtml(leader&&leader.display_name||'JRM Member')+'</p><div class="community-group-actions">'+action+'</div>'+ (activityHtml?'<div class="community-activities"><strong>Upcoming group activities</strong>'+activityHtml+'</div>':'')+leaderTools+'</article>';
     }).join('');
     renderMembers();
+    renderTimelineTaskComposer();
     for(const g of groupRows){const node=root.querySelector('[data-assignment-list="'+g.id+'"]');if(node)node.innerHTML=await loadAssignments(g.id);}
   }
 
@@ -332,6 +333,20 @@
     }
   });
 
+  function renderTimelineTaskComposer(){
+    const feed=$('community-feed');if(!feed||!session)return;
+    let panel=$('community-timeline-task-panel');
+    const ledGroups=groupRows.filter(g=>g.leader_id===session.user.id);
+    if(!ledGroups.length){if(panel)panel.remove();return;}
+    if(!panel){panel=document.createElement('section');panel.id='community-timeline-task-panel';panel.className='community-panel community-timeline-task-panel';const heading=document.createElement('div');heading.className='community-section-heading';heading.innerHTML='<div><span class="eyebrow">Leader tools</span><h3>Send a Group Assignment</h3><p>Publish a task, Bible Q&A, essay, or review to every approved member.</p></div>';panel.appendChild(heading);const form=document.createElement('form');form.className='community-assignment-form';form.id='community-timeline-assignment-form';form.innerHTML='<label>Group<select name="group_id" required></select></label><label>Assignment title<input name="title" maxlength="160" required placeholder="Assignment title"></label><label>Type<select name="assignment_type"><option value="task">Task</option><option value="question_answer">Question &amp; Answer</option><option value="essay">Essay</option><option value="review">Upcoming review</option></select></label><label>Instructions / questions<textarea name="instructions" rows="3" maxlength="5000" required placeholder="Write the task or question for all approved members"></textarea></label><label>Due date (optional)<input name="due_at" type="datetime-local"></label><button class="btn btn-gold btn-sm" type="submit">Send to all group members</button>';panel.appendChild(form);feed.insertBefore(panel,feed.querySelector('.community-notification-panel')||feed.firstChild);}
+    const select=panel.querySelector('select[name="group_id"]'),current=select.value;
+    select.innerHTML=ledGroups.map(g=>'<option value="'+g.id+'">'+escapeHtml(g.name)+'</option>').join('');
+    if(ledGroups.some(g=>g.id===current))select.value=current;
+  }
+  $('community-feed').addEventListener('submit',async e=>{
+    const form=e.target.closest('#community-timeline-assignment-form');if(!form)return;e.preventDefault();
+    await sendGroupAssignment(form.elements.group_id.value,form);
+  });
   async function sendGroupAssignment(groupId,form){
     const title=form.elements.title.value.trim(),instructions=form.elements.instructions.value.trim(),kind=form.elements.assignment_type.value,due=form.elements.due_at.value?new Date(form.elements.due_at.value).toISOString():null;
     const {data:assignment,error}=await sb.from('discipleship_assignments').insert({group_id:groupId,leader_id:session.user.id,title,instructions,assignment_type:kind,due_at:due}).select('id').single();
