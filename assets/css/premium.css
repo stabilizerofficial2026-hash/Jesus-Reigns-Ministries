@@ -944,3 +944,12 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
  .notification-panel{right:-38px;top:calc(100% + 9px)}
 }
 @media(max-width:390px){.header-tools{gap:4px;margin-right:4px}.world-clock select{max-width:83px}.clock-current strong{font-size:.73rem}}
+
+
+/* Prominent JRM app installation action in the upper header */
+.install-app-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 12px;border:1px solid #e2bd61;border-radius:999px;background:linear-gradient(135deg,#f5d98b,#d4a83f);color:#10213b;font-size:.68rem;font-weight:900;letter-spacing:.045em;white-space:nowrap;box-shadow:0 3px 12px rgba(212,168,63,.2);cursor:pointer}
+.install-app-button i{font-size:.82rem}
+.install-app-button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.install-app-button:focus-visible{outline:3px solid #e8c76f;outline-offset:3px}
+@media(max-width:760px){.header-tools{gap:5px}.install-app-button{min-height:33px;padding:0 8px;gap:5px;font-size:.58rem}.install-app-button i{font-size:.72rem}}
+@media(max-width:390px){.install-app-button{width:32px;min-width:32px;padding:0;border-radius:9px}.install-app-button span{display:none}.install-app-button i{font-size:.85rem}}
