@@ -21,8 +21,10 @@
   let timer = null;
   let secondsLeft = 300;
   let receipt = null;
+  let selectedPaymentMethod = null;
 
   function selectPaymentMethod(method, revealDetails) {
+    selectedPaymentMethod = method;
     paymentSelect.value = method;
     document.querySelectorAll('[data-payment-choice]').forEach(function (button) {
       button.setAttribute('aria-pressed', button.dataset.paymentChoice === method ? 'true' : 'false');
@@ -46,8 +48,16 @@
       selectPaymentMethod(button.dataset.paymentChoice, true);
     });
   });
-  paymentSelect.addEventListener('change', function () {
-    selectPaymentMethod(paymentSelect.value, methodsToggle && methodsToggle.getAttribute('aria-expanded') === 'true');
+  document.querySelectorAll('[data-open-payment-method]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      if (methodsToggle && methodsContent) {
+        methodsToggle.setAttribute('aria-expanded', 'true');
+        methodsContent.hidden = false;
+      }
+      selectPaymentMethod(button.dataset.openPaymentMethod, true);
+      const section = document.getElementById('giving-methods-toggle');
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
   });
 
   function showStatus(message, kind) {
@@ -69,7 +79,15 @@
   form.addEventListener('submit', async function (event) {
     event.preventDefault();
     const amount = Number(form.elements.amount.value);
-    const method = form.elements.payment_method.value;
+    const method = selectedPaymentMethod;
+    if (!method) {
+      showStatus('Please open Payment Methods above and choose InstaPay QR or Send to BDO before continuing.', 'err');
+      if (methodsToggle && methodsContent) {
+        methodsToggle.setAttribute('aria-expanded', 'true');
+        methodsContent.hidden = false;
+      }
+      return;
+    }
     if (!Number.isFinite(amount) || amount <= 0 || amount > 10000000) {
       showStatus('Enter a valid amount greater than ₱0.', 'err');
       return;
@@ -164,6 +182,10 @@
     if (timer) clearInterval(timer);
     timer = null;
     receipt = null;
+    selectedPaymentMethod = null;
+    paymentSelect.value = '';
+    document.querySelectorAll('[data-payment-choice]').forEach(function (button) { button.setAttribute('aria-pressed', 'false'); });
+    methodDetail.hidden = true;
     form.reset();
     donorDetails.hidden = true;
     form.hidden = false;
