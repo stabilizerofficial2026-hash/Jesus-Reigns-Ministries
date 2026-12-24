@@ -146,6 +146,90 @@
   window.addEventListener('scroll', updateBackTop, { passive: true });
   updateBackTop();
 
+  // ---------- Header world clock ----------
+  const zoneSelect = document.getElementById('world-clock-zone');
+  const clockTime = document.getElementById('header-clock-time');
+  const clockDate = document.getElementById('header-clock-date');
+  function updateWorldClock() {
+    if (!zoneSelect || !clockTime || !clockDate) return;
+    const zone = zoneSelect.value || 'Asia/Manila';
+    try {
+      clockTime.textContent = new Intl.DateTimeFormat('en-PH', {
+        timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+      }).format(new Date());
+      clockDate.textContent = new Intl.DateTimeFormat('en-PH', {
+        timeZone: zone, weekday: 'short', month: 'short', day: 'numeric'
+      }).format(new Date());
+    } catch (error) {
+      clockTime.textContent = '--:--:--';
+      clockDate.textContent = 'Time unavailable';
+    }
+  }
+  if (zoneSelect) {
+    zoneSelect.addEventListener('change', updateWorldClock);
+    updateWorldClock();
+    window.setInterval(updateWorldClock, 1000);
+  }
+
+  // ---------- Header notification center ----------
+  const noticeToggle = document.getElementById('notification-toggle');
+  const noticePanel = document.getElementById('notification-panel');
+  const noticeEnable = document.getElementById('notification-enable');
+  const noticePermissionText = document.getElementById('notification-permission-text');
+  function refreshNotificationPermission() {
+    if (!noticePermissionText || !noticeEnable) return;
+    if (!('Notification' in window)) {
+      noticePermissionText.textContent = 'This browser does not support notifications.';
+      noticeEnable.disabled = true;
+    } else if (Notification.permission === 'granted') {
+      noticePermissionText.textContent = 'Browser notifications are enabled on this device.';
+      noticeEnable.querySelector('strong').textContent = 'Notifications enabled';
+    } else if (Notification.permission === 'denied') {
+      noticePermissionText.textContent = 'Blocked by your browser. Change site permissions to allow.';
+      noticeEnable.querySelector('strong').textContent = 'Browser permission blocked';
+    } else {
+      noticePermissionText.textContent = 'Allow personal activity reminders while the site is open.';
+    }
+  }
+  function setNoticePanel(open) {
+    if (!noticePanel || !noticeToggle) return;
+    noticePanel.hidden = !open;
+    noticeToggle.setAttribute('aria-expanded', String(open));
+  }
+  if (noticeToggle && noticePanel) {
+    noticeToggle.addEventListener('click', function (event) {
+      event.stopPropagation();
+      setNoticePanel(noticePanel.hidden);
+      refreshNotificationPermission();
+    });
+    noticePanel.addEventListener('click', function (event) { event.stopPropagation(); });
+    document.addEventListener('click', function () { setNoticePanel(false); });
+    noticePanel.querySelectorAll('a[data-page]').forEach(function (link) {
+      link.addEventListener('click', function () { setNoticePanel(false); });
+    });
+    refreshNotificationPermission();
+  }
+  if (noticeEnable) {
+    noticeEnable.addEventListener('click', async function () {
+      if (!('Notification' in window)) {
+        if (noticePermissionText) noticePermissionText.textContent = 'Notifications are not supported by this browser.';
+        return;
+      }
+      try {
+        const permission = await Notification.requestPermission();
+        refreshNotificationPermission();
+        if (permission === 'granted') {
+          new Notification('Jesus Reigns Ministries', {
+            body: 'Notifications are enabled. Keep the website open to receive your personal activity reminders.',
+            icon: 'assets/brand/jrm-logo.png'
+          });
+        }
+      } catch (error) {
+        if (noticePermissionText) noticePermissionText.textContent = 'Could not request permission. Check your browser settings.';
+      }
+    });
+  }
+
   // ---------- Facebook timeline loading message ----------
   const fbFrame = document.querySelector('.embed iframe');
   const fbLoading = document.querySelector('.embed-loading');
