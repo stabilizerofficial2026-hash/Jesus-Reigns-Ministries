@@ -11,7 +11,10 @@
   const products = {
     anniversary_tshirt: { name: 'Jesus Reigns Anniversary T-shirt', price: 380, variant: true },
     anniversary_journal: { name: '40th Anniversary Journal', price: 280, variant: false },
-    anniversary_niv_bible: { name: '40th Anniversary NIV Holy Bible', price: 790, variant: false }
+    anniversary_niv_bible: { name: '40th Anniversary NIV Holy Bible', price: 790, variant: false },
+    anniversary_cap: { name: 'Jesus Reigns 40th Anniversary Cap', price: 480, variant: false },
+    anniversary_shoulder_bag: { name: 'Jesus Reigns 40th Anniversary Shoulder Bag', price: 380, variant: false },
+    anniversary_backpack: { name: 'Jesus Reigns 40th Anniversary Backpack', price: 980, variant: false }
   };
   let currentOrder = null;
   let timer = null;
@@ -73,7 +76,7 @@
       note.textContent = 'Scan the official Jesus Reigns Ministries InstaPay QR using GCash, Maya, PalawanPay, or a participating bank app. Please pay '+peso(p.price*qty)+'.';
     } else {
       qr.hidden = true; bdo.hidden = false;
-      note.textContent = 'Transfer '+peso(data.total_amount)+' to the official JRM BDO account shown below. Confirm the recipient name before sending.';
+      note.textContent = 'Transfer '+peso(currentOrder.total_amount)+' to the official JRM BDO account shown below. Confirm the recipient name before sending.';
     }
     seconds = 300;
     if (timer) clearInterval(timer);
