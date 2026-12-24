@@ -27,6 +27,8 @@
   let devotions = [];
   let prayers = [];
   let signups = [];
+  let activeChatUserId = null;
+  let adminChatChannel = null;
 
   async function isAdmin() {
     const { data: sessionData } = await sb.auth.getSession();
@@ -47,6 +49,12 @@
     appView.hidden = false;
     signOutBtn.hidden = false;
     await Promise.all([loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions()]);
+    if (adminChatChannel) sb.removeChannel(adminChatChannel);
+    adminChatChannel = sb.channel('admin-facilitator-live-chat')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, function () {
+        loadMessages();
+        if (activeChatUserId) loadConversation(activeChatUserId);
+      }).subscribe();
   }
 
   // ----- Prayer requests -----
@@ -97,7 +105,7 @@
   // ----- Member messages -----
   async function loadMessages() {
     const { data: msgs, error } = await sb.from('messages')
-      .select('id,user_id,body,is_read,created_at').order('created_at', { ascending: false }).limit(500);
+      .select('id,user_id,body,sender_role,is_read,created_at').order('created_at', { ascending: false }).limit(500);
     if (error) return say($('#admin-msg'), 'Could not load messages: ' + error.message, 'bad');
     const list = msgs || [];
     const ids = Array.from(new Set(list.map(function (m) { return m.user_id; })));
@@ -106,20 +114,55 @@
       const { data: mem } = await sb.from('members').select('user_id,full_name,email,phone').in('user_id', ids);
       (mem || []).forEach(function (m) { who[m.user_id] = m; });
     }
-    const unread = list.filter(function (m) { return !m.is_read; }).length;
-    $('#message-count').textContent = '(' + list.length + ' total, ' + unread + ' unread)';
+    const unread = list.filter(function (m) { return m.sender_role !== 'facilitator' && !m.is_read; }).length;
+    $('#message-count').textContent = '(' + list.length + ' messages, ' + unread + ' awaiting review)';
     $('#message-body').innerHTML = list.map(function (m) {
       const w = who[m.user_id] || {};
-      return '<tr' + (m.is_read ? '' : ' style="background:#fff7d6"') + '>' +
+      const facilitator = m.sender_role === 'facilitator';
+      return '<tr' + (!facilitator && !m.is_read ? ' style="background:#fff7d6"' : '') + '>' +
         '<td>' + esc(fmtDate(m.created_at)) + '</td>' +
         '<td>' + esc(w.full_name || 'Member') + '<br><span class="muted">' + esc(w.email || '') + '<br>' + esc(w.phone || '') + '</span></td>' +
         '<td style="white-space:pre-wrap">' + esc(m.body) + '</td>' +
+        '<td><span class="role-pill' + (facilitator ? ' facilitator' : '') + '">' + (facilitator ? 'Facilitator' : 'Member') + '</span></td>' +
         '<td class="inline">' +
-        (m.is_read ? '' : '<button class="action ghost" type="button" data-read-message="' + esc(m.id) + '">Mark read</button> ') +
-        '<button class="action danger" type="button" data-del-message="' + esc(m.id) + '">Delete</button></td></tr>';
-    }).join('') || '<tr><td colspan="4" class="muted">No messages yet.</td></tr>';
+        (!facilitator && !m.is_read ? '<button class="action ghost" type="button" data-read-message="' + esc(m.id) + '">Mark read</button> ' : '') +
+        '<button class="action" type="button" data-open-chat="' + esc(m.user_id) + '">Open chat</button></td></tr>';
+    }).join('') || '<tr><td colspan="5" class="muted">No member messages yet.</td></tr>';
   }
 
+  async function loadConversation(userId) {
+    activeChatUserId = userId;
+    const panel = $('#facilitator-chat');
+    panel.hidden = false;
+    const { data: members } = await sb.from('members').select('full_name,email').eq('user_id', userId).limit(1);
+    const member = members && members[0] ? members[0] : {};
+    $('#facilitator-chat-title').textContent = 'Conversation with ' + (member.full_name || member.email || 'Member');
+    const thread = $('#facilitator-chat-thread');
+    const { data, error } = await sb.from('messages').select('id,user_id,body,sender_role,is_read,created_at')
+      .eq('user_id', userId).order('created_at', { ascending: true }).limit(300);
+    if (error) {
+      thread.textContent = 'Could not load this conversation: ' + error.message;
+      return;
+    }
+    thread.innerHTML = (data || []).map(function (m) {
+      const facilitator = m.sender_role === 'facilitator';
+      return '<div class="facilitator-bubble' + (facilitator ? ' facilitator' : '') + '">' +
+        '<strong>' + (facilitator ? 'Authorized Ministry Facilitator' : esc(member.full_name || 'Member')) + '</strong>' +
+        '<span>' + esc(m.body).replace(/\n/g, '<br>') + '</span>' +
+        '<time>' + esc(fmtDate(m.created_at)) + '</time></div>';
+    }).join('') || '<p class="muted">No messages in this conversation yet.</p>';
+    thread.scrollTop = thread.scrollHeight;
+    const unreadIds = (data || []).filter(function (m) { return m.sender_role !== 'facilitator' && !m.is_read; }).map(function (m) { return m.id; });
+    if (unreadIds.length) {
+      await sb.from('messages').update({ is_read: true }).in('id', unreadIds);
+      loadMessages();
+    }
+  }
+
+  function closeConversation() {
+    activeChatUserId = null;
+    $('#facilitator-chat').hidden = true;
+  }
   // ----- Devotions -----
   async function loadDevotions() {
     const { data, error } = await sb.from('devotions').select('*').order('id', { ascending: true });
@@ -170,6 +213,16 @@
       if (error) return say(msg, 'Delete failed: ' + error.message, 'bad');
       say(msg, 'Deleted.', 'good');
       return isPrayer ? loadPrayers() : loadSignups();
+    }
+
+    if (t.dataset.openChat) {
+      await loadConversation(t.dataset.openChat);
+      return;
+    }
+
+    if (t.id === 'close-facilitator-chat') {
+      closeConversation();
+      return;
     }
 
     if (t.dataset.readMessage) {
@@ -235,6 +288,28 @@
     loadDevotions();
   });
 
+  $('#facilitator-reply-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!activeChatUserId) return;
+    const field = $('#facilitator-reply-body');
+    const body = field.value.trim();
+    if (body.length < 2 || body.length > 2000) return say($('#admin-msg'), 'Write a reply between 2 and 2,000 characters.', 'bad');
+    const btn = e.currentTarget.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    const { error } = await sb.from('messages').insert({
+      user_id: activeChatUserId,
+      body: body,
+      sender_role: 'facilitator',
+      is_read: true
+    });
+    btn.disabled = false;
+    if (error) return say($('#admin-msg'), 'Reply failed: ' + error.message, 'bad');
+    field.value = '';
+    say($('#admin-msg'), 'Reply sent to the member.', 'good');
+    await loadConversation(activeChatUserId);
+    await loadMessages();
+  });
+
   $('#login-form').addEventListener('submit', async function (e) {
     e.preventDefault();
     const f = e.currentTarget;
@@ -255,6 +330,10 @@
   });
 
   signOutBtn.addEventListener('click', async function () {
+    if (adminChatChannel) {
+      sb.removeChannel(adminChatChannel);
+      adminChatChannel = null;
+    }
     await sb.auth.signOut();
     showLogin();
   });
