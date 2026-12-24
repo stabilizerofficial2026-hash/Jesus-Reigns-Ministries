@@ -1,0 +1,171 @@
+/* JRM Community: member profiles, groups, activities, and text-only faith feed. */
+(function () {
+  'use strict';
+  const cfg = window.JRM_CONFIG;
+  if (!cfg || !window.supabase) return;
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+  const $ = id => document.getElementById(id);
+  const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const blocked = /(https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|porn|pornograph|onlyfans|escort|sex tape|casino|crypto giveaway|investment guaranteed|loan scam|scam|hate speech|political debate|harass|explicit nude)/i;
+  let session = null, profile = null, channel = null, activityChannel = null, groupRows = [];
+  const status = (id, message, bad) => { const el=$(id); if(el){el.textContent=message;el.className='community-status'+(bad?' is-error':'');} };
+  const fmt = value => new Date(value).toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'short'});
+  const avatarUrl = path => path ? sb.storage.from('jrm-avatars').getPublicUrl(path).data.publicUrl : 'assets/brand/jrm-logo.png';
+
+  async function refreshAuth(s) {
+    session=s;
+    $('community-signed-out').hidden=!!session;
+    $('community-app').hidden=!session;
+    if(channel){sb.removeChannel(channel);channel=null;}
+    if(activityChannel){sb.removeChannel(activityChannel);activityChannel=null;}
+    if(!session) return;
+    await loadProfile();
+    await Promise.all([loadGroups(),loadPosts()]);
+    subscribeActivityNotices();
+  }
+
+  async function loadProfile() {
+    const {data,error}=await sb.from('member_profiles').select('*').eq('user_id',session.user.id).maybeSingle();
+    if(error){console.error(error);return;}
+    profile=data;
+    const form=$('community-profile-form');
+    const meta=session.user.user_metadata||{};
+    form.elements.display_name.value=(data&&data.display_name)||meta.full_name||'';
+    ['outreach','ministry','bio','life_verse','donated_amount','donation_visibility'].forEach(k=>form.elements[k].value=data&&data[k]!=null?data[k]:(k==='donation_visibility'?'private':''));
+    form.elements.profile_public.checked=data?data.profile_public!==false:true;
+    $('community-avatar-preview').src=avatarUrl(data&&data.avatar_path);
+  }
+
+  $('community-profile-form').addEventListener('submit',async e=>{
+    e.preventDefault(); if(!session)return;
+    const f=e.currentTarget, amount=Number(f.elements.donated_amount.value||0);
+    if(!Number.isFinite(amount)||amount<0)return status('community-profile-status','Enter a valid donated amount.',true);
+    const row={user_id:session.user.id,display_name:f.elements.display_name.value.trim(),outreach:f.elements.outreach.value.trim()||null,
+      donated_amount:amount,donation_visibility:f.elements.donation_visibility.value,ministry:f.elements.ministry.value.trim()||null,
+      bio:f.elements.bio.value.trim()||null,life_verse:f.elements.life_verse.value.trim()||null,profile_public:f.elements.profile_public.checked,updated_at:new Date().toISOString()};
+    if(!row.display_name)return status('community-profile-status','Please enter your name.',true);
+    const {error}=await sb.from('member_profiles').upsert(row,{onConflict:'user_id'});
+    status('community-profile-status',error?'Could not save profile: '+error.message:'Your profile has been saved.',!!error);
+    if(!error){await loadProfile();await loadGroups();await loadPosts();}
+  });
+
+  $('community-avatar').addEventListener('change',async e=>{
+    const file=e.target.files&&e.target.files[0]; if(!file||!session)return;
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5*1024*1024){status('community-profile-status','Choose a JPG, PNG, or WebP image up to 5 MB.',true);e.target.value='';return;}
+    const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+    const path=session.user.id+'/avatar.'+ext;
+    const {error}=await sb.storage.from('jrm-avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+    if(error){status('community-profile-status','Photo upload failed: '+error.message,true);return;}
+    const {error:saveError}=await sb.from('member_profiles').upsert({user_id:session.user.id,display_name:(profile&&profile.display_name)||session.user.user_metadata?.full_name||'Member',avatar_path:path},{onConflict:'user_id'});
+    if(saveError){status('community-profile-status','Photo uploaded, but profile update failed: '+saveError.message,true);return;}
+    status('community-profile-status','Profile photo updated.',false);await loadProfile();
+  });
+
+  $('community-group-form').addEventListener('submit',async e=>{
+    e.preventDefault();if(!session)return;
+    const f=e.currentTarget, name=f.elements.name.value.trim(), type=f.elements.group_type.value, description=f.elements.description.value.trim();
+    if(name.length<3)return status('community-group-status','Group name must be at least 3 characters.',true);
+    const {data,error}=await sb.from('discipleship_groups').insert({leader_id:session.user.id,name,group_type:type,description}).select('id').single();
+    if(error)return status('community-group-status','Could not create group: '+error.message,true);
+    const {error:memberError}=await sb.from('discipleship_group_members').insert({group_id:data.id,user_id:session.user.id,status:'approved'});
+    if(memberError)status('community-group-status','Group created, but leader membership needs refresh: '+memberError.message,true);
+    else status('community-group-status','Your group is live. You are its leader.',false);
+    f.reset();await loadGroups();
+  });
+
+  async function loadGroups() {
+    const root=$('community-groups'); if(!root||!session)return;
+    const {data:groups,error}=await sb.from('discipleship_groups').select('*').eq('is_open',true).order('created_at',{ascending:false}).limit(80);
+    if(error){root.innerHTML='<p class="community-muted">Could not load groups. Please refresh.</p>';return;}
+    groupRows=groups||[];
+    if(!groupRows.length){root.innerHTML='<p class="community-muted">No groups yet. Create the first prayer or discipleship group.</p>';return;}
+    const ids=groupRows.map(g=>g.id);
+    const [membersRes,profilesRes,actsRes]=await Promise.all([
+      sb.from('discipleship_group_members').select('id,group_id,user_id,status').in('group_id',ids),
+      sb.from('member_profiles').select('user_id,display_name,avatar_path,profile_public').in('user_id',groupRows.map(g=>g.leader_id)),
+      sb.from('discipleship_activities').select('*').in('group_id',ids).order('activity_at',{ascending:true}).limit(100)
+    ]);
+    const members=membersRes.data||[],profiles=profilesRes.data||[],activities=actsRes.data||[];
+    root.innerHTML=groupRows.map(g=>{
+      const leader=profiles.find(p=>p.user_id===g.leader_id);
+      const own=members.find(m=>m.group_id===g.id&&m.user_id===session.user.id);
+      const isLeader=g.leader_id===session.user.id;
+      const count=members.filter(m=>m.group_id===g.id&&m.status==='approved').length;
+      const upcoming=activities.filter(a=>a.group_id===g.id&&new Date(a.activity_at)>=new Date()).slice(0,3);
+      const requests=isLeader?members.filter(m=>m.group_id===g.id&&m.status==='requested'):[];
+      const activityHtml=upcoming.map(a=>'<div class="community-activity"><strong>'+escapeHtml(a.title)+'</strong><time>'+escapeHtml(fmt(a.activity_at))+'</time><p>'+escapeHtml(a.details||'')+'</p></div>').join('');
+      let action='';
+      if(isLeader) action='<span class="community-leader-tag">You lead this group</span>';
+      else if(!own) action='<button class="btn btn-gold btn-sm" data-join="'+g.id+'">Request to Join</button>';
+      else if(own.status==='requested') action='<span class="community-request-tag">Request pending</span><button class="text-button" data-abandon="'+own.id+'">Withdraw request</button>';
+      else if(own.status==='approved') action='<span class="community-approved-tag">Member</span>';
+      else action='<button class="btn btn-gold btn-sm" data-join="'+g.id+'">Request Again</button>';
+      const requestHtml=requests.map(m=>'<div class="community-request"><span>'+escapeHtml(m.user_id.slice(0,8))+'…</span><button class="btn btn-gold btn-sm" data-approve="'+m.id+'">Approve</button><button class="text-button" data-reject="'+m.id+'">Decline</button></div>').join('');
+      const leaderTools=isLeader?'<form class="community-activity-form" data-activity-form="'+g.id+'"><input name="title" maxlength="120" required placeholder="Daily devotion / prayer activity"><input name="activity_at" type="datetime-local" required><input name="details" maxlength="1000" placeholder="Details or meeting instructions"><button class="btn btn-navy btn-sm" type="submit">Schedule activity</button></form>'+ (requests.length?'<div class="community-requests"><strong>Membership requests</strong>'+requestHtml+'</div>':''):'';
+      return '<article class="community-group-card"><div class="community-group-top"><div><span class="community-type">'+escapeHtml(g.group_type)+'</span><h4>'+escapeHtml(g.name)+'</h4></div><span class="community-member-count">'+count+' members</span></div><p>'+escapeHtml(g.description||'A JRM faith community.')+'</p><p class="community-group-leader">Leader: '+escapeHtml(leader&&leader.display_name||'JRM Member')+'</p><div class="community-group-actions">'+action+'</div>'+ (activityHtml?'<div class="community-activities"><strong>Upcoming group activities</strong>'+activityHtml+'</div>':'')+leaderTools+'</article>';
+    }).join('');
+  }
+
+  $('community-groups').addEventListener('click',async e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.join){const {error}=await sb.from('discipleship_group_members').upsert({group_id:b.dataset.join,user_id:session.user.id,status:'requested',requested_at:new Date().toISOString()},{onConflict:'group_id,user_id'});status('community-group-status',error?'Could not request membership: '+error.message:'Your join request was sent to the group leader.',!!error);await loadGroups();}
+    if(b.dataset.abandon){const {error}=await sb.from('discipleship_group_members').update({status:'abandoned',updated_at:new Date().toISOString()}).eq('id',b.dataset.abandon);if(error)status('community-group-status',error.message,true);await loadGroups();}
+    if(b.dataset.approve||b.dataset.reject){const id=b.dataset.approve||b.dataset.reject;const {error}=await sb.from('discipleship_group_members').update({status:b.dataset.approve?'approved':'abandoned',updated_at:new Date().toISOString()}).eq('id',id);if(error)status('community-group-status','Could not update request: '+error.message,true);await loadGroups();}
+  });
+  $('community-groups').addEventListener('submit',async e=>{
+    const f=e.target.closest('[data-activity-form]');if(!f)return;e.preventDefault();
+    const title=f.elements.title.value.trim(),at=new Date(f.elements.activity_at.value).toISOString(),details=f.elements.details.value.trim();
+    const {error}=await sb.from('discipleship_activities').insert({group_id:f.dataset.activityForm,leader_id:session.user.id,title,activity_at:at,details});
+    status('community-group-status',error?'Could not schedule activity: '+error.message:'Group activity scheduled. Approved members will see it here.',!!error);if(!error)await loadGroups();
+  });
+
+  function subscribeActivityNotices(){
+    if(!session)return;
+    channel=sb.channel('jrm-group-requests-'+session.user.id)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'discipleship_group_members'},async payload=>{
+        const {data:g}=await sb.from('discipleship_groups').select('name,leader_id').eq('id',payload.new.group_id).maybeSingle();
+        if(g&&g.leader_id===session.user.id){if('Notification'in window&&Notification.permission==='granted')new Notification('New JRM group request',{body:'A member requested to join '+g.name+'.'});await loadGroups();}
+      }).subscribe();
+    activityChannel=sb.channel('jrm-group-activities-'+session.user.id)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'discipleship_activities'},async payload=>{
+        const g=groupRows.find(x=>x.id===payload.new.group_id);if(g&&g.leader_id!==session.user.id){if('Notification'in window&&Notification.permission==='granted')new Notification('New group activity',{body:payload.new.title+' • '+g.name});await loadGroups();}
+      }).subscribe();
+  }
+
+  $('community-post-form').addEventListener('submit',async e=>{
+    e.preventDefault();if(!session)return;
+    const f=e.currentTarget,body=f.elements.body.value.trim(),type=f.elements.post_type.value;
+    if(body.length<3||body.length>2000)return status('community-post-status','Write between 3 and 2,000 characters.',true);
+    if(blocked.test(body))return status('community-post-status','This post was blocked. The JRM community accepts only faith-focused text, Bible verses, devotions, testimonies, and prayer encouragement. Links, promotions, scams, sexual content, harassment, and divisive debates are not allowed.',true);
+    const {error}=await sb.from('community_posts').insert({user_id:session.user.id,post_type:type,body,status:'published'});
+    if(error)return status('community-post-status','Post not published. It may contain restricted content. Please revise it. ('+error.message+')',true);
+    f.reset();status('community-post-status','Your post has been shared with the JRM community.',false);await loadPosts();
+  });
+
+  async function loadPosts(){
+    const root=$('community-posts');if(!root)return;
+    const {data:posts,error}=await sb.from('community_posts').select('*').eq('status','published').order('created_at',{ascending:false}).limit(60);
+    if(error){root.innerHTML='<p class="community-muted">Could not load posts right now.</p>';return;}
+    if(!posts||!posts.length){root.innerHTML='<p class="community-muted">No community posts yet. Share the first Bible verse or devotion.</p>';return;}
+    const userIds=[...new Set(posts.map(p=>p.user_id))];
+    const {data:profiles}=await sb.from('member_profiles').select('user_id,display_name,avatar_path,donated_amount,donation_visibility,profile_public').in('user_id',userIds);
+    const map=new Map((profiles||[]).map(p=>[p.user_id,p]));
+    root.innerHTML=posts.map(p=>{
+      const person=map.get(p.user_id)||{},name=person.display_name||'JRM Member',avatar=avatarUrl(person.avatar_path);
+      const donation=person.donation_visibility==='public'&&Number(person.donated_amount)>0?'<small class="community-donation">Outreach giving (self-declared): ₱'+Number(person.donated_amount).toLocaleString('en-PH')+'</small>':'';
+      return '<article class="community-post-card"><div class="community-post-author"><img src="'+escapeHtml(avatar)+'" alt=""><div><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(fmt(p.created_at))+' • '+escapeHtml(p.post_type)+'</small>'+donation+'</div><button type="button" class="text-button" data-view-profile="'+p.user_id+'">View profile</button></div><p>'+escapeHtml(p.body).replace(/\n/g,'<br>')+'</p></article>';
+    }).join('');
+  }
+  $('community-posts').addEventListener('click',async e=>{
+    const b=e.target.closest('[data-view-profile]');if(!b)return;
+    const {data:p,error}=await sb.from('member_profiles').select('display_name,outreach,ministry,bio,life_verse,avatar_path,donated_amount,donation_visibility').eq('user_id',b.dataset.viewProfile).maybeSingle();
+    if(error||!p)return;
+    const donation=p.donation_visibility==='public'&&Number(p.donated_amount)>0?'<p><strong>Donated amount (self-declared):</strong> ₱'+Number(p.donated_amount).toLocaleString('en-PH')+'</p>':'';
+    const content='<div class="community-profile-modal"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><h3>'+escapeHtml(p.display_name||'JRM Member')+'</h3><p><strong>Outreach:</strong> '+escapeHtml(p.outreach||'—')+'</p><p><strong>Ministry:</strong> '+escapeHtml(p.ministry||'—')+'</p><p>'+escapeHtml(p.bio||'')+'</p><p><strong>Life Verse:</strong> '+escapeHtml(p.life_verse||'—')+'</p>'+donation+'</div>';
+    const box=$('community-profile-view');box.innerHTML=content;box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+
+  sb.auth.getSession().then(({data})=>refreshAuth(data.session||null));
+  sb.auth.onAuthStateChange((_event,s)=>{setTimeout(()=>refreshAuth(s||null),0);});
+  document.addEventListener('click',e=>{if(e.target.closest('[data-auth-open]'))setTimeout(()=>sb.auth.getSession().then(({data})=>{if(data.session)refreshAuth(data.session);}),500);});
+})();
