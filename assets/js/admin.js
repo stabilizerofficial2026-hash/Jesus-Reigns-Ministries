@@ -30,6 +30,7 @@
   let donations = [];
   let activeChatUserId = null;
   let adminChatChannel = null;
+  let alertCount = 0;
 
   async function isAdmin() {
     const { data: sessionData } = await sb.auth.getSession();
@@ -51,12 +52,59 @@
     signOutBtn.hidden = false;
     await Promise.all([loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions(), loadDonations()]);
     if (adminChatChannel) sb.removeChannel(adminChatChannel);
+    updateAlertControls();
     adminChatChannel = sb.channel('admin-facilitator-live-chat')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, function () {
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, function (payload) {
         loadMessages();
         if (activeChatUserId) loadConversation(activeChatUserId);
+        if (payload.eventType === 'INSERT' && payload.new && payload.new.sender_role !== 'facilitator') {
+          notifyAdmin('New member message', 'A member sent a message to the ministry facilitator.');
+        }
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'donation_submissions' }, function (payload) {
+        loadDonations();
+        const amount = payload.new && payload.new.amount ? Number(payload.new.amount).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' }) : 'New';
+        notifyAdmin('New giving submission', amount + ' • ' + ((payload.new && payload.new.payment_method) === 'bdo' ? 'BDO transfer' : 'InstaPay QR') + '. Verify the payment independently.');
       }).subscribe();
   }
+
+  function updateAlertControls() {
+    const button = $('#enable-admin-notifications');
+    const status = $('#admin-alert-status');
+    if (!button || !status) return;
+    const supported = 'Notification' in window;
+    button.hidden = !supported || Notification.permission === 'granted';
+    if (!supported) status.textContent = 'Live dashboard alerts active';
+    else if (Notification.permission === 'granted') status.textContent = 'Browser alerts enabled';
+    else if (Notification.permission === 'denied') status.textContent = 'Browser alerts blocked in browser settings';
+    else status.textContent = 'Enable browser alerts for new messages and giving';
+  }
+
+  function notifyAdmin(title, body) {
+    alertCount += 1;
+    const status = $('#admin-alert-status');
+    if (status) status.textContent = alertCount + ' new alert' + (alertCount === 1 ? '' : 's');
+    const banner = $('#admin-alert');
+    if (banner) {
+      banner.hidden = false;
+      banner.textContent = title + ' — ' + body;
+    }
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        const notice = new Notification('Jesus Reigns Ministries • ' + title, { body: body, tag: 'jrm-admin-' + title });
+        notice.onclick = function () { window.focus(); notice.close(); };
+      } catch (_) {}
+    }
+  }
+
+  const enableAlerts = $('#enable-admin-notifications');
+  if (enableAlerts) enableAlerts.addEventListener('click', async function () {
+    if (!('Notification' in window)) return;
+    try {
+      await Notification.requestPermission();
+    } catch (_) {}
+    updateAlertControls();
+  });
 
   // ----- Prayer requests -----
   async function loadPrayers() {
