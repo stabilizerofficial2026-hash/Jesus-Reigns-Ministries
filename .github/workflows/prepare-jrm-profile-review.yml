@@ -1,0 +1,70 @@
+name: Prepare JRM profile rebuild review
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/prepare-jrm-profile-review.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  prepare-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Validate uploaded ZIP and patch
+        shell: bash
+        run: |
+          test -f jrm-profile-rebuild.zip
+          test -f jrm-profile-rebuild.patch
+          python - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import PurePosixPath
+          archive = "jrm-profile-rebuild.zip"
+          with ZipFile(archive) as z:
+              bad = []
+              for item in z.infolist():
+                  name = item.filename.replace("\\\\", "/")
+                  path = PurePosixPath(name)
+                  if path.is_absolute() or ".." in path.parts:
+                      bad.append(item.filename)
+              if bad:
+                  raise SystemExit("Unsafe ZIP paths: " + ", ".join(bad))
+              print("ZIP entries:", len(z.infolist()))
+              print("ZIP size:", sum(i.file_size for i in z.infolist()), "bytes")
+              print("Root index.html:", any(i.filename.lstrip("./") == "index.html" for i in z.infolist()))
+          PY
+          patch --batch --forward --dry-run -p1 -i jrm-profile-rebuild.patch
+          patch --batch --forward -p1 -i jrm-profile-rebuild.patch
+
+      - name: Confirm expected scope
+        shell: bash
+        run: |
+          git diff --check
+          git diff --name-only | sort > /tmp/changed.txt
+          printf '%s\\n' assets/css/premium.css assets/js/community.js index.html service-worker.js | sort > /tmp/expected.txt
+          diff -u /tmp/expected.txt /tmp/changed.txt
+
+      - name: Push review branch and open pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          BRANCH="review/jrm-profile-rebuild-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add assets/css/premium.css assets/js/community.js index.html service-worker.js
+          git commit -m "Prepare JRM member profile improvements for review"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \\
+            --title "Review: JRM member profile improvements" \\
+            --body "This PR applies the four-file update from the uploaded jrm-profile-rebuild.zip / patch. It adds member profile Info, Posts, and Groups tabs, removes the self-declared giving display, updates the Facebook link, and refreshes cache versions. The ZIP archive was path-validated and the patch was dry-run checked before application. This PR does not deploy until merged into main."
