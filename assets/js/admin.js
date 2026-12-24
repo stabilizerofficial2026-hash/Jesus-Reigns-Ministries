@@ -50,7 +50,7 @@
     loginView.hidden = true;
     appView.hidden = false;
     signOutBtn.hidden = false;
-    await Promise.all([loadOverview(), loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions(), loadDonations(), loadStoreOrders()]);
+    await Promise.all([loadOverview(), loadCommunityPosts(), loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions(), loadDonations(), loadStoreOrders()]);
     if (adminChatChannel) sb.removeChannel(adminChatChannel);
     updateAlertControls();
     adminChatChannel = sb.channel('admin-facilitator-live-chat')
@@ -65,6 +65,7 @@
         loadStoreOrders();
         notifyAdmin('New JRM Store order', (payload.new && payload.new.product_name || 'New product') + ' • ' + (payload.new && payload.new.buyer_name || 'Customer') + '. Verify payment before fulfilment.');
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'community_posts' }, function () { loadCommunityPosts(); })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'donation_submissions' }, function (payload) {
         loadDonations();
         const amount = payload.new && payload.new.amount ? Number(payload.new.amount).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' }) : 'New';
@@ -152,6 +153,35 @@
     set('ov-updated', 'Last refreshed: ' + fmtDate(new Date().toISOString()) + (donationRows.error ? ' • Giving totals unavailable.' : rows.length >= 10000 ? ' • Giving totals are based on the latest 10,000 submissions.' : errors.length ? ' • Some figures could not be loaded; check database permissions.' : ''));
   }
   $('#refresh-overview').addEventListener('click', loadOverview);
+
+  // ----- Community post moderation -----
+  async function loadCommunityPosts() {
+    const body = $('#community-post-body');
+    if (!body) return;
+    const { data, error } = await sb.from('community_posts')
+      .select('id,user_id,post_type,body,status,created_at')
+      .eq('status', 'pending').order('created_at', { ascending: true }).limit(300);
+    if (error) {
+      body.innerHTML = '<tr><td colspan="5" class="muted">Could not load community submissions: ' + esc(error.message) + '</td></tr>';
+      return;
+    }
+    const posts = data || [];
+    $('#community-post-count').textContent = '(' + posts.length + ' awaiting review)';
+    const ids = Array.from(new Set(posts.map(p => p.user_id)));
+    let profiles = [];
+    if (ids.length) {
+      const result = await sb.from('member_profiles').select('user_id,display_name').in('user_id', ids);
+      if (result.error) console.error('Could not load community author names:', result.error);
+      profiles = result.data || [];
+    }
+    const names = new Map(profiles.map(p => [p.user_id, p.display_name || 'JRM Member']));
+    body.innerHTML = posts.map(p => '<tr><td>' + esc(fmtDate(p.created_at)) + '</td>' +
+      '<td>' + esc(names.get(p.user_id) || 'JRM Member') + '</td><td>' + esc(p.post_type) + '</td>' +
+      '<td style="white-space:pre-wrap;min-width:220px;overflow-wrap:anywhere">' + esc(p.body) + '</td>' +
+      '<td><div class="inline"><button class="action" type="button" data-approve-community="' + esc(p.id) + '">Approve</button>' +
+      '<button class="action danger" type="button" data-reject-community="' + esc(p.id) + '">Decline</button></div></td></tr>'
+    ).join('') || '<tr><td colspan="5" class="muted">No community posts are waiting for review.</td></tr>';
+  }
 
   // ----- Prayer requests -----
   async function loadPrayers() {
@@ -331,6 +361,17 @@
       });
       if (t.dataset.tab === 'store') loadStoreOrders();
       return;
+    }
+
+    if (t.dataset.approveCommunity || t.dataset.rejectCommunity) {
+      const id = t.dataset.approveCommunity || t.dataset.rejectCommunity;
+      const nextStatus = t.dataset.approveCommunity ? 'published' : 'removed';
+      const action = nextStatus === 'published' ? 'approve and publish' : 'decline';
+      if (!confirm('Are you sure you want to ' + action + ' this community post?')) return;
+      const { error } = await sb.from('community_posts').update({ status: nextStatus, moderation_note: null }).eq('id', id).eq('status', 'pending');
+      if (error) return say(msg, 'Could not update community post: ' + error.message, 'bad');
+      say(msg, nextStatus === 'published' ? 'Community post approved and published.' : 'Community post declined.', 'good');
+      return loadCommunityPosts();
     }
 
     if (t.dataset.delPrayer || t.dataset.delSignup) {
