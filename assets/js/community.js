@@ -327,7 +327,7 @@
     }
     if(b.dataset.deletePost){
       if(!confirm('Delete this post permanently?'))return;
-      const {error}=await sb.from('community_posts').delete().eq('id',b.dataset.deletePost).eq('user_id',session.user.id);
+      const {error}=await sb.from('community_posts').update({status:'deleted'}).eq('id',b.dataset.deletePost).eq('user_id',session.user.id);
       if(error)status('community-post-status','Could not delete post: '+error.message,true);else{status('community-post-status','Post deleted.',false);await loadPosts();await updatePostQuota();}
       return;
     }
