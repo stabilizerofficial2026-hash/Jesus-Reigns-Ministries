@@ -27,6 +27,7 @@
   let devotions = [];
   let prayers = [];
   let signups = [];
+  let donations = [];
   let activeChatUserId = null;
   let adminChatChannel = null;
 
@@ -48,7 +49,7 @@
     loginView.hidden = true;
     appView.hidden = false;
     signOutBtn.hidden = false;
-    await Promise.all([loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions()]);
+    await Promise.all([loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions(), loadDonations()]);
     if (adminChatChannel) sb.removeChannel(adminChatChannel);
     adminChatChannel = sb.channel('admin-facilitator-live-chat')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, function () {
@@ -125,8 +126,9 @@
         '<td style="white-space:pre-wrap">' + esc(m.body) + '</td>' +
         '<td><span class="role-pill' + (facilitator ? ' facilitator' : '') + '">' + (facilitator ? 'Facilitator' : 'Member') + '</span></td>' +
         '<td class="inline">' +
-        (!facilitator && !m.is_read ? '<button class="action ghost" type="button" data-read-message="' + esc(m.id) + '">Mark read</button> ' : '') +
-        '<button class="action" type="button" data-open-chat="' + esc(m.user_id) + '">Open chat</button></td></tr>';
+        '<button class="action" type="button" data-open-chat="' + esc(m.user_id) + '">Open Chat / Reply</button>' +
+        (!facilitator && !m.is_read ? '<button class="action ghost" type="button" data-read-message="' + esc(m.id) + '">Mark read</button>' : '') +
+        '</td></tr>';
     }).join('') || '<tr><td colspan="5" class="muted">No member messages yet.</td></tr>';
   }
 
@@ -163,6 +165,24 @@
     activeChatUserId = null;
     $('#facilitator-chat').hidden = true;
   }
+  // ----- Giving submissions -----
+  async function loadDonations() {
+    const { data, error } = await sb.from('donation_submissions')
+      .select('id,created_at,donor_name,donor_email,amount,payment_method,receipt_reference,status')
+      .order('created_at', { ascending: false }).limit(500);
+    if (error) return say($('#admin-msg'), 'Could not load giving submissions: ' + error.message, 'bad');
+    donations = data || [];
+    $('#donation-count').textContent = '(' + donations.length + ')';
+    $('#donation-body').innerHTML = donations.map(function (d) {
+      return '<tr><td>' + esc(fmtDate(d.created_at)) + '</td><td>' + esc(d.donor_name || 'Anonymous / Not provided') +
+        '<br><span class="muted">' + esc(d.donor_email || '') + '</span></td><td>₱' + esc(Number(d.amount).toLocaleString('en-PH', {minimumFractionDigits:2})) +
+        '</td><td>' + (d.payment_method === 'bdo' ? 'BDO' : 'InstaPay QR') + '</td><td>' + esc(d.receipt_reference || '—') +
+        '</td><td><span class="role-pill">' + esc(d.status) + '</span> ' +
+        (d.status !== 'confirmed' ? '<button class="action" type="button" data-confirm-donation="' + esc(d.id) + '">Mark verified</button>' : '') +
+        '</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="muted">No giving submissions yet.</td></tr>';
+  }
+
   // ----- Devotions -----
   async function loadDevotions() {
     const { data, error } = await sb.from('devotions').select('*').order('id', { ascending: true });
@@ -213,6 +233,14 @@
       if (error) return say(msg, 'Delete failed: ' + error.message, 'bad');
       say(msg, 'Deleted.', 'good');
       return isPrayer ? loadPrayers() : loadSignups();
+    }
+
+    if (t.dataset.confirmDonation) {
+      if (!confirm('Confirm that this payment has been independently verified in the bank or wallet?')) return;
+      const { error } = await sb.from('donation_submissions').update({ status: 'confirmed' }).eq('id', t.dataset.confirmDonation);
+      if (error) return say(msg, 'Could not update giving status: ' + error.message, 'bad');
+      say(msg, 'Giving submission marked verified.', 'good');
+      return loadDonations();
     }
 
     if (t.dataset.openChat) {
