@@ -5,6 +5,8 @@
   const sb = window.supabase.createClient(window.JRM_CONFIG.supabaseUrl, window.JRM_CONFIG.supabaseKey);
   const donorMode = form.elements.donor_mode;
   const donorDetails = document.getElementById('donor-details');
+  const purposeSelect = form.elements.giving_purpose;
+  const purposeOtherWrap = document.getElementById('giving-purpose-other-wrap');
   const status = document.getElementById('donation-status');
   const scan = document.getElementById('donation-scan-step');
   const thanks = document.getElementById('donation-thanks');
@@ -64,6 +66,10 @@
     status.textContent = message;
     status.className = 'form-status' + (kind ? ' ' + kind : '');
   }
+  purposeSelect.addEventListener('change', function () {
+    purposeOtherWrap.hidden = purposeSelect.value !== 'Other';
+    form.elements.giving_purpose_other.required = purposeSelect.value === 'Other';
+  });
   donorMode.addEventListener('change', function () {
     donorDetails.hidden = donorMode.value !== 'named';
   });
@@ -92,6 +98,8 @@
       showStatus('Enter a valid amount greater than ₱0.', 'err');
       return;
     }
+    const purpose = purposeSelect.value === 'Other' ? form.elements.giving_purpose_other.value.trim() : purposeSelect.value;
+    if (!purpose) { showStatus('Please select or specify what your giving is for.', 'err'); purposeSelect.focus(); return; }
     const mode = donorMode.value;
     const donorName = mode === 'anonymous' ? 'Anonymous' : (mode === 'named' ? form.elements.donor_name.value.trim() || null : null);
     const donorEmail = mode === 'named' ? form.elements.donor_email.value.trim() || null : null;
@@ -115,6 +123,7 @@
       donor_name: donorName,
       donor_email: donorEmail,
       amount: amount,
+      giving_purpose: purpose,
       payment_method: method,
       receipt_reference: reference,
       status: 'submitted',
@@ -126,7 +135,7 @@
       showStatus('We could not submit this reference. Please try again. ' + error.message, 'err');
       return;
     }
-    receipt = { id: submissionId, created_at: new Date().toISOString(), donor_name: donorName || 'Not provided', amount: amount, method: method, reference: reference || 'Not provided' };
+    receipt = { id: submissionId, created_at: new Date().toISOString(), donor_name: donorName || 'Not provided', amount: amount, purpose: purpose, method: method, reference: reference || 'Not provided' };
     form.hidden = true;
     scan.hidden = false;
     thanks.hidden = true;
@@ -161,6 +170,7 @@
       'Reference ID: ' + receipt.id,
       'Date: ' + new Date(receipt.created_at).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }),
       'Donor: ' + receipt.donor_name,
+      'Giving purpose: ' + receipt.purpose,
       'Amount: PHP ' + Number(receipt.amount).toFixed(2),
       'Payment method: ' + (receipt.method === 'bdo' ? 'BDO bank transfer' : 'InstaPay QR'),
       'Transaction reference: ' + receipt.reference,
@@ -188,6 +198,8 @@
     methodDetail.hidden = true;
     form.reset();
     donorDetails.hidden = true;
+    purposeOtherWrap.hidden = true;
+    form.elements.giving_purpose_other.required = false;
     form.hidden = false;
     thanks.hidden = true;
     scan.hidden = true;
