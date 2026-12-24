@@ -1074,3 +1074,23 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
     padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
   }
 }
+
+
+/* JRM member dashboard: quick section navigation and independent profile saves. */
+.community-subnav{display:flex;gap:8px;overflow-x:auto;padding:5px 2px 12px;margin:0 0 8px;scrollbar-width:thin;position:relative;z-index:2}
+.community-subnav a{flex:0 0 auto;padding:9px 13px;border:1px solid #dce3ec;border-radius:999px;background:#fff;color:#172b48;text-decoration:none;font-size:.78rem;font-weight:750;white-space:nowrap}
+.community-subnav a:focus-visible,.community-subnav a:hover{border-color:#c69a43;background:#fbf6e9;outline:2px solid transparent}
+.community-profile-sections{display:grid;gap:14px;min-width:0;flex:1}
+.community-profile-card{padding:15px;border:1px solid #e7ebf1;border-radius:14px;background:#fbfcfe}
+.community-profile-card h4{grid-column:1/-1;margin:0;color:var(--navy);font-size:1rem}
+.community-profile-card button{justify-self:start;min-width:190px}
+.community-post-status{display:inline-flex;align-items:center;flex:0 0 auto;padding:5px 8px;border-radius:999px;font-size:.65rem;font-weight:800;white-space:nowrap}
+.community-post-status.is-pending{background:#fff6df;color:#8a5b08}
+.community-post-status.is-published{background:#e9f7ee;color:#166534}
+.community-post-status.is-removed{background:#fcecec;color:#991b1b}
+.community-you-tag{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:999px;background:#edf2f8;color:#475569;font-size:.6rem;vertical-align:middle}
+.community-activity-hub-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.community-activity-hub-card{display:grid;gap:6px;padding:14px;border:1px solid #e5eaf0;border-radius:13px;background:#fff}
+.community-activity-hub-card strong{color:var(--navy);font-size:.95rem}
+.community-activity-hub-card time,.community-activity-hub-card p{margin:0;color:#64748b;font-size:.76rem;line-height:1.5}
+@media(max-width:640px){.community-profile-sections{grid-template-columns:1fr}.community-profile-card button{width:100%;justify-self:stretch}.community-activity-hub-list{grid-template-columns:1fr}.community-post-author{flex-wrap:wrap}.community-post-status{margin-left:52px}}
