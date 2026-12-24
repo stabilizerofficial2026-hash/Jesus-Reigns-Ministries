@@ -35,6 +35,8 @@
     .row textarea { min-height: 70px; }
     .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .table-wrap { overflow-x: auto; }
+
+    .facilitator-chat{margin-top:20px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.facilitator-chat h2{margin:0}.facilitator-thread{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:auto;padding:12px;margin:12px 0;border:1px solid #e2e8f0;border-radius:10px;background:#fff}.facilitator-bubble{max-width:85%;padding:10px 12px;border-radius:12px;background:#e2e8f0;color:#0f172a;overflow-wrap:anywhere}.facilitator-bubble.facilitator{align-self:flex-end;background:#0b192c;color:#fff}.facilitator-bubble strong{display:block;font-size:.75rem;margin-bottom:4px}.facilitator-bubble time{display:block;font-size:.7rem;opacity:.7;margin-top:5px}.facilitator-chat textarea{min-height:85px}.role-pill{display:inline-block;border-radius:999px;padding:3px 8px;background:#e2e8f0;font-size:.75rem;white-space:nowrap}.role-pill.facilitator{background:#dbeafe;color:#1e40af}
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -94,10 +96,24 @@
 
       <section class="card" data-panel="messages" hidden>
         <h2>Messages from members <span class="muted" id="message-count"></span></h2>
+        <p class="muted">Reply as an authorized ministry facilitator. Member conversations update live while this dashboard is open.</p>
         <div class="table-wrap"><table>
-          <thead><tr><th>Received</th><th>Member</th><th>Message</th><th></th></tr></thead>
+          <thead><tr><th>Received</th><th>Member</th><th>Message</th><th>Role</th><th></th></tr></thead>
           <tbody id="message-body"></tbody>
         </table></div>
+        <section id="facilitator-chat" class="facilitator-chat" hidden aria-label="Selected member conversation">
+          <div class="inline" style="justify-content:space-between">
+            <h2 id="facilitator-chat-title">Conversation</h2>
+            <button class="action ghost" type="button" id="close-facilitator-chat">Close</button>
+          </div>
+          <div id="facilitator-chat-thread" class="facilitator-thread" role="log" aria-live="polite"></div>
+          <form id="facilitator-reply-form" class="row">
+            <label>Reply as Authorized Ministry Facilitator
+              <textarea id="facilitator-reply-body" maxlength="2000" required placeholder="Write a thoughtful reply to this member…"></textarea>
+            </label>
+            <div class="inline"><button class="action" type="submit">Send reply</button><span class="muted">Your reply appears in the member's account chat.</span></div>
+          </form>
+        </section>
       </section>
 
       <section class="card" data-panel="devotions" hidden>
