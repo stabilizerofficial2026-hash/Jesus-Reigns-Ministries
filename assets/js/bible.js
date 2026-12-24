@@ -106,6 +106,24 @@
         loadBooks();
       });
       bookSelect.addEventListener('change', () => loadChapters(Number(bookSelect.value)));
+      const bookSearch = $('bible-book-search');
+      if (bookSearch) bookSearch.addEventListener('input', renderBookNavigator);
+      const bookGrid = $('bible-book-grid');
+      if (bookGrid) bookGrid.addEventListener('click', event => {
+        const button = event.target.closest('[data-bible-book]');
+        if (!button) return;
+        bookSelect.value = button.dataset.bibleBook;
+        loadChapters(Number(bookSelect.value));
+      });
+      const testamentTabs = document.querySelectorAll('[data-bible-testament]');
+      testamentTabs.forEach(button => button.addEventListener('click', () => {
+        testamentTabs.forEach(tab => {
+          const active = tab === button;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        renderBookNavigator();
+      }));
       chapterSelect.addEventListener('change', () => loadChapter(Number(chapterSelect.value)));
       prevButton.addEventListener('click', () => move(-1));
       nextButton.addEventListener('click', () => move(1));
@@ -165,11 +183,33 @@
       const chosen = books.find(b => b.id === String(preferredBook)) || books[0];
       if (!chosen) throw new Error('No books available in this translation.');
       bookSelect.value = chosen.id;
+      renderBookNavigator();
       await loadChapters(chosen.id, preferredChapter || 1);
     } catch (error) {
       setStatus('Unable to load books for this translation. Please try another translation.');
       console.error(error);
     }
+  }
+
+  function renderBookNavigator() {
+    const host = $('bible-book-grid');
+    if (!host) return;
+    const query = String(($('bible-book-search') || {}).value || '').trim().toLocaleLowerCase();
+    const activeTab = document.querySelector('[data-bible-testament].is-active');
+    const testament = activeTab ? activeTab.dataset.bibleTestament : 'all';
+    const visible = books.filter(book => {
+      const number = Number(book.number);
+      const matchesTestament = testament === 'all' || (testament === 'old' ? number <= 39 : number > 39);
+      return matchesTestament && book.name.toLocaleLowerCase().includes(query);
+    });
+    if (!visible.length) {
+      host.innerHTML = '<p class="bible-muted bible-no-books">No books match your search.</p>';
+      return;
+    }
+    host.innerHTML = visible.map(book => {
+      const active = String(book.id) === String(bookSelect.value);
+      return '<button type="button" class="bible-book-chip'+(active?' is-current':'')+'" data-bible-book="'+escapeHtml(book.id)+'" aria-pressed="'+(active?'true':'false')+'"><span>'+escapeHtml(book.name)+'</span><small>'+((Number(book.number) <= 39) ? 'OT' : 'NT')+'</small></button>';
+    }).join('');
   }
 
   async function loadChapters(bookId, preferredChapter) {
@@ -252,6 +292,7 @@
         '<button type="button" class="bible-highlight-toggle" data-bible-highlight="'+v.number+'" aria-label="'+(saved?'Remove highlight':'Highlight verse')+'" title="'+(saved?'Remove highlight':'Highlight verse')+'"><i class="fa-solid fa-highlighter"></i></button></p>';
     }).join('') : '<p class="bible-placeholder">No matching verses found in this chapter.</p>';
     reading.style.fontSize = fontSize + 'rem';
+    renderBookNavigator();
   }
   function initBibleHighlights() {
     const cfg = window.JRM_CONFIG;
