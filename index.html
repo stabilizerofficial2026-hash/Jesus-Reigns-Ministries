@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="assets/css/site.css?v=20261224c">
   <link rel="stylesheet" href="assets/css/forms.css?v=20261224c">
-  <link rel="stylesheet" href="assets/css/premium.css?v=20261224g">
+  <link rel="stylesheet" href="assets/css/premium.css?v=20261224h">
 
   <style>
     .jrm-live-chat{margin:18px 0 14px;text-align:left}.jrm-live-chat h3{font-size:1.05rem;margin:0 0 6px;color:inherit}.jrm-live-chat>p{font-size:.88rem;line-height:1.5;opacity:.8;margin:0 0 12px}.jrm-chat-thread{display:flex;flex-direction:column;gap:9px;max-height:280px;overflow:auto;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:rgba(15,23,42,.04);margin-bottom:12px}.jrm-chat-empty{font-size:.88rem;opacity:.7;margin:0}.jrm-chat-bubble{max-width:88%;padding:9px 12px;border-radius:13px;background:#e2e8f0;color:#0f172a;align-self:flex-start;overflow-wrap:anywhere}.jrm-chat-bubble.mine{align-self:flex-end;background:#0b192c;color:#fff}.jrm-chat-bubble strong{display:block;font-size:.72rem;opacity:.72;margin-bottom:3px}.jrm-chat-bubble time{display:block;font-size:.68rem;opacity:.65;margin-top:5px}.jrm-live-chat .auth-form{margin:0}
@@ -638,19 +638,7 @@
             <div class="giving-form-intro"><span class="giving-form-step">YOUR GIFT • YOUR PURPOSE</span><h4>Every gift helps move the mission forward.</h4><p>Complete the details below, then choose your payment method when you're ready.</p></div>
             <div class="giving-form-grid">
               <label class="auth-field giving-field giving-field-wide"><span class="lbl"><i class="fa-solid fa-church"></i> Which church or outreach should this support? <em class="opt">(Optional)</em></span>
-                <select name="outreach_destination" id="giving-outreach-destination">
-                  <option value="">General JRM Ministry — no specific designation</option>
-                  <option value="JRM Main Church — Malate, Manila">JRM Main Church — Malate, Manila</option>
-                  <option value="JRM Baseco Outreach">JRM Baseco Outreach</option>
-                  <option value="Metro Manila Chapter / Outreach">Metro Manila Chapter / Outreach</option>
-                  <option value="Cavite Chapter / Outreach">Cavite Chapter / Outreach</option>
-                  <option value="Pampanga Chapter / Outreach">Pampanga Chapter / Outreach</option>
-                  <option value="La Union Chapter / Outreach">La Union Chapter / Outreach</option>
-                  <option value="Bohol Chapter / Outreach">Bohol Chapter / Outreach</option>
-                  <option value="Davao Chapter / Outreach">Davao Chapter / Outreach</option>
-                  <option value="Jesus Reigns Christian Academy">Jesus Reigns Christian Academy</option>
-                  <option value="Other — specify in notes">Other — specify in notes</option>
-                </select>
+                <input type="text" name="outreach_destination" id="giving-outreach-destination" maxlength="120" placeholder="Enter church or outreach name (optional)" autocomplete="organization">
                 <small class="giving-routing-note"><i class="fa-solid fa-circle-info"></i> Your designation will be recorded for the ministry team and reviewed for the appropriate church or outreach treasurer. The payment itself is still sent to the account or QR you select above; this form does not automatically transfer or split funds.</small>
               </label>
               <label class="auth-field giving-field giving-field-wide"><span class="lbl"><i class="fa-solid fa-heart"></i> What is your giving for? <em class="opt">Required</em></span>
