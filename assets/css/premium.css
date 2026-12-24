@@ -1127,3 +1127,70 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 .community-answer-form label{display:grid;gap:6px;font-weight:700}
 .community-member-card [data-invite-member]{font-size:.78rem}
 @media(max-width:600px){.community-post-author{flex-wrap:wrap}.community-post-author>div{min-width:0;flex:1}.community-post-author .text-button{margin-left:0}.community-notification-panel{padding:12px}.community-notice{flex-direction:column}.community-assignment-form{padding:10px}}
+
+
+/* JRM mobile profile and member-directory alignment */
+.community-member-card{
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+}
+.community-member-card>img{grid-column:1;grid-row:1;align-self:start}
+.community-member-card>div{grid-column:2;grid-row:1;min-width:0;align-self:center}
+.community-member-card>div strong{
+  display:block;
+  min-width:0;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.community-member-card>div small{
+  display:block;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.community-member-card>.btn{grid-column:3;grid-row:1;justify-self:end;white-space:nowrap}
+.community-member-card [data-invite-member]{grid-column:2/-1;justify-self:start;max-width:100%;white-space:normal;text-align:left}
+.community-profile-modal{min-width:0;overflow-wrap:anywhere}
+.community-profile-modal h3{
+  max-width:100%;
+  margin:10px 0 14px;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.community-profile-modal p{line-height:1.55;overflow-wrap:anywhere}
+@media(max-width:640px){
+  .community-member-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+  .community-member-card{
+    grid-template-columns:44px minmax(0,1fr);
+    grid-template-rows:auto auto;
+    align-items:center;
+    gap:8px 10px;
+    padding:12px;
+  }
+  .community-member-card>img{grid-column:1;grid-row:1;align-self:start}
+  .community-member-card>div{grid-column:2;grid-row:1;align-self:center}
+  .community-member-card>.btn{
+    grid-column:2;
+    grid-row:2;
+    justify-self:start;
+    width:auto;
+    min-width:112px;
+    min-height:34px;
+  }
+  .community-member-card [data-invite-member]{
+    grid-column:2;
+    grid-row:auto;
+    justify-self:start;
+    width:auto;
+    max-width:100%;
+    padding:7px 0;
+  }
+  .community-profile-view{width:min(94vw,440px);max-height:82dvh;padding:18px}
+  .community-profile-modal h3{font-size:1.12rem}
+  .community-profile-modal p{font-size:.84rem}
+  .community-post-author>div{min-width:0;overflow-wrap:anywhere}
+  .community-post-author strong{display:inline-block;max-width:100%;line-height:1.35;overflow-wrap:anywhere}
+}
