@@ -11,6 +11,10 @@
   const status = (id, message, bad) => { const el=$(id); if(el){el.textContent=message;el.className='community-status'+(bad?' is-error':'');} };
   const fmt = value => new Date(value).toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'short'});
   const avatarUrl = path => path ? sb.storage.from('jrm-avatars').getPublicUrl(path).data.publicUrl : 'assets/brand/jrm-logo.png';
+  const feedForm=$('community-post-form'), feedRoot=$('community-posts');
+  if(feedForm&&!$('community-post-quota'))feedForm.insertAdjacentHTML('beforeend','<p id="community-post-quota" class="community-post-quota">3 posts per day</p>');
+  if(feedRoot&&!$('community-notifications'))feedRoot.insertAdjacentHTML('beforebegin','<section class="community-notification-panel"><div class="community-section-heading"><div><span class="eyebrow">Your updates</span><h4>Notifications <span id="community-notification-count" class="community-notification-count">0</span></h4></div></div><div id="community-notifications" class="community-notification-list"><p class="community-muted">Loading notifications…</p></div></section>');
+
 
   async function refreshAuth(s) {
     session=s;
@@ -120,7 +124,7 @@
   });
   $('community-member-search').addEventListener('input',renderMembers);
   $('community-members').addEventListener('click',async e=>{
-    const invite=e.target.closest('[data-invite-member]');if(invite){const {error}=await sb.from('discipleship_group_invitations').upsert({group_id:invite.dataset.inviteGroup,inviter_id:session.user.id,invitee_id:invite.dataset.inviteMember,status:'invited'},{onConflict:'group_id,invitee_id'});if(error)status('community-group-status','Could not send invitation: '+error.message,true);else{await sb.from('jrm_notifications').insert({user_id:invite.dataset.inviteMember,actor_id:session.user.id,group_id:invite.dataset.inviteGroup,notification_type:'group_invite',title:'You have a group invitation',body:'A group leader invited you to join a JRM group.'});status('community-group-status','Group invitation sent.',false);}return;}
+    const invite=e.target.closest('[data-invite-member]');if(invite){const {error}=await sb.from('discipleship_group_invitations').insert({group_id:invite.dataset.inviteGroup,inviter_id:session.user.id,invitee_id:invite.dataset.inviteMember,status:'invited'});if(error)status('community-group-status','Could not send invitation: '+error.message,true);else{await sb.from('jrm_notifications').insert({user_id:invite.dataset.inviteMember,actor_id:session.user.id,group_id:invite.dataset.inviteGroup,notification_type:'group_invite',title:'You have a group invitation',body:'A group leader invited you to join a JRM group.'});status('community-group-status','Group invitation sent.',false);}return;}
     const b=e.target.closest('[data-view-profile]');if(!b)return;
     const p=memberDirectory.find(x=>x.user_id===b.dataset.viewProfile);
     if(!p)return;
@@ -184,7 +188,8 @@
       const leaderTools=isLeader?'<form class="community-assignment-form" data-assignment-form="'+g.id+'"><strong>Send task / Bible Q&amp;A / review to all members</strong><input name="title" maxlength="160" required placeholder="Assignment title"><select name="assignment_type"><option value="task">Task</option><option value="question_answer">Question &amp; Answer</option><option value="essay">Essay</option><option value="review">Upcoming review</option></select><textarea name="instructions" rows="3" maxlength="5000" required placeholder="Instructions, questions, or essay prompt"></textarea><input name="due_at" type="datetime-local"><button class="btn btn-gold btn-sm" type="submit">Send to all members</button></form><div class="community-assignment-list" data-assignment-list="'+g.id+'">Loading assignments…</div><form class="community-activity-form" data-activity-form="'+g.id+'"><input name="title" maxlength="120" required placeholder="Daily devotion / prayer activity"><input name="activity_at" type="datetime-local" required><input name="details" maxlength="1000" placeholder="Details or meeting instructions"><button class="btn btn-navy btn-sm" type="submit">Schedule activity</button></form>'+ (requests.length?'<div class="community-requests"><strong>Membership requests</strong>'+requestHtml+'</div>':''):'';
       return '<article class="community-group-card"><div class="community-group-top"><div><span class="community-type">'+escapeHtml(g.group_type)+'</span><h4>'+escapeHtml(g.name)+'</h4></div><span class="community-member-count">'+countLabel+'</span></div><p>'+escapeHtml(g.description||'A JRM faith community.')+'</p><p class="community-group-leader">Leader: '+escapeHtml(leader&&leader.display_name||'JRM Member')+'</p><div class="community-group-actions">'+action+'</div>'+ (activityHtml?'<div class="community-activities"><strong>Upcoming group activities</strong>'+activityHtml+'</div>':'')+leaderTools+'</article>';
     }).join('');
-    for(const g of groupRows){const node=root.querySelector('[data-assignment-list="'+g.id+'"]');if(node&&(g.leader_id===session.user.id||true))node.innerHTML=await loadAssignments(g.id);}
+    renderMembers();
+    for(const g of groupRows){const node=root.querySelector('[data-assignment-list="'+g.id+'"]');if(node)node.innerHTML=await loadAssignments(g.id);}
   }
 
   $('community-groups-list').addEventListener('click',async e=>{
