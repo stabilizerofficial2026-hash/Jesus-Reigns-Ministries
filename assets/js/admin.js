@@ -61,6 +61,10 @@
           notifyAdmin('New member message', 'A member sent a message to the ministry facilitator.');
         }
       })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'store_orders' }, function (payload) {
+        loadStoreOrders();
+        notifyAdmin('New JRM Store order', (payload.new && payload.new.product_name || 'New product') + ' • ' + (payload.new && payload.new.buyer_name || 'Customer') + '. Verify payment before fulfilment.');
+      })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'donation_submissions' }, function (payload) {
         loadDonations();
         const amount = payload.new && payload.new.amount ? Number(payload.new.amount).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' }) : 'New';
@@ -325,6 +329,7 @@
       document.querySelectorAll('[data-panel]').forEach(function (p) {
         p.hidden = p.dataset.panel !== t.dataset.tab;
       });
+      if (t.dataset.tab === 'store') loadStoreOrders();
       return;
     }
 
