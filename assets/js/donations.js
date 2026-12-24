@@ -43,7 +43,7 @@
     const donorName = mode === 'anonymous' ? 'Anonymous' : (mode === 'named' ? form.elements.donor_name.value.trim() || null : null);
     const donorEmail = mode === 'named' ? form.elements.donor_email.value.trim() || null : null;
     const email = donorEmail || '';
-    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       showStatus('Please enter a valid email address or leave it blank.', 'err');
       return;
     }
@@ -111,7 +111,7 @@
       '',
       'This is a submission reference only, not an official receipt or proof of cleared payment.',
       'Payment remains subject to verification by Jesus Reigns Ministries.'
-    ].join('\\n');
+    ].join('\n');
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
