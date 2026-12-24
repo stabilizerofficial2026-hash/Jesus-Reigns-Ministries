@@ -530,3 +530,35 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 @media(max-width:850px){.store-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.store-products{grid-template-columns:1fr}.store-product{display:grid;grid-template-columns:118px minmax(0,1fr)}.store-product-image{height:100%;min-height:190px;padding:7px}.store-product-copy{padding:13px}.store-product-copy h3{font-size:.98rem}.store-product-copy p{font-size:.76rem}.store-product-bottom{align-items:flex-start;flex-direction:column}.store-product-bottom .btn{width:100%;justify-content:center}.store-order-panel{padding:14px}.store-purpose-banner{padding:14px}}
 .tabbar{grid-template-columns:repeat(6,minmax(0,1fr))}
+
+
+/* Store checkout delivery address: make the textarea fill its field on mobile and desktop. */
+.store-order-form .giving-field .auth-input:has(textarea){align-items:stretch;padding:10px 14px;min-height:112px}
+.store-order-form .giving-field .auth-input textarea{
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:88px;
+  box-sizing:border-box;
+  margin:0;
+  padding:3px 0;
+  border:0;
+  outline:0;
+  resize:vertical;
+  overflow:auto;
+  background:transparent;
+  color:#0b1b34;
+  font:inherit;
+  font-size:1rem;
+  line-height:1.5;
+  box-shadow:none;
+}
+.store-order-form .giving-field .auth-input:has(textarea):focus-within{
+  border-color:#c49a4a;
+  box-shadow:0 0 0 4px rgba(196,154,74,.16);
+}
+.store-order-form .giving-field .auth-input textarea::placeholder{color:#94a3b8;opacity:1}
+@media(max-width:560px){
+  .store-order-form .giving-field .auth-input:has(textarea){min-height:116px;padding:11px 13px}
+  .store-order-form .giving-field .auth-input textarea{min-height:92px;font-size:16px}
+}
