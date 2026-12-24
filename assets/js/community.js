@@ -187,7 +187,7 @@
   function subscribeActivityNotices(){
     if(!session)return;
     channel=sb.channel('jrm-group-requests-'+session.user.id)
-      .on('postgres_changes',{event:'INSERT',schema:'public',table:'community_posts',filter:'status=eq.published'},()=>loadPosts())
+      .on('postgres_changes',{event:'*',schema:'public',table:'community_posts',filter:'status=eq.published'},()=>loadPosts())
       .on('postgres_changes',{event:'*',schema:'public',table:'community_posts',filter:'user_id=eq.'+session.user.id},()=>loadPosts())
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'discipleship_group_members'},async payload=>{
         const {data:g}=await sb.from('discipleship_groups').select('name,leader_id').eq('id',payload.new.group_id).maybeSingle();
