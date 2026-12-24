@@ -60,17 +60,22 @@
     const button=form.querySelector('button[type="submit"]');
     if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Saving…';}
     let result;
-    if(form.id==='community-profile-giving-form'){
-      result=givingProfile
-        ? await sb.from('member_profile_giving').update({donated_amount:row.donated_amount,donation_visibility:row.donation_visibility,updated_at:row.updated_at}).eq('user_id',session.user.id)
-        : await sb.from('member_profile_giving').insert({user_id:session.user.id,donated_amount:row.donated_amount,donation_visibility:row.donation_visibility,updated_at:row.updated_at});
-    } else {
-      result=profile
-        ? await sb.from('member_profiles').update(row).eq('user_id',session.user.id)
-        : await sb.from('member_profiles').insert({...row,display_name:session.user.user_metadata?.full_name||'JRM Member'});
+    try {
+      if(form.id==='community-profile-giving-form'){
+        result=givingProfile
+          ? await sb.from('member_profile_giving').update({donated_amount:row.donated_amount,donation_visibility:row.donation_visibility,updated_at:row.updated_at}).eq('user_id',session.user.id)
+          : await sb.from('member_profile_giving').insert({user_id:session.user.id,donated_amount:row.donated_amount,donation_visibility:row.donation_visibility,updated_at:row.updated_at});
+      } else {
+        result=profile
+          ? await sb.from('member_profiles').update(row).eq('user_id',session.user.id)
+          : await sb.from('member_profiles').insert({...row,display_name:session.user.user_metadata?.full_name||'JRM Member'});
+      }
+    } catch(error) {
+      result={error};
+    } finally {
+      if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Save changes';}
     }
-    const error=result.error;
-    if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Save changes';}
+    const error=result&&result.error;
     status(statusId,error?'Could not save changes: '+error.message:'Saved successfully. Your other profile sections were left unchanged.',!!error);
     if(!error){await loadProfile();await loadMembers();await loadPosts();}
   }
