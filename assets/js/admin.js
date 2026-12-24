@@ -50,7 +50,7 @@
     loginView.hidden = true;
     appView.hidden = false;
     signOutBtn.hidden = false;
-    await Promise.all([loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions(), loadDonations()]);
+    await Promise.all([loadOverview(), loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions(), loadDonations()]);
     if (adminChatChannel) sb.removeChannel(adminChatChannel);
     updateAlertControls();
     adminChatChannel = sb.channel('admin-facilitator-live-chat')
@@ -105,6 +105,49 @@
     } catch (_) {}
     updateAlertControls();
   });
+
+  // ----- Admin overview -----
+  const peso = function (n) { return Number(n || 0).toLocaleString('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 2 }); };
+  async function loadOverview() {
+    const set = function (id, value) { const el = $('#' + id); if (el) el.textContent = value; };
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit' }).formatToParts(new Date());
+    const year = Number(parts.find(p => p.type === 'year').value);
+    const month = Number(parts.find(p => p.type === 'month').value);
+    const monthStartIso = new Date(Date.UTC(year, month - 1, 1) - 8 * 60 * 60 * 1000).toISOString();
+    const [members, newMembers, prayersCount, unread, giving, donationRows, recentMembers, recentPrayers, recentMessages, recentGiving] = await Promise.all([
+      sb.from('members').select('id', { count: 'exact', head: true }),
+      sb.from('members').select('id', { count: 'exact', head: true }).gte('created_at', monthStartIso),
+      sb.from('prayer_requests').select('id', { count: 'exact', head: true }),
+      sb.from('messages').select('id', { count: 'exact', head: true }).neq('sender_role', 'facilitator').eq('is_read', false),
+      sb.from('donation_submissions').select('id', { count: 'exact', head: true }),
+      sb.from('donation_submissions').select('amount,status').limit(10000),
+      sb.from('members').select('full_name,created_at').order('created_at', { ascending: false }).limit(4),
+      sb.from('prayer_requests').select('name,created_at').order('created_at', { ascending: false }).limit(4),
+      sb.from('messages').select('sender_role,created_at').order('created_at', { ascending: false }).limit(4),
+      sb.from('donation_submissions').select('donor_name,amount,status,created_at').order('created_at', { ascending: false }).limit(4)
+    ]);
+    const errors = [members,newMembers,prayersCount,unread,giving,donationRows,recentMembers,recentPrayers,recentMessages,recentGiving].filter(r => r.error);
+    if (errors.length) console.error('Overview query error:', errors.map(r => r.error));
+    set('ov-members', members.count == null ? '—' : members.count.toLocaleString());
+    set('ov-new-members', newMembers.count == null ? '—' : newMembers.count.toLocaleString());
+    set('ov-prayers', prayersCount.count == null ? '—' : prayersCount.count.toLocaleString());
+    set('ov-unread', unread.count == null ? '—' : unread.count.toLocaleString());
+    set('ov-giving-count', giving.count == null ? '—' : giving.count.toLocaleString());
+    const rows = donationRows.data || [];
+    const verified = rows.filter(d => d.status === 'confirmed').reduce((sum,d) => sum + Number(d.amount || 0),0);
+    const pending = rows.filter(d => d.status !== 'confirmed').reduce((sum,d) => sum + Number(d.amount || 0),0);
+    set('ov-verified', donationRows.error ? '—' : peso(verified));
+    set('ov-pending', donationRows.error ? '—' : peso(pending));
+    const activity = [];
+    (recentMembers.data || []).forEach(x => activity.push({at:x.created_at,label:'New member registered: ' + (x.full_name || 'Member')}));
+    (recentPrayers.data || []).forEach(x => activity.push({at:x.created_at,label:'Prayer request received from ' + (x.name || 'Anonymous')}));
+    (recentMessages.data || []).forEach(x => activity.push({at:x.created_at,label:x.sender_role === 'facilitator' ? 'Facilitator reply sent' : 'New member message received'}));
+    (recentGiving.data || []).forEach(x => activity.push({at:x.created_at,label:'Giving submission: ' + peso(x.amount) + ' • ' + (x.status || 'submitted') + ' • ' + (x.donor_name || 'Anonymous')}));
+    activity.sort((a,b) => new Date(b.at) - new Date(a.at));
+    $('#ov-activity').innerHTML = activity.slice(0,10).map(x => '<div class="activity-item"><span>' + esc(x.label) + '</span><time>' + esc(fmtDate(x.at)) + '</time></div>').join('') || '<p class="muted">No recent activity to show.</p>';
+    set('ov-updated', 'Last refreshed: ' + fmtDate(new Date().toISOString()) + (donationRows.error ? ' • Giving totals unavailable.' : rows.length >= 10000 ? ' • Giving totals are based on the latest 10,000 submissions.' : errors.length ? ' • Some figures could not be loaded; check database permissions.' : ''));
+  }
+  $('#refresh-overview').addEventListener('click', loadOverview);
 
   // ----- Prayer requests -----
   async function loadPrayers() {
