@@ -22,6 +22,7 @@
     await loadProfile();
     await Promise.all([loadGroups(),loadPosts(),loadMembers()]);
     subscribeActivityNotices();
+    await Promise.all([loadNotifications(),updatePostQuota()]);
   }
 
   async function loadProfile() {
@@ -111,7 +112,7 @@
     const root=$('community-members');if(!root)return;
     const q=($('community-member-search').value||'').trim().toLowerCase();
     const rows=memberDirectory.filter(p=>[p.display_name,p.outreach,p.ministry].join(' ').toLowerCase().includes(q));
-    root.innerHTML=rows.map(p=>'<article class="community-member-card"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><div><strong>'+escapeHtml(p.display_name||'JRM Member')+'</strong><small>'+escapeHtml(p.outreach||'JRM Community')+'</small><small>'+escapeHtml(p.ministry||'')+'</small></div><button type="button" class="btn btn-navy btn-sm" data-view-profile="'+p.user_id+'">View profile</button></article>').join('')||'<p class="community-muted">No public profiles match your search yet.</p>';
+    root.innerHTML=rows.map(p=>'<article class="community-member-card"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><div><strong>'+escapeHtml(p.display_name||'JRM Member')+'</strong><small>'+escapeHtml(p.outreach||'JRM Community')+'</small><small>'+escapeHtml(p.ministry||'')+'</small></div><button type="button" class="btn btn-navy btn-sm" data-view-profile="'+p.user_id+'">View profile</button>'+groupRows.filter(g=>g.leader_id===session.user.id).map(g=>'<button type="button" class="text-button" data-invite-member="'+p.user_id+'" data-invite-group="'+g.id+'">Invite to '+escapeHtml(g.name)+'</button>').join('')+'</article>').join('')||'<p class="community-muted">No public profiles match your search yet.</p>';
   }
   $('community-subnav').addEventListener('click',e=>{
     const button=e.target.closest('[data-community-target]');if(!button)return;
@@ -119,6 +120,7 @@
   });
   $('community-member-search').addEventListener('input',renderMembers);
   $('community-members').addEventListener('click',async e=>{
+    const invite=e.target.closest('[data-invite-member]');if(invite){const {error}=await sb.from('discipleship_group_invitations').upsert({group_id:invite.dataset.inviteGroup,inviter_id:session.user.id,invitee_id:invite.dataset.inviteMember,status:'invited'},{onConflict:'group_id,invitee_id'});if(error)status('community-group-status','Could not send invitation: '+error.message,true);else{await sb.from('jrm_notifications').insert({user_id:invite.dataset.inviteMember,actor_id:session.user.id,group_id:invite.dataset.inviteGroup,notification_type:'group_invite',title:'You have a group invitation',body:'A group leader invited you to join a JRM group.'});status('community-group-status','Group invitation sent.',false);}return;}
     const b=e.target.closest('[data-view-profile]');if(!b)return;
     const p=memberDirectory.find(x=>x.user_id===b.dataset.viewProfile);
     if(!p)return;
@@ -179,9 +181,10 @@
       else if(own.status==='approved') action='<span class="community-approved-tag">Member</span>';
       else action='<button class="btn btn-gold btn-sm" data-join="'+g.id+'">Request Again</button>';
       const requestHtml=requests.map(m=>'<div class="community-request"><span>'+escapeHtml(m.user_id.slice(0,8))+'…</span><button class="btn btn-gold btn-sm" data-approve="'+m.id+'">Approve</button><button class="text-button" data-reject="'+m.id+'">Decline</button></div>').join('');
-      const leaderTools=isLeader?'<form class="community-activity-form" data-activity-form="'+g.id+'"><input name="title" maxlength="120" required placeholder="Daily devotion / prayer activity"><input name="activity_at" type="datetime-local" required><input name="details" maxlength="1000" placeholder="Details or meeting instructions"><button class="btn btn-navy btn-sm" type="submit">Schedule activity</button></form>'+ (requests.length?'<div class="community-requests"><strong>Membership requests</strong>'+requestHtml+'</div>':''):'';
+      const leaderTools=isLeader?'<form class="community-assignment-form" data-assignment-form="'+g.id+'"><strong>Send task / Bible Q&amp;A / review to all members</strong><input name="title" maxlength="160" required placeholder="Assignment title"><select name="assignment_type"><option value="task">Task</option><option value="question_answer">Question &amp; Answer</option><option value="essay">Essay</option><option value="review">Upcoming review</option></select><textarea name="instructions" rows="3" maxlength="5000" required placeholder="Instructions, questions, or essay prompt"></textarea><input name="due_at" type="datetime-local"><button class="btn btn-gold btn-sm" type="submit">Send to all members</button></form><div class="community-assignment-list" data-assignment-list="'+g.id+'">Loading assignments…</div><form class="community-activity-form" data-activity-form="'+g.id+'"><input name="title" maxlength="120" required placeholder="Daily devotion / prayer activity"><input name="activity_at" type="datetime-local" required><input name="details" maxlength="1000" placeholder="Details or meeting instructions"><button class="btn btn-navy btn-sm" type="submit">Schedule activity</button></form>'+ (requests.length?'<div class="community-requests"><strong>Membership requests</strong>'+requestHtml+'</div>':''):'';
       return '<article class="community-group-card"><div class="community-group-top"><div><span class="community-type">'+escapeHtml(g.group_type)+'</span><h4>'+escapeHtml(g.name)+'</h4></div><span class="community-member-count">'+countLabel+'</span></div><p>'+escapeHtml(g.description||'A JRM faith community.')+'</p><p class="community-group-leader">Leader: '+escapeHtml(leader&&leader.display_name||'JRM Member')+'</p><div class="community-group-actions">'+action+'</div>'+ (activityHtml?'<div class="community-activities"><strong>Upcoming group activities</strong>'+activityHtml+'</div>':'')+leaderTools+'</article>';
     }).join('');
+    for(const g of groupRows){const node=root.querySelector('[data-assignment-list="'+g.id+'"]');if(node&&(g.leader_id===session.user.id||true))node.innerHTML=await loadAssignments(g.id);}
   }
 
   $('community-groups-list').addEventListener('click',async e=>{
@@ -191,6 +194,7 @@
     if(b.dataset.approve||b.dataset.reject){const id=b.dataset.approve||b.dataset.reject;const {error}=await sb.from('discipleship_group_members').update({status:b.dataset.approve?'approved':'abandoned',updated_at:new Date().toISOString()}).eq('id',id);if(error)status('community-group-status','Could not update request: '+error.message,true);await loadGroups();}
   });
   $('community-groups-list').addEventListener('submit',async e=>{
+    const task=e.target.closest('[data-assignment-form]');if(task){e.preventDefault();await sendGroupAssignment(task.dataset.assignmentForm,task);return;}
     const f=e.target.closest('[data-activity-form]');if(!f)return;e.preventDefault();
     const title=f.elements.title.value.trim(),at=new Date(f.elements.activity_at.value).toISOString(),details=f.elements.details.value.trim();
     const {error}=await sb.from('discipleship_activities').insert({group_id:f.dataset.activityForm,leader_id:session.user.id,title,activity_at:at,details});
@@ -200,8 +204,9 @@
   function subscribeActivityNotices(){
     if(!session)return;
     channel=sb.channel('jrm-group-requests-'+session.user.id)
-      .on('postgres_changes',{event:'*',schema:'public',table:'community_posts',filter:'status=eq.published'},()=>loadPosts())
+      .on('postgres_changes',{event:'*',schema:'public',table:'community_posts',filter:'status=eq.published'},()=>{loadPosts();updatePostQuota();})
       .on('postgres_changes',{event:'*',schema:'public',table:'community_posts',filter:'user_id=eq.'+session.user.id},()=>loadPosts())
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'jrm_notifications',filter:'user_id=eq.'+session.user.id},()=>loadNotifications())
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'discipleship_group_members'},async payload=>{
         const {data:g}=await sb.from('discipleship_groups').select('name,leader_id').eq('id',payload.new.group_id).maybeSingle();
         if(g&&g.leader_id===session.user.id){if('Notification'in window&&Notification.permission==='granted')new Notification('New JRM group request',{body:'A member requested to join '+g.name+'.'});await loadGroups();}
@@ -212,44 +217,142 @@
       }).subscribe();
   }
 
+
+  function manilaDayStart(){
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    const v=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+    return new Date(v.year+'-'+v.month+'-'+v.day+'T00:00:00+08:00').toISOString();
+  }
+  async function updatePostQuota(){
+    const start=manilaDayStart();
+    const {count,error}=await sb.from('community_posts').select('id',{count:'exact',head:true}).eq('user_id',session.user.id).gte('created_at',start);
+    const remaining=Math.max(0,3-(count||0));
+    const el=$('community-post-quota');if(el)el.textContent=error?'Daily limit: 3 posts':remaining+' of 3 posts remaining today (Philippines time)';
+    const submit=$('community-post-form').querySelector('button[type="submit"]');if(submit)submit.disabled=remaining===0;
+  }
   $('community-post-form').addEventListener('submit',async e=>{
     e.preventDefault();if(!session)return;
     const f=e.currentTarget,body=f.elements.body.value.trim(),type=f.elements.post_type.value;
     if(body.length<3||body.length>2000)return status('community-post-status','Write between 3 and 2,000 characters.',true);
-    if(blocked.test(body))return status('community-post-status','Your submission could not be accepted because it appears to fall outside the JRM Community Guidelines. Please share text-only, Christ-centered content such as Scripture, devotionals, testimonies, or prayer encouragement. External links, advertisements, promotional material, sexual content, scams or fraudulent claims, harassment, and divisive or inflammatory debates are not permitted.',true);
+    if(blocked.test(body))return status('community-post-status','Please share text-only, Christ-centered content. Links, advertisements, promotions, sexual content, scams, harassment, and divisive debates are not allowed.',true);
     const {data:authData,error:authError}=await sb.auth.getUser();
     const currentUser=authData&&authData.user;
-    if(authError||!currentUser)return status('community-post-status','Your sign-in session is not valid. Please sign out and sign in again before posting.',true);
-    if(currentUser.id!==session.user.id)return status('community-post-status','Your account session changed. Please refresh the page and try again.',true);
-    const {error}=await sb.from('community_posts').insert({user_id:currentUser.id,post_type:type,body,status:'pending'});
-    if(error){console.error('JRM community post submission failed:',error);return status('community-post-status','Post could not be submitted: '+error.message,true);}
-    f.reset();status('community-post-status','Your post has been submitted and is visible to you as awaiting ministry review. It will appear publicly after approval.',false);
-    await loadPosts();
+    if(authError||!currentUser||currentUser.id!==session.user.id)return status('community-post-status','Your sign-in session is not valid. Please refresh and sign in again.',true);
+    const {error}=await sb.from('community_posts').insert({user_id:currentUser.id,post_type:type,body,status:'published'});
+    if(error){console.error('JRM post publish failed:',error);return status('community-post-status',error.message.includes('Daily post limit')?'You have reached today’s limit of 3 posts. Please try again tomorrow.':'Post could not be published: '+error.message,true);}
+    f.reset();status('community-post-status','Your post is now live on the JRM News Feed.',false);
+    await Promise.all([loadPosts(),updatePostQuota()]);
+  });
+
+  async function loadNotifications(){
+    const root=$('community-notifications');if(!root||!session)return;
+    const {data,error}=await sb.from('jrm_notifications').select('*').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(30);
+    if(error){root.innerHTML='<p class="community-muted">Notifications are temporarily unavailable.</p>';return;}
+    const unread=(data||[]).filter(n=>!n.is_read).length;
+    const badge=$('community-notification-count');if(badge)badge.textContent=String(unread);
+    root.innerHTML=(data||[]).map(n=>'<article class="community-notice '+(!n.is_read?'is-unread':'')+'"><div><strong>'+escapeHtml(n.title)+'</strong><p>'+escapeHtml(n.body||'')+'</p><small>'+escapeHtml(fmt(n.created_at))+'</small></div>'+(!n.is_read?'<button type="button" class="text-button" data-notice-read="'+n.id+'">Mark read</button>':'')+'</article>').join('')||'<p class="community-muted">You are all caught up.</p>';
+  }
+  $('community-notifications')?.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-notice-read]');if(!b)return;
+    const {error}=await sb.from('jrm_notifications').update({is_read:true}).eq('id',b.dataset.noticeRead);
+    if(error)status('community-post-status','Could not update notification: '+error.message,true);else await loadNotifications();
   });
 
   async function loadPosts(){
     const root=$('community-posts');if(!root||!session)return;
-    const {data:posts,error}=await sb.from('community_posts').select('*').or('status.eq.published,user_id.eq.'+session.user.id).order('created_at',{ascending:false}).limit(80);
+    const {data:posts,error}=await sb.from('community_posts').select('*').eq('status','published').order('created_at',{ascending:false}).limit(80);
     if(error){root.innerHTML='<p class="community-muted">Could not load posts right now. Please refresh and try again.</p>';return;}
-    if(!posts||!posts.length){root.innerHTML='<p class="community-muted">No posts to show yet. Your published posts and submissions awaiting review will appear here.</p>';return;}
+    if(!posts||!posts.length){root.innerHTML='<p class="community-muted">No posts yet. Be the first to share a Scripture, testimony, or encouragement.</p>';$('community-stat-posts').textContent='0';return;}
     $('community-stat-posts').textContent=String(posts.filter(p=>p.user_id===session.user.id).length);
-    const userIds=[...new Set(posts.map(p=>p.user_id))];
-    const [profilesRes,givingRes]=await Promise.all([
+    const userIds=[...new Set(posts.map(p=>p.user_id))],postIds=posts.map(p=>p.id);
+    const [profilesRes,givingRes,likesRes,myLikesRes]=await Promise.all([
       sb.from('member_profiles').select('user_id,display_name,avatar_path,profile_public').in('user_id',userIds),
-      sb.from('member_profile_giving').select('user_id,donated_amount,donation_visibility').in('user_id',userIds)
+      sb.from('member_profile_giving').select('user_id,donated_amount,donation_visibility').in('user_id',userIds),
+      sb.from('community_post_likes').select('post_id,user_id').in('post_id',postIds),
+      sb.from('community_post_likes').select('post_id').eq('user_id',session.user.id).in('post_id',postIds)
     ]);
-    const map=new Map((profilesRes.data||[]).map(p=>[p.user_id,p]));
-    const givingMap=new Map((givingRes.data||[]).map(p=>[p.user_id,p]));
+    const map=new Map((profilesRes.data||[]).map(p=>[p.user_id,p])),givingMap=new Map((givingRes.data||[]).map(p=>[p.user_id,p]));
+    const myLikes=new Set((myLikesRes.data||[]).map(x=>x.post_id));
+    const likeCounts=new Map();(likesRes.data||[]).forEach(x=>likeCounts.set(x.post_id,(likeCounts.get(x.post_id)||0)+1));
     root.innerHTML=posts.map(p=>{
       const person=map.get(p.user_id)||{},giving=givingMap.get(p.user_id)||{},name=person.display_name||'JRM Member',avatar=avatarUrl(person.avatar_path);
       const donation=giving.donation_visibility==='public'&&Number(giving.donated_amount)>0?'<small class="community-donation">Outreach giving (self-declared): ₱'+Number(giving.donated_amount).toLocaleString('en-PH')+'</small>':'';
-      const statusLabel=p.status==='pending'?'Awaiting ministry review':p.status==='removed'?'Not approved':'Published';
-      const statusClass=p.status==='pending'?'is-pending':p.status==='removed'?'is-removed':'is-published';
-      const own=p.user_id===session.user.id;
-      const profileAction=person.user_id?'<button type="button" class="text-button" data-view-profile="'+p.user_id+'">View profile</button>':'';
-      return '<article class="community-post-card '+(own?'is-own-post':'')+'"><div class="community-post-author"><img src="'+escapeHtml(avatar)+'" alt=""><div><strong>'+escapeHtml(name)+(own?' <span class="community-you-tag">You</span>':'')+'</strong><small>'+escapeHtml(fmt(p.created_at))+' • '+escapeHtml(p.post_type)+'</small>'+donation+'</div><span class="community-post-status '+statusClass+'">'+statusLabel+'</span>'+profileAction+'</div><p>'+escapeHtml(p.body).replace(/\n/g,'<br>')+'</p></article>';
+      const own=p.user_id===session.user.id,profileAction=person.user_id?'<button type="button" class="text-button" data-view-profile="'+p.user_id+'">View profile</button>':'';
+      const edit=own?'<button type="button" class="text-button" data-edit-post="'+p.id+'">Edit</button><button type="button" class="text-button danger" data-delete-post="'+p.id+'">Delete</button>':'';
+      return '<article class="community-post-card '+(own?'is-own-post':'')+'" data-post-id="'+p.id+'"><div class="community-post-author"><img src="'+escapeHtml(avatar)+'" alt=""><div><strong>'+escapeHtml(name)+(own?' <span class="community-you-tag">You</span>':'')+'</strong><small>'+escapeHtml(fmt(p.created_at))+' • '+escapeHtml(p.post_type)+(p.edited_at?' • Edited':'')+'</small>'+donation+'</div>'+profileAction+edit+'</div><p class="community-post-body">'+escapeHtml(p.body).replace(/\n/g,'<br>')+'</p><div class="community-post-actions"><button type="button" data-like-post="'+p.id+'" class="'+(myLikes.has(p.id)?'is-liked':'')+'">♥ <span>'+(likeCounts.get(p.id)||0)+'</span> Like</button><button type="button" data-share-post="'+p.id+'">↗ Share</button></div></article>';
     }).join('');
   }
+  $('community-posts').addEventListener('click',async e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.likePost){
+      const postId=b.dataset.likePost,liked=b.classList.contains('is-liked');
+      const result=liked?await sb.from('community_post_likes').delete().eq('post_id',postId).eq('user_id',session.user.id):await sb.from('community_post_likes').insert({post_id:postId,user_id:session.user.id});
+      if(result.error)status('community-post-status','Could not update Like: '+result.error.message,true);else await loadPosts();
+      return;
+    }
+    if(b.dataset.sharePost){
+      const url=location.origin+location.pathname+'#community';
+      const card=b.closest('[data-post-id]'),text=(card?.querySelector('.community-post-body')?.innerText||'JRM Community post')+' — '+url;
+      try{if(navigator.share)await navigator.share({title:'JRM Community',text,url});else{await navigator.clipboard.writeText(text);status('community-post-status','Post link copied. You can share it with others.',false);}}catch(err){if(err.name!=='AbortError')status('community-post-status','Sharing was not available on this device.',true);}
+      return;
+    }
+    if(b.dataset.editPost){
+      const card=b.closest('[data-post-id]'),old=card?.querySelector('.community-post-body')?.innerText||'',next=prompt('Edit your post (text only):',old);
+      if(next===null)return;
+      const body=next.trim();if(body.length<3||body.length>2000)return status('community-post-status','Post must contain 3–2,000 characters.',true);
+      if(blocked.test(body))return status('community-post-status','This text does not meet the JRM Community Guidelines.',true);
+      const {error}=await sb.from('community_posts').update({body,edited_at:new Date().toISOString()}).eq('id',b.dataset.editPost).eq('user_id',session.user.id);
+      if(error)status('community-post-status','Could not edit post: '+error.message,true);else{status('community-post-status','Post updated.',false);await loadPosts();}
+      return;
+    }
+    if(b.dataset.deletePost){
+      if(!confirm('Delete this post permanently?'))return;
+      const {error}=await sb.from('community_posts').delete().eq('id',b.dataset.deletePost).eq('user_id',session.user.id);
+      if(error)status('community-post-status','Could not delete post: '+error.message,true);else{status('community-post-status','Post deleted.',false);await loadPosts();await updatePostQuota();}
+      return;
+    }
+  });
+
+  async function sendGroupAssignment(groupId,form){
+    const title=form.elements.title.value.trim(),instructions=form.elements.instructions.value.trim(),kind=form.elements.assignment_type.value,due=form.elements.due_at.value?new Date(form.elements.due_at.value).toISOString():null;
+    const {data:assignment,error}=await sb.from('discipleship_assignments').insert({group_id:groupId,leader_id:session.user.id,title,instructions,assignment_type:kind,due_at:due}).select('id').single();
+    if(error)return status('community-group-status','Could not send assignment: '+error.message,true);
+    const {data:members}=await sb.from('discipleship_group_members').select('user_id').eq('group_id',groupId).eq('status','approved').neq('user_id',session.user.id);
+    if(members?.length){
+      const rows=members.map(m=>({user_id:m.user_id,actor_id:session.user.id,group_id:groupId,assignment_id:assignment.id,notification_type:'assignment',title:'New group assignment',body:title+' — '+kind.replace('_',' ')}));
+      const {error:noticeError}=await sb.from('jrm_notifications').insert(rows);
+      if(noticeError)console.error('Assignment notifications:',noticeError);
+    }
+    status('community-group-status','Assignment sent to '+(members?.length||0)+' approved member(s).',false);form.reset();await loadGroups();
+  }
+  async function loadAssignments(groupId){
+    const {data:items,error}=await sb.from('discipleship_assignments').select('*').eq('group_id',groupId).order('created_at',{ascending:false}).limit(20);
+    if(error)return '';
+    const cards=[];
+    for(const item of items||[]){
+      const {data:myAnswer}=await sb.from('discipleship_assignment_submissions').select('id,answer,submitted_at').eq('assignment_id',item.id).eq('user_id',session.user.id).maybeSingle();
+      const answerForm='<form class="community-answer-form" data-answer-assignment="'+item.id+'"><label>Your answer / essay<textarea name="answer" rows="4" maxlength="12000" required placeholder="Write your response…">'+escapeHtml(myAnswer?.answer||'')+'</textarea></label><button class="btn btn-gold btn-sm" type="submit">'+(myAnswer?'Update response':'Submit response')+'</button></form>';
+      const leader=groupRows.find(g=>g.id===groupId)?.leader_id===session.user.id;
+      let review='';
+      if(leader){
+        const {data:answers}=await sb.from('discipleship_assignment_submissions').select('user_id,answer,submitted_at').eq('assignment_id',item.id).order('submitted_at',{ascending: false});
+        review='<div class="community-assignment-review"><strong>Member responses ('+(answers||[]).length+')</strong>'+((answers||[]).map(x=>'<p><small>'+escapeHtml(x.user_id.slice(0,8))+'… • '+escapeHtml(fmt(x.submitted_at))+'</small><br>'+escapeHtml(x.answer)+'</p>').join('')||'<p class="community-muted">No responses submitted yet.</p>')+'</div>';
+      }
+      cards.push('<article class="community-assignment"><span class="community-type">'+escapeHtml(item.assignment_type)+'</span><strong>'+escapeHtml(item.title)+'</strong><p>'+escapeHtml(item.instructions)+'</p>'+(item.due_at?'<small>Due: '+escapeHtml(fmt(item.due_at))+'</small>':'')+(leader?review:answerForm)+'</article>');
+    }
+    return cards.join('')||'<p class="community-muted">No assignments yet.</p>';
+  }
+  $('community-groups-list').addEventListener('submit',async e=>{
+    const form=e.target.closest('[data-answer-assignment]');if(!form)return;e.preventDefault();
+    const answer=form.elements.answer.value.trim();if(!answer)return;
+    const {error}=await sb.from('discipleship_assignment_submissions').upsert({assignment_id:form.dataset.answerAssignment,user_id:session.user.id,answer,submitted_at:new Date().toISOString()},{onConflict:'assignment_id,user_id'});
+    status('community-group-status',error?'Could not submit answer: '+error.message:'Your answer has been submitted to your group leader.',!!error);
+  });
+
+  $('community-notifications')?.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-assignment-open]');if(!b)return;
+    const target=$('community-groups');if(target)target.scrollIntoView({behavior:'smooth'});
+  });
   $('community-profile-view').addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('.community-profile-close'))e.currentTarget.hidden=true;});
   $('community-posts').addEventListener('click',async e=>{
     const b=e.target.closest('[data-view-profile]');if(!b)return;
