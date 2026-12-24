@@ -106,7 +106,8 @@
   }
   $('community-subnav').addEventListener('click',e=>{
     const button=e.target.closest('[data-community-target]');if(!button)return;
-    const target=$(button.dataset.communityTarget);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+    $('community-subnav').querySelectorAll('[data-community-target]').forEach(item=>{item.classList.toggle('is-active',item===button);if(item===button)item.setAttribute('aria-current','location');else item.removeAttribute('aria-current');});
+    const target=$(button.dataset.communityTarget);if(target)target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   });
   $('community-member-search').addEventListener('input',renderMembers);
   $('community-members').addEventListener('click',async e=>{
