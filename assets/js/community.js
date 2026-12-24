@@ -122,6 +122,7 @@
   function subscribeActivityNotices(){
     if(!session)return;
     channel=sb.channel('jrm-group-requests-'+session.user.id)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'community_posts',filter:'status=eq.published'},()=>loadPosts())
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'discipleship_group_members'},async payload=>{
         const {data:g}=await sb.from('discipleship_groups').select('name,leader_id').eq('id',payload.new.group_id).maybeSingle();
         if(g&&g.leader_id===session.user.id){if('Notification'in window&&Notification.permission==='granted')new Notification('New JRM group request',{body:'A member requested to join '+g.name+'.'});await loadGroups();}
