@@ -1052,37 +1052,25 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 @media(max-width:640px){.community-member-grid{grid-template-columns:1fr}.community-member-card{gap:8px}.community-member-card .btn{padding:.45rem .6rem}}
 
 
-/* Installed JRM app: keep the entire fixed header below the Android/iOS
-   system status bar (time, battery and signal). Browser mode is unchanged. */
-@media (max-width: 767px) and (display-mode: standalone) {
+/* Mobile app/browser status bar clearance: header begins below system icons. */
+@media (max-width: 767px) {
   :root {
-    --jrm-status-inset: max(24px, env(safe-area-inset-top, 0px));
+    --jrm-status-inset: max(30px, env(safe-area-inset-top, 0px));
     --header-h: calc(58px + var(--jrm-status-inset));
   }
   .site-header {
-    top: 0 !important;
-    padding-top: var(--jrm-status-inset) !important;
-    box-sizing: border-box;
+    top: var(--jrm-status-inset) !important;
+    padding-top: 0 !important;
+    inset-inline: 0 !important;
   }
   .header-inner {
     min-height: 58px !important;
-    padding-top: 5px !important;
-    padding-bottom: 5px !important;
+    padding-block: 4px !important;
   }
   main { padding-top: var(--header-h) !important; }
   html { scroll-padding-top: calc(var(--header-h) + 8px); }
   .mobile-menu {
     max-height: calc(100dvh - var(--header-h) - 12px) !important;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
   }
-}
-@media (max-width: 767px) and (display-mode: fullscreen) {
-  :root {
-    --jrm-status-inset: max(24px, env(safe-area-inset-top, 0px));
-    --header-h: calc(58px + var(--jrm-status-inset));
-  }
-  .site-header { top: 0 !important; padding-top: var(--jrm-status-inset) !important; }
-  .header-inner { min-height: 58px !important; }
-  main { padding-top: var(--header-h) !important; }
-  html { scroll-padding-top: calc(var(--header-h) + 8px); }
-  .mobile-menu { max-height: calc(100dvh - var(--header-h) - 12px) !important; }
 }
