@@ -19,6 +19,10 @@
   <link rel="stylesheet" href="assets/css/site.css?v=20261224c">
   <link rel="stylesheet" href="assets/css/forms.css?v=20261224c">
   <link rel="stylesheet" href="assets/css/premium.css?v=20261224c">
+
+  <style>
+    .jrm-live-chat{margin:18px 0 14px;text-align:left}.jrm-live-chat h3{font-size:1.05rem;margin:0 0 6px;color:inherit}.jrm-live-chat>p{font-size:.88rem;line-height:1.5;opacity:.8;margin:0 0 12px}.jrm-chat-thread{display:flex;flex-direction:column;gap:9px;max-height:280px;overflow:auto;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:rgba(15,23,42,.04);margin-bottom:12px}.jrm-chat-empty{font-size:.88rem;opacity:.7;margin:0}.jrm-chat-bubble{max-width:88%;padding:9px 12px;border-radius:13px;background:#e2e8f0;color:#0f172a;align-self:flex-start;overflow-wrap:anywhere}.jrm-chat-bubble.mine{align-self:flex-end;background:#0b192c;color:#fff}.jrm-chat-bubble strong{display:block;font-size:.72rem;opacity:.72;margin-bottom:3px}.jrm-chat-bubble time{display:block;font-size:.68rem;opacity:.65;margin-top:5px}.jrm-live-chat .auth-form{margin:0}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -659,13 +663,20 @@
       <div id="auth-signed-in" hidden>
         <h2 class="auth-title">Your account</h2>
         <p class="auth-sub">Signed in as <strong id="auth-email"></strong></p>
-        <form class="auth-form" id="message-form" novalidate>
-          <label class="auth-field"><span class="lbl">Send a message to the church</span>
-            <span class="auth-input auth-textarea"><textarea name="body" rows="4" maxlength="2000" placeholder="Write your message, prayer request, or question"></textarea></span>
-          </label>
-          <button class="auth-submit" type="submit"><span class="label">Send message</span></button>
-          <p class="form-status" id="message-status" role="status" aria-live="polite"></p>
-        </form>
+        <section class="jrm-live-chat" aria-labelledby="member-chat-title">
+          <h3 id="member-chat-title">Live Chat with a Ministry Facilitator</h3>
+          <p>Speak directly with an authorized Jesus Reigns Ministries facilitator. Replies are live when a facilitator is online.</p>
+          <div id="member-chat-thread" class="jrm-chat-thread" role="log" aria-live="polite" aria-label="Your conversation">
+            <p class="jrm-chat-empty">Your conversation will appear here.</p>
+          </div>
+          <form class="auth-form" id="message-form" novalidate>
+            <label class="auth-field"><span class="lbl">Your message</span>
+              <span class="auth-input auth-textarea"><textarea name="body" rows="3" maxlength="2000" placeholder="Write your message to the ministry facilitator" required></textarea></span>
+            </label>
+            <button class="auth-submit" type="submit"><span class="label">Send message</span></button>
+            <p class="form-status" id="message-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
         <button class="auth-google" id="auth-signout" type="button"><span>Sign out</span></button>
       </div>
 
