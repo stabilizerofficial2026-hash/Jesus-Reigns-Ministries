@@ -331,3 +331,18 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 #auth-modal .auth-divider { margin: 0.8rem 0 0.7rem; }
 #auth-modal .auth-google { min-height: 46px; }
 #auth-modal .auth-switch { margin-top: 0.8rem; }
+
+/* Member message box */
+#auth-modal .auth-textarea { align-items: flex-start; min-height: 110px; padding: 0.6rem 0.8rem; }
+#auth-modal .auth-textarea textarea {
+  width: 100%;
+  min-height: 96px;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+  outline: none;
+}
+#auth-modal #message-form { margin-bottom: 0.75rem; }

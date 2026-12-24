@@ -46,7 +46,7 @@
     loginView.hidden = true;
     appView.hidden = false;
     signOutBtn.hidden = false;
-    await Promise.all([loadPrayers(), loadSignups(), loadMembers(), loadDevotions()]);
+    await Promise.all([loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions()]);
   }
 
   // ----- Prayer requests -----
@@ -92,6 +92,32 @@
         '<td>' + esc(m.outreach || '') + '</td>' +
         '<td><button class="action danger" type="button" data-del-member="' + esc(m.id) + '">Remove</button></td></tr>';
     }).join('') || '<tr><td colspan="7" class="muted">No members yet.</td></tr>';
+  }
+
+  // ----- Member messages -----
+  async function loadMessages() {
+    const { data: msgs, error } = await sb.from('messages')
+      .select('id,user_id,body,is_read,created_at').order('created_at', { ascending: false }).limit(500);
+    if (error) return say($('#admin-msg'), 'Could not load messages: ' + error.message, 'bad');
+    const list = msgs || [];
+    const ids = Array.from(new Set(list.map(function (m) { return m.user_id; })));
+    const who = {};
+    if (ids.length) {
+      const { data: mem } = await sb.from('members').select('user_id,full_name,email,phone').in('user_id', ids);
+      (mem || []).forEach(function (m) { who[m.user_id] = m; });
+    }
+    const unread = list.filter(function (m) { return !m.is_read; }).length;
+    $('#message-count').textContent = '(' + list.length + ' total, ' + unread + ' unread)';
+    $('#message-body').innerHTML = list.map(function (m) {
+      const w = who[m.user_id] || {};
+      return '<tr' + (m.is_read ? '' : ' style="background:#fff7d6"') + '>' +
+        '<td>' + esc(fmtDate(m.created_at)) + '</td>' +
+        '<td>' + esc(w.full_name || 'Member') + '<br><span class="muted">' + esc(w.email || '') + '<br>' + esc(w.phone || '') + '</span></td>' +
+        '<td style="white-space:pre-wrap">' + esc(m.body) + '</td>' +
+        '<td class="inline">' +
+        (m.is_read ? '' : '<button class="action ghost" type="button" data-read-message="' + esc(m.id) + '">Mark read</button> ') +
+        '<button class="action danger" type="button" data-del-message="' + esc(m.id) + '">Delete</button></td></tr>';
+    }).join('') || '<tr><td colspan="4" class="muted">No messages yet.</td></tr>';
   }
 
   // ----- Devotions -----
@@ -144,6 +170,20 @@
       if (error) return say(msg, 'Delete failed: ' + error.message, 'bad');
       say(msg, 'Deleted.', 'good');
       return isPrayer ? loadPrayers() : loadSignups();
+    }
+
+    if (t.dataset.readMessage) {
+      const { error } = await sb.from('messages').update({ is_read: true }).eq('id', t.dataset.readMessage);
+      if (error) return say(msg, 'Could not mark as read: ' + error.message, 'bad');
+      return loadMessages();
+    }
+
+    if (t.dataset.delMessage) {
+      if (!confirm('Delete this message?')) return;
+      const { error } = await sb.from('messages').delete().eq('id', t.dataset.delMessage);
+      if (error) return say(msg, 'Delete failed: ' + error.message, 'bad');
+      say(msg, 'Deleted.', 'good');
+      return loadMessages();
     }
 
     if (t.dataset.delMember) {

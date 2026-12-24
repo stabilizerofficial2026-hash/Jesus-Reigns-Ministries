@@ -7,7 +7,7 @@
   <title>JRM Admin | Jesus Reigns Ministries</title>
   <meta name="theme-color" content="#0B192C">
   <link rel="icon" href="assets/brand/jrm-logo.png" type="image/png">
-  <link rel="stylesheet" href="assets/css/forms.css?v=20261224b">
+  <link rel="stylesheet" href="assets/css/forms.css?v=20261224c">
   <style>
     body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #f1f5f9; color: #0B192C; }
     header.bar { background: #0B192C; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -63,6 +63,7 @@
         <button type="button" role="tab" data-tab="prayers" aria-selected="true">Prayer requests</button>
         <button type="button" role="tab" data-tab="signups" aria-selected="false">Event sign-ups</button>
         <button type="button" role="tab" data-tab="members" aria-selected="false">Members</button>
+        <button type="button" role="tab" data-tab="messages" aria-selected="false">Messages</button>
         <button type="button" role="tab" data-tab="devotions" aria-selected="false">Devotions</button>
       </div>
       <p class="msg" id="admin-msg" role="status"></p>
@@ -88,6 +89,14 @@
         <div class="table-wrap"><table>
           <thead><tr><th>Joined</th><th>Name</th><th>Address</th><th>Email</th><th>Phone</th><th>Outreach / Church</th><th></th></tr></thead>
           <tbody id="member-body"></tbody>
+        </table></div>
+      </section>
+
+      <section class="card" data-panel="messages" hidden>
+        <h2>Messages from members <span class="muted" id="message-count"></span></h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Received</th><th>Member</th><th>Message</th><th></th></tr></thead>
+          <tbody id="message-body"></tbody>
         </table></div>
       </section>
 
@@ -118,7 +127,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/config.js?v=20261224b"></script>
-  <script src="assets/js/admin.js?v=20261224b"></script>
+  <script src="assets/js/config.js?v=20261224c"></script>
+  <script src="assets/js/admin.js?v=20261224c"></script>
 </body>
 </html>

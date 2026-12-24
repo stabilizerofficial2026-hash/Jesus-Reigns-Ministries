@@ -16,9 +16,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261224b">
-  <link rel="stylesheet" href="assets/css/forms.css?v=20261224b">
-  <link rel="stylesheet" href="assets/css/premium.css?v=20261224b">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261224c">
+  <link rel="stylesheet" href="assets/css/forms.css?v=20261224c">
+  <link rel="stylesheet" href="assets/css/premium.css?v=20261224c">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -657,8 +657,15 @@
 
       <div id="auth-signed-in" hidden>
         <h2 class="auth-title">Your account</h2>
-        <p class="auth-sub">You are signed in as <strong id="auth-email"></strong>.</p>
-        <button class="auth-submit" id="auth-signout" type="button"><span class="label">Sign out</span></button>
+        <p class="auth-sub">Signed in as <strong id="auth-email"></strong></p>
+        <form class="auth-form" id="message-form" novalidate>
+          <label class="auth-field"><span class="lbl">Send a message to the church</span>
+            <span class="auth-input auth-textarea"><textarea name="body" rows="4" maxlength="2000" placeholder="Write your message, prayer request, or question"></textarea></span>
+          </label>
+          <button class="auth-submit" type="submit"><span class="label">Send message</span></button>
+          <p class="form-status" id="message-status" role="status" aria-live="polite"></p>
+        </form>
+        <button class="auth-google" id="auth-signout" type="button"><span>Sign out</span></button>
       </div>
 
       <div id="auth-forms">
@@ -711,11 +718,11 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="assets/js/config.js?v=20261224b" defer></script>
-  <script src="assets/js/backend.js?v=20261224b" defer></script>
-  <script src="assets/js/devotions.js?v=20261224b" defer></script>
-  <script src="assets/js/forms.js?v=20261224b" defer></script>
-  <script src="assets/js/account.js?v=20261224b" defer></script>
-  <script src="assets/js/site.js?v=20261224b" defer></script>
+  <script src="assets/js/config.js?v=20261224c" defer></script>
+  <script src="assets/js/backend.js?v=20261224c" defer></script>
+  <script src="assets/js/devotions.js?v=20261224c" defer></script>
+  <script src="assets/js/forms.js?v=20261224c" defer></script>
+  <script src="assets/js/account.js?v=20261224c" defer></script>
+  <script src="assets/js/site.js?v=20261224c" defer></script>
 </body>
 </html>

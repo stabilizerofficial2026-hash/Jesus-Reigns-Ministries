@@ -175,6 +175,36 @@
     }
   });
 
+  // ----- Member message to the church -----
+  const messageForm = document.getElementById('message-form');
+  const messageStatus = document.getElementById('message-status');
+  if (messageForm) {
+    messageForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const body = messageForm.elements.body.value.trim();
+      if (!session) return;
+      if (body.length < 2 || body.length > 2000) {
+        messageStatus.textContent = 'Please write a message between 2 and 2,000 characters.';
+        messageStatus.className = 'form-status err';
+        return;
+      }
+      const btn = messageForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      messageStatus.textContent = 'Sending…';
+      messageStatus.className = 'form-status';
+      const { error } = await sb.from('messages').insert({ user_id: session.user.id, body: body });
+      btn.disabled = false;
+      if (error) {
+        messageStatus.textContent = 'Your message could not be sent. Please try again.';
+        messageStatus.className = 'form-status err';
+        return;
+      }
+      messageForm.reset();
+      messageStatus.textContent = 'Thank you. Your message has been sent to the church.';
+      messageStatus.className = 'form-status ok';
+    });
+  }
+
   setMode('signin');
   sb.auth.onAuthStateChange(function (_event, s) { refresh(s || null); });
 })();
