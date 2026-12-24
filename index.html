@@ -43,6 +43,7 @@
         <a href="#about" data-page="about">About &amp; Leadership</a>
         <a href="#mission-vision" data-page="mission-vision">Mission &amp; Vision</a>
         <a href="#devotion" data-page="devotion">Devotion</a>
+        <a href="#bible" data-page="bible"><i class="fa-solid fa-book-bible"></i> Holy Bible</a>
         <a href="#feeds" data-page="feeds">Feeds &amp; Projects</a>
         <button class="btn btn-navy btn-sm" type="button" data-auth-open>Sign in / Sign up</button>
         <a class="btn btn-gold" href="#giving" data-page="giving"><i class="fa-solid fa-heart"></i> Tithes &amp; Offering</a>
@@ -58,6 +59,7 @@
       <a href="#about" data-page="about">About &amp; Leadership</a>
       <a href="#mission-vision" data-page="mission-vision">Mission &amp; Vision</a>
       <a href="#devotion" data-page="devotion">Daily Devotion</a>
+      <a href="#bible" data-page="bible">Holy Bible</a>
       <a href="#feeds" data-page="feeds">JRM Feeds &amp; Projects</a>
       <button class="btn btn-navy" type="button" data-auth-open>Sign in / Sign up</button>
       <a class="btn btn-gold" href="#giving" data-page="giving">Tithes &amp; Offering</a>
@@ -340,6 +342,55 @@
             <p class="form-status" role="status" aria-live="polite"></p>
           </form>
         </section>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: BUILT-IN HOLY BIBLE ==================== -->
+    <section id="page-bible" class="page" aria-labelledby="bible-title">
+      <div class="container bible-wrap">
+        <div class="section-head">
+          <span class="eyebrow">God's Word • Read and Study</span>
+          <h2 id="bible-title">The Holy Bible</h2>
+          <p>Read Scripture in English, Tagalog, or Bisaya when an approved translation is available.</p>
+        </div>
+        <div class="bible-card">
+          <div class="bible-toolbar">
+            <label>Language / Translation
+              <select id="bible-translation" aria-label="Bible language">
+                <option value="">Loading available translations…</option>
+              </select>
+            </label>
+            <label>Book
+              <select id="bible-book" disabled><option>Select a translation first</option></select>
+            </label>
+            <label>Chapter
+              <select id="bible-chapter" disabled><option>—</option></select>
+            </label>
+          </div>
+          <div class="bible-actions">
+            <button class="btn btn-navy btn-sm" type="button" id="bible-prev" disabled><i class="fa-solid fa-chevron-left"></i> Previous</button>
+            <button class="btn btn-navy btn-sm" type="button" id="bible-next" disabled>Next <i class="fa-solid fa-chevron-right"></i></button>
+            <label class="bible-search">Find in chapter
+              <input id="bible-search" type="search" placeholder="Search a word or phrase…" autocomplete="off">
+            </label>
+            <button class="btn btn-ghost btn-sm" type="button" id="bible-font-down" aria-label="Decrease text size">A−</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="bible-font-up" aria-label="Increase text size">A+</button>
+          </div>
+          <p id="bible-status" class="bible-status" role="status" aria-live="polite">Preparing your Bible reader…</p>
+          <article id="bible-reading" class="bible-reading" aria-live="polite">
+            <p class="bible-placeholder">The Word of God will appear here.</p>
+          </article>
+          <p id="bible-attribution" class="bible-attribution"></p>
+          <div class="bible-bottom-actions">
+            <button class="btn btn-ghost btn-sm" type="button" id="bible-bookmark" disabled><i class="fa-regular fa-bookmark"></i> Save reading place</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="bible-copy-chapter" disabled><i class="fa-regular fa-copy"></i> Copy chapter</button>
+          </div>
+          <div class="bible-saved">
+            <strong><i class="fa-regular fa-bookmark"></i> Saved reading places</strong>
+            <div id="bible-bookmarks"><span class="bible-muted">No saved passages yet.</span></div>
+          </div>
+        </div>
+        <p class="bible-disclaimer">Scripture text is provided by the Free Use Bible API. Each translation remains subject to its own license and attribution requirements. Tagalog translations that require separate publisher permission will not be displayed until authorized.</p>
       </div>
     </section>
 
@@ -644,6 +695,7 @@
     <a href="#home" data-page="home"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></a>
     <a href="#about" data-page="about"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>About</span></a>
     <a href="#devotion" data-page="devotion"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Devotion</span></a>
+    <a href="#bible" data-page="bible"><i class="fa-solid fa-book-bible" aria-hidden="true"></i><span>Bible</span></a>
     <a href="#feeds" data-page="feeds"><i class="fa-solid fa-newspaper" aria-hidden="true"></i><span>Feeds</span></a>
     <a href="#giving" data-page="giving"><i class="fa-solid fa-heart" aria-hidden="true"></i><span>Give</span></a>
   </nav>
@@ -760,9 +812,10 @@
   <script src="assets/js/config.js?v=20261224c" defer></script>
   <script src="assets/js/backend.js?v=20261224c" defer></script>
   <script src="assets/js/devotions.js?v=20261224d" defer></script>
+  <script src="assets/js/bible.js?v=20261224a" defer></script>
   <script src="assets/js/forms.js?v=20261224c" defer></script>
   <script src="assets/js/account.js?v=20261224f" defer></script>
-  <script src="assets/js/site.js?v=20261224c" defer></script>
+  <script src="assets/js/site.js?v=20261224d" defer></script>
   <script src="assets/js/donations.js?v=20261224a" defer></script>
 </body>
 </html>
