@@ -259,7 +259,7 @@
   // ----- Giving submissions -----
   async function loadDonations() {
     const { data, error } = await sb.from('donation_submissions')
-      .select('id,created_at,donor_name,donor_email,amount,giving_purpose,payment_method,receipt_reference,status')
+      .select('id,created_at,donor_name,donor_email,amount,giving_purpose,outreach_destination,payment_method,receipt_reference,status')
       .order('created_at', { ascending: false }).limit(500);
     if (error) return say($('#admin-msg'), 'Could not load giving submissions: ' + error.message, 'bad');
     donations = data || [];
@@ -267,11 +267,11 @@
     $('#donation-body').innerHTML = donations.map(function (d) {
       return '<tr><td>' + esc(fmtDate(d.created_at)) + '</td><td>' + esc(d.donor_name || 'Anonymous / Not provided') +
         '<br><span class="muted">' + esc(d.donor_email || '') + '</span></td><td>₱' + esc(Number(d.amount).toLocaleString('en-PH', {minimumFractionDigits:2})) +
-        '</td><td>' + esc(d.giving_purpose || 'General Offering') + '</td><td>' + (d.payment_method === 'bdo' ? 'BDO' : 'InstaPay QR') + '</td><td>' + esc(d.receipt_reference || '—') +
+        '</td><td>' + esc(d.giving_purpose || 'General Offering') + '</td><td>' + esc(d.outreach_destination || 'General JRM Ministry') + '</td><td>' + (d.payment_method === 'bdo' ? 'BDO' : 'InstaPay QR') + '</td><td>' + esc(d.receipt_reference || '—') +
         '</td><td><span class="role-pill">' + esc(d.status) + '</span> ' +
         (d.status !== 'confirmed' ? '<button class="action" type="button" data-confirm-donation="' + esc(d.id) + '">Mark verified</button>' : '') +
         '</td></tr>';
-    }).join('') || '<tr><td colspan="7" class="muted">No giving submissions yet.</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="muted">No giving submissions yet.</td></tr>';
   }
 
   // ----- Devotions -----
