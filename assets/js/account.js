@@ -5,7 +5,7 @@
 (function () {
   const cfg = window.JRM_CONFIG;
   if (!cfg || !window.supabase) return;
-  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+  const sb = window.JRM_SUPABASE || (window.JRM_SUPABASE = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey));
 
   const modal = document.getElementById('auth-modal');
   if (!modal) return;
