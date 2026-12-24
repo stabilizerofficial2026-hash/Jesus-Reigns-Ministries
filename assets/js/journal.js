@@ -143,7 +143,7 @@
     e.preventDefault();
     if (!session) return;
     const f = reminderForm.elements;
-    const local = new Date(f.activity_date.value + 'T' + f.activity_time.value + ':00');
+    const local = new Date(f.activity_date.value + 'T' + f.activity_time.value + ':00+08:00');
     if (!f.activity_date.value || !f.activity_time.value || Number.isNaN(local.getTime())) {
       return setStatus('journal-reminder-status','Please choose a valid activity date and time.','err');
     }
