@@ -1465,8 +1465,13 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
   }
   .menu-toggle span { left: 11px !important; right: 11px !important; }
 
+  /* Keep the menu's fixed panel anchored to the viewport, not the filtered header. */
+  .site-header {
+    z-index: 130 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
   /* Full-height navy navigation panel; it begins below the fixed brand header. */
-  .site-header { z-index: 130 !important; }
   .mobile-menu {
     position: fixed !important;
     z-index: 131 !important;
