@@ -266,10 +266,10 @@
   $('community-notifications')?.addEventListener('click',async e=>{
     const accept=e.target.closest('[data-accept-invite]');if(accept){
       const groupId=accept.dataset.inviteGroup;
-      const {error:memberError}=await sb.from('discipleship_group_members').upsert({group_id:groupId,user_id:session.user.id,status:'requested',requested_at:new Date().toISOString()},{onConflict:'group_id,user_id'});
+      const {error:memberError}=await sb.from('discipleship_group_members').upsert({group_id:groupId,user_id:session.user.id,status:'approved',requested_at:new Date().toISOString()},{onConflict:'group_id,user_id'});
       if(memberError){status('community-group-status','Could not accept invitation: '+memberError.message,true);return;}
       const {error:inviteError}=await sb.from('discipleship_group_invitations').update({status:'accepted'}).eq('id',accept.dataset.acceptInvite);
-      if(inviteError)status('community-group-status','Membership request sent, but invitation status could not update.',true);
+      if(inviteError)status('community-group-status','You joined the group, but invitation status could not update.',true);
       else status('community-group-status','Invitation accepted. You are now an approved member of the group.',false);
       await Promise.all([loadNotifications(),loadGroups()]);return;
     }
