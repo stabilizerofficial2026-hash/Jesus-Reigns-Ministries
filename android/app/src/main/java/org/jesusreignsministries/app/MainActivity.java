@@ -6,16 +6,20 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.ValueCallback;
 import android.content.Intent;
+import android.content.ActivityNotFoundException;
 import android.net.Uri;
 import android.view.KeyEvent;
-import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.CookieManager;
 
 public class MainActivity extends Activity {
-    private WebView webView;
+    private static final int FILE_CHOOSER_REQUEST_CODE = 4107;
     private static final String HOME = "https://jesus-reigns-ministries.pages.dev/";
+
+    private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -31,7 +35,35 @@ public class MainActivity extends Activity {
         webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
-        webView.setWebChromeClient(new WebChromeClient());
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(
+                WebView view,
+                ValueCallback<Uri[]> callback,
+                FileChooserParams params
+            ) {
+                // Complete any previous request before accepting a new one.
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
+                filePathCallback = callback;
+
+                try {
+                    // Uses the browser-provided accept types and Android's
+                    // native document/photo picker. The web form accepts one
+                    // image or video, so the normal single-selection mode is used.
+                    Intent pickerIntent = params.createIntent();
+                    startActivityForResult(pickerIntent, FILE_CHOOSER_REQUEST_CODE);
+                    return true;
+                } catch (ActivityNotFoundException | RuntimeException error) {
+                    filePathCallback = null;
+                    callback.onReceiveValue(null);
+                    return false;
+                }
+            }
+        });
+
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -40,6 +72,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+
         // Android 15 enforces edge-to-edge for target SDK 35. Keep the web app
         // below the status bar and above the navigation/gesture area so the
         // website header remains fully visible and easy to tap.
@@ -58,6 +91,19 @@ public class MainActivity extends Activity {
         if (state == null) webView.loadUrl(HOME); else webView.restoreState(state);
     }
 
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
+            if (filePathCallback != null) {
+                Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                filePathCallback.onReceiveValue(results);
+                filePathCallback = null;
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         if (webView != null) webView.saveState(out);
@@ -71,6 +117,10 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (filePathCallback != null) {
+            filePathCallback.onReceiveValue(null);
+            filePathCallback = null;
+        }
         if (webView != null) { webView.destroy(); webView = null; }
         super.onDestroy();
     }
