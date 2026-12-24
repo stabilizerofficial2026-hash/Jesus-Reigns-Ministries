@@ -43,7 +43,11 @@
 <body>
   <header class="bar">
     <strong>JRM Admin</strong>
-    <button class="action ghost" id="sign-out" type="button" hidden>Sign out</button>
+    <div class="inline">
+      <button class="action ghost" id="enable-admin-notifications" type="button" hidden>Enable alerts</button>
+      <span id="admin-alert-status" class="muted" style="color:#fff" aria-live="polite"></span>
+      <button class="action ghost" id="sign-out" type="button" hidden>Sign out</button>
+    </div>
   </header>
 
   <main>
@@ -70,6 +74,7 @@
         <button type="button" role="tab" data-tab="donations" aria-selected="false">Giving submissions</button>
       </div>
       <p class="msg" id="admin-msg" role="status"></p>
+      <div id="admin-alert" class="card" style="padding:12px;border-color:#d6a84f;background:#fffbeb" hidden role="status" aria-live="polite"></div>
 
       <section class="card" data-panel="prayers">
         <h2>Prayer requests <span class="muted" id="prayer-count"></span></h2>
@@ -154,6 +159,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/config.js?v=20261224c"></script>
-  <script src="assets/js/admin.js?v=20261224f"></script>
+  <script src="assets/js/admin.js?v=20261224g"></script>
 </body>
 </html>
