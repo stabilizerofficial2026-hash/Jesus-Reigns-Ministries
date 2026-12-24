@@ -1,0 +1,69 @@
+name: Build JRM Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-jrm-android.yml'
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Generate launcher icons from official JRM logo
+        run: |
+          python3 -m pip install --quiet pillow
+          mkdir -p android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+          src=Image.open('assets/brand/jrm-logo.png').convert('RGBA')
+          # Fit logo into a navy square with comfortable launcher-icon padding.
+          for folder,size in [('mipmap-mdpi',48),('mipmap-hdpi',72),('mipmap-xhdpi',96),('mipmap-xxhdpi',144),('mipmap-xxxhdpi',192)]:
+              canvas=Image.new('RGBA',(size,size),(11,25,44,255))
+              logo=src.copy()
+              logo.thumbnail((int(size*.78),int(size*.78)),Image.Resampling.LANCZOS)
+              canvas.alpha_composite(logo,((size-logo.width)//2,(size-logo.height)//2))
+              canvas.save(f'android/app/src/main/res/{folder}/ic_launcher.png')
+          PY
+
+      - name: Build APK
+        run: gradle --no-daemon :app:assembleDebug --stacktrace
+
+      - name: Prepare direct-download release and QR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 -m pip install --quiet qrcode[pil]
+          python3 - <<'PY'
+          import qrcode
+          url='https://github.com/' + __import__('os').environ['REPO'] + '/releases/latest/download/JRM-Android.apk'
+          qrcode.make(url).save('JRM-Install-QR.png')
+          open('JRM-INSTALL.txt','w').write('JESUS REIGNS MINISTRIES ANDROID APP\\n\\nScan the QR code or open this direct APK link:\\n'+url+'\\n\\nAndroid will ask you to approve installation.\\n')
+          PY
+          TAG="jrm-android-v1.0.0"
+          gh release delete "$TAG" --yes 2>/dev/null || true
+          gh release create "$TAG" app/build/outputs/apk/debug/app-debug.apk#JRM-Android.apk JRM-Install-QR.png JRM-INSTALL.txt --title "JRM Android App v1.0.0" --notes "Initial Android app package for Jesus Reigns Ministries. Signed with the Android debug certificate for initial testing. A production release signing key must be configured before publishing updates to a wider audience."
