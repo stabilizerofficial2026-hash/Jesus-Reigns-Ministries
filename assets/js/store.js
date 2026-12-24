@@ -52,24 +52,25 @@
     submit.disabled = true; message('Submitting your order…','');
     let userId = null;
     try { const s = await sb.auth.getSession(); userId = s.data && s.data.session ? s.data.session.user.id : null; } catch (_) {}
+    const orderId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c==='x'?r:(r&3|8)).toString(16); });
     const payload = {
-      product_key:f.product_key.value, product_name:p.name, unit_price:p.price, quantity:qty,
+      id:orderId, product_key:f.product_key.value, product_name:p.name, unit_price:p.price, quantity:qty,
       size:p.variant?f.size.value:null, fit:p.variant?f.fit.value:null,
       buyer_name:name, buyer_email:email||null, buyer_phone:phone, shipping_address:address,
       payment_method:method, receipt_reference:f.receipt_reference.value.trim()||null,
       status:'submitted', user_id:userId
     };
-    const {data,error} = await sb.from('store_orders').insert(payload).select('id,created_at,total_amount').single();
+    const {error} = await sb.from('store_orders').insert(payload);
     submit.disabled = false;
     if (error) { message('We could not submit your order. Please try again. '+error.message,'err'); return; }
-    currentOrder = data;
+    currentOrder = {id:orderId,total_amount:p.price*qty};
     form.hidden = true; paymentStep.hidden = false;
-    document.getElementById('store-order-reference').textContent = data.id;
+    document.getElementById('store-order-reference').textContent = orderId;
     const note = document.getElementById('store-payment-note');
     const qr = document.getElementById('store-payment-qr'), bdo = document.getElementById('store-payment-bdo');
     if (method === 'instapay') {
       qr.hidden = false; bdo.hidden = true;
-      note.textContent = 'Scan the official Jesus Reigns Ministries InstaPay QR using GCash, Maya, PalawanPay, or a participating bank app. Please pay '+peso(data.total_amount)+'.';
+      note.textContent = 'Scan the official Jesus Reigns Ministries InstaPay QR using GCash, Maya, PalawanPay, or a participating bank app. Please pay '+peso(p.price*qty)+'.';
     } else {
       qr.hidden = true; bdo.hidden = false;
       note.textContent = 'Transfer '+peso(data.total_amount)+' to the official JRM BDO account shown below. Confirm the recipient name before sending.';
