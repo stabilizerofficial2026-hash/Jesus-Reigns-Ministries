@@ -158,7 +158,7 @@
     const ids=groupRows.map(g=>g.id);
     const [membersRes,profilesRes,actsRes]=await Promise.all([
       sb.from('discipleship_group_members').select('id,group_id,user_id,status').in('group_id',ids),
-      sb.from('member_profiles').select('user_id,display_name,avatar_path,profile_public').in('user_id',groupRows.map(g=>g.leader_id)),
+      sb.from('member_profiles').select('user_id,display_name,avatar_path,profile_public').in('user_id',[...new Set([...groupRows.map(g=>g.leader_id),...(membersRes.data||[]).map(m=>m.user_id)])]),
       sb.from('discipleship_activities').select('*').in('group_id',ids).order('activity_at',{ascending:true}).limit(100)
     ]);
     const members=membersRes.data||[],profiles=profilesRes.data||[],activities=actsRes.data||[];
@@ -184,7 +184,7 @@
       else if(own.status==='requested') action='<span class="community-request-tag">Request pending</span><button class="text-button" data-abandon="'+own.id+'">Withdraw request</button>';
       else if(own.status==='approved') action='<span class="community-approved-tag">Member</span>';
       else action='<button class="btn btn-gold btn-sm" data-join="'+g.id+'">Request Again</button>';
-      const requestHtml=requests.map(m=>'<div class="community-request"><span>'+escapeHtml(m.user_id.slice(0,8))+'…</span><button class="btn btn-gold btn-sm" data-approve="'+m.id+'">Approve</button><button class="text-button" data-reject="'+m.id+'">Decline</button></div>').join('');
+      const requestHtml=requests.map(m=>{const requester=profiles.find(p=>p.user_id===m.user_id);return '<div class="community-request"><span>'+escapeHtml(requester&&requester.display_name||'JRM Member')+'</span><button class="btn btn-gold btn-sm" data-approve="'+m.id+'">Approve</button><button class="text-button" data-reject="'+m.id+'">Decline</button></div>';}).join('');
       const leaderTools=isLeader?'<form class="community-assignment-form" data-assignment-form="'+g.id+'"><strong>Send task / Bible Q&amp;A / review to all members</strong><input name="title" maxlength="160" required placeholder="Assignment title"><select name="assignment_type"><option value="task">Task</option><option value="question_answer">Question &amp; Answer</option><option value="essay">Essay</option><option value="review">Upcoming review</option></select><textarea name="instructions" rows="3" maxlength="5000" required placeholder="Instructions, questions, or essay prompt"></textarea><input name="due_at" type="datetime-local"><button class="btn btn-gold btn-sm" type="submit">Send to all members</button></form><div class="community-assignment-list" data-assignment-list="'+g.id+'">Loading assignments…</div><form class="community-activity-form" data-activity-form="'+g.id+'"><input name="title" maxlength="120" required placeholder="Daily devotion / prayer activity"><input name="activity_at" type="datetime-local" required><input name="details" maxlength="1000" placeholder="Details or meeting instructions"><button class="btn btn-navy btn-sm" type="submit">Schedule activity</button></form>'+ (requests.length?'<div class="community-requests"><strong>Membership requests</strong>'+requestHtml+'</div>':''):'';
       return '<article class="community-group-card"><div class="community-group-top"><div><span class="community-type">'+escapeHtml(g.group_type)+'</span><h4>'+escapeHtml(g.name)+'</h4></div><span class="community-member-count">'+countLabel+'</span></div><p>'+escapeHtml(g.description||'A JRM faith community.')+'</p><p class="community-group-leader">Leader: '+escapeHtml(leader&&leader.display_name||'JRM Member')+'</p><div class="community-group-actions">'+action+'</div>'+ (activityHtml?'<div class="community-activities"><strong>Upcoming group activities</strong>'+activityHtml+'</div>':'')+leaderTools+'</article>';
     }).join('');
@@ -370,7 +370,10 @@
       let review='';
       if(leader){
         const {data:answers}=await sb.from('discipleship_assignment_submissions').select('user_id,answer,submitted_at').eq('assignment_id',item.id).order('submitted_at',{ascending: false});
-        review='<div class="community-assignment-review"><strong>Member responses ('+(answers||[]).length+')</strong>'+((answers||[]).map(x=>'<p><small>'+escapeHtml(x.user_id.slice(0,8))+'… • '+escapeHtml(fmt(x.submitted_at))+'</small><br>'+escapeHtml(x.answer)+'</p>').join('')||'<p class="community-muted">No responses submitted yet.</p>')+'</div>';
+        const answerIds=[...new Set((answers||[]).map(x=>x.user_id))];
+        const {data:answerProfiles}=answerIds.length?await sb.from('member_profiles').select('user_id,display_name').in('user_id',answerIds):{data:[]};
+        const answerNames=new Map((answerProfiles||[]).map(p=>[p.user_id,p.display_name]));
+        review='<div class="community-assignment-review"><strong>Member responses ('+(answers||[]).length+')</strong>'+((answers||[]).map(x=>'<p><small>'+escapeHtml(answerNames.get(x.user_id)||'JRM Member')+' • '+escapeHtml(fmt(x.submitted_at))+'</small><br>'+escapeHtml(x.answer)+'</p>').join('')||'<p class="community-muted">No responses submitted yet.</p>')+'</div>';
       }
       cards.push('<article class="community-assignment"><span class="community-type">'+escapeHtml(item.assignment_type)+'</span><strong>'+escapeHtml(item.title)+'</strong><p>'+escapeHtml(item.instructions)+'</p>'+(item.due_at?'<small>Due: '+escapeHtml(fmt(item.due_at))+'</small>':'')+(leader?review:answerForm)+'</article>');
     }
