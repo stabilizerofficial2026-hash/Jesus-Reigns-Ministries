@@ -44,6 +44,7 @@
         <a href="#mission-vision" data-page="mission-vision">Mission &amp; Vision</a>
         <a href="#devotion" data-page="devotion">Devotion</a>
         <a href="#bible" data-page="bible"><i class="fa-solid fa-book-bible"></i> Holy Bible</a>
+        <a href="#journal" data-page="journal"><i class="fa-solid fa-book-open-reader"></i> My Devotional Journal</a>
         <a href="#feeds" data-page="feeds">Feeds &amp; Projects</a>
         <button class="btn btn-navy btn-sm" type="button" data-auth-open>Sign in / Sign up</button>
         <a class="btn btn-gold" href="#giving" data-page="giving"><i class="fa-solid fa-heart"></i> Tithes &amp; Offering</a>
@@ -60,6 +61,7 @@
       <a href="#mission-vision" data-page="mission-vision">Mission &amp; Vision</a>
       <a href="#devotion" data-page="devotion">Daily Devotion</a>
       <a href="#bible" data-page="bible">Holy Bible</a>
+      <a href="#journal" data-page="journal">My Journal &amp; Reminders</a>
       <a href="#feeds" data-page="feeds">JRM Feeds &amp; Projects</a>
       <button class="btn btn-navy" type="button" data-auth-open>Sign in / Sign up</button>
       <a class="btn btn-gold" href="#giving" data-page="giving">Tithes &amp; Offering</a>
@@ -388,9 +390,79 @@
           <div class="bible-saved">
             <strong><i class="fa-regular fa-bookmark"></i> Saved reading places</strong>
             <div id="bible-bookmarks"><span class="bible-muted">No saved passages yet.</span></div>
+            <strong class="bible-saved-heading"><i class="fa-solid fa-highlighter"></i> My highlighted verses</strong>
+            <div id="bible-highlights"><span class="bible-muted">Sign in to save highlighted verses across devices.</span></div>
           </div>
         </div>
         <p class="bible-disclaimer">Scripture text is provided by the Free Use Bible API. Each translation remains subject to its own license and attribution requirements. Tagalog translations that require separate publisher permission will not be displayed until authorized.</p>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: PERSONAL DEVOTIONAL JOURNAL ==================== -->
+    <section id="page-journal" class="page" aria-labelledby="journal-title">
+      <div class="container journal-wrap">
+        <div class="section-head">
+          <span class="eyebrow">Your Walk With God</span>
+          <h2 id="journal-title">My Devotional Journal</h2>
+          <p>Keep private reflections, Scripture notes, prayers, and reminders for church activities. Your entries are visible only to your signed-in account.</p>
+        </div>
+        <div class="journal-signin" id="journal-signin">
+          <i class="fa-solid fa-lock"></i>
+          <div><strong>Sign in to access your private journal</strong><p>Your devotional notes and reminders are securely saved to your JRM account.</p></div>
+          <button class="btn btn-navy btn-sm" type="button" data-auth-open>Sign in / Sign up</button>
+        </div>
+        <div id="journal-app" hidden>
+          <div class="journal-grid">
+            <section class="journal-panel" aria-labelledby="journal-note-heading">
+              <span class="eyebrow">Reflect • Write • Pray</span>
+              <h3 id="journal-note-heading">New Devotional Note</h3>
+              <form id="journal-note-form" class="journal-form">
+                <input type="hidden" name="id">
+                <label>Note title<input name="title" maxlength="160" placeholder="e.g. Trusting God in Every Season" required></label>
+                <div class="journal-form-row">
+                  <label>Date<input type="date" name="note_date" required></label>
+                  <label>Scripture reference<input name="scripture_ref" maxlength="160" placeholder="e.g. Proverbs 3:5–6"></label>
+                </div>
+                <label>My reflection<textarea name="reflection" rows="5" maxlength="12000" placeholder="What is God teaching me today?"></textarea></label>
+                <label>My prayer<textarea name="prayer" rows="3" maxlength="6000" placeholder="Write your personal prayer…"></textarea></label>
+                <div class="journal-form-actions"><button class="btn btn-navy" type="submit" id="journal-note-save">Save Journal Entry</button><button class="btn btn-ghost btn-sm" type="button" id="journal-note-cancel" hidden>Cancel edit</button></div>
+                <p class="form-status" id="journal-note-status" role="status" aria-live="polite"></p>
+              </form>
+            </section>
+            <section class="journal-panel" aria-labelledby="journal-reminder-heading">
+              <span class="eyebrow">Stay Connected</span>
+              <h3 id="journal-reminder-heading">Church Activity Reminders</h3>
+              <p class="journal-hint">Add worship services, prayer meetings, Bible studies, outreaches, and ministry activities.</p>
+              <form id="journal-reminder-form" class="journal-form">
+                <label>Activity title<input name="title" maxlength="160" placeholder="e.g. Sunday Worship Service" required></label>
+                <div class="journal-form-row">
+                  <label>Date<input type="date" name="activity_date" required></label>
+                  <label>Time<input type="time" name="activity_time" required></label>
+                </div>
+                <label>Location<input name="location" maxlength="200" placeholder="Church / venue"></label>
+                <label>Details<textarea name="details" rows="2" maxlength="2000" placeholder="What should I bring or prepare?"></textarea></label>
+                <label>Remind me
+                  <select name="remind_minutes">
+                    <option value="0">At activity time</option><option value="15">15 minutes before</option>
+                    <option value="30">30 minutes before</option><option value="60" selected>1 hour before</option>
+                    <option value="1440">1 day before</option><option value="10080">1 week before</option>
+                  </select>
+                </label>
+                <div class="journal-form-actions"><button class="btn btn-navy" type="submit">Add Activity Reminder</button><button class="btn btn-ghost btn-sm" type="button" id="journal-notify-enable">Enable notifications</button></div>
+                <p class="form-status" id="journal-reminder-status" role="status" aria-live="polite"></p>
+                <p class="journal-hint">Browser notifications work while this website is open. They are not background push notifications when the browser is closed.</p>
+              </form>
+            </section>
+          </div>
+          <section class="journal-panel journal-list-panel">
+            <div class="journal-list-heading"><div><span class="eyebrow">Your personal library</span><h3>My Saved Reflections</h3></div><span id="journal-note-count" class="journal-count">0 entries</span></div>
+            <div id="journal-notes-list" class="journal-list"><p class="journal-empty">Your saved reflections will appear here.</p></div>
+          </section>
+          <section class="journal-panel journal-list-panel">
+            <div class="journal-list-heading"><div><span class="eyebrow">Upcoming</span><h3>My Church Activities</h3></div><span id="journal-reminder-count" class="journal-count">0 reminders</span></div>
+            <div id="journal-reminders-list" class="journal-list"><p class="journal-empty">No activity reminders yet.</p></div>
+          </section>
+        </div>
       </div>
     </section>
 
@@ -696,6 +768,7 @@
     <a href="#about" data-page="about"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>About</span></a>
     <a href="#devotion" data-page="devotion"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Devotion</span></a>
     <a href="#bible" data-page="bible"><i class="fa-solid fa-book-bible" aria-hidden="true"></i><span>Bible</span></a>
+    <a href="#journal" data-page="journal"><i class="fa-solid fa-book-open-reader" aria-hidden="true"></i><span>Journal</span></a>
     <a href="#feeds" data-page="feeds"><i class="fa-solid fa-newspaper" aria-hidden="true"></i><span>Feeds</span></a>
     <a href="#giving" data-page="giving"><i class="fa-solid fa-heart" aria-hidden="true"></i><span>Give</span></a>
   </nav>
@@ -812,8 +885,9 @@
   <script src="assets/js/config.js?v=20261224c" defer></script>
   <script src="assets/js/backend.js?v=20261224c" defer></script>
   <script src="assets/js/devotions.js?v=20261224d" defer></script>
-  <script src="assets/js/bible.js?v=20261224c" defer></script>
+  <script src="assets/js/bible.js?v=20261224e" defer></script>
   <script src="assets/js/forms.js?v=20261224c" defer></script>
+  <script src="assets/js/journal.js?v=20261224a" defer></script>
   <script src="assets/js/account.js?v=20261224f" defer></script>
   <script src="assets/js/site.js?v=20261224d" defer></script>
   <script src="assets/js/donations.js?v=20261224a" defer></script>
