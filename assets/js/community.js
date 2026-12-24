@@ -156,6 +156,7 @@
       return '<article class="community-post-card"><div class="community-post-author"><img src="'+escapeHtml(avatar)+'" alt=""><div><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(fmt(p.created_at))+' • '+escapeHtml(p.post_type)+'</small>'+donation+'</div><button type="button" class="text-button" data-view-profile="'+p.user_id+'">View profile</button></div><p>'+escapeHtml(p.body).replace(/\n/g,'<br>')+'</p></article>';
     }).join('');
   }
+  $('community-profile-view').addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('.community-profile-close'))e.currentTarget.hidden=true;});
   $('community-posts').addEventListener('click',async e=>{
     const b=e.target.closest('[data-view-profile]');if(!b)return;
     const {data:p,error}=await sb.from('member_profiles').select('display_name,outreach,ministry,bio,life_verse,avatar_path,donated_amount,donation_visibility').eq('user_id',b.dataset.viewProfile).maybeSingle();
@@ -167,5 +168,6 @@
 
   sb.auth.getSession().then(({data})=>refreshAuth(data.session||null));
   sb.auth.onAuthStateChange((_event,s)=>{setTimeout(()=>refreshAuth(s||null),0);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('community-profile-view'))$('community-profile-view').hidden=true;});
   document.addEventListener('click',e=>{if(e.target.closest('[data-auth-open]'))setTimeout(()=>sb.auth.getSession().then(({data})=>{if(data.session)refreshAuth(data.session);}),500);});
 })();
