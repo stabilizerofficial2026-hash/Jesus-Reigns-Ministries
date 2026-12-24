@@ -869,3 +869,44 @@ main { flex: 1; padding-top: var(--header-h); }
   .marquee { overflow-x: auto; }
   .marquee-track { animation: none; }
 }
+
+
+/* ---------- JRM Christmas and New Year 2027 home feature ---------- */
+#page-home .jrm-holiday-section { padding-top: 2.25rem; padding-bottom: 3.5rem; }
+.jrm-holiday-message {
+  max-width: 68rem;
+  margin: 0 auto 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(120deg, #081d3d, #173f75);
+  border: 1px solid rgba(215, 180, 90, .72);
+  border-radius: 1.25rem;
+  box-shadow: 0 16px 38px rgba(5, 20, 43, .18);
+}
+.jrm-holiday-greeting {
+  margin: 0 0 .8rem;
+  color: #f7e8bc;
+  font-size: clamp(1.15rem, 2.7vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.45;
+}
+.jrm-holiday-declaration { margin: 0 0 .25rem; color: #fff; font-size: 1.05rem; }
+.jrm-holiday-message h2 {
+  margin: .35rem 0;
+  color: #f0cb70;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(1.45rem, 3.6vw, 2.35rem);
+  line-height: 1.2;
+}
+.jrm-holiday-verse { margin: .4rem 0 0; color: #fff; font-style: italic; }
+.jrm-holiday-photo {
+  max-width: 74rem;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 3px solid #d7b45a;
+  border-radius: 1.15rem;
+  background: #fff;
+  box-shadow: 0 20px 48px rgba(5, 20, 43, .2);
+}
+.jrm-holiday-photo img { display: block; width: 100%; height: auto; object-fit: contain; }
