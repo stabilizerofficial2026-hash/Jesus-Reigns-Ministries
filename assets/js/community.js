@@ -116,11 +116,11 @@
   });
 
   async function loadGroups() {
-    const root=$('community-groups'); if(!root||!session)return;
+    const root=$('community-groups-list'); if(!root||!session)return;
     const {data:groups,error}=await sb.from('discipleship_groups').select('*').eq('is_open',true).order('created_at',{ascending:false}).limit(80);
     if(error){root.innerHTML='<p class="community-muted">Could not load groups. Please refresh.</p>';return;}
     groupRows=groups||[];
-    if(!groupRows.length){root.innerHTML='<p class="community-muted">No groups yet. Create the first prayer or discipleship group.</p>';return;}
+    if(!groupRows.length){root.innerHTML='<p class="community-muted">No groups yet. Create the first prayer or discipleship group.</p>';const activityRoot=$('community-activity-list');if(activityRoot)activityRoot.innerHTML='<p class="community-muted">Join or create a group to see upcoming activities here.</p>';return;}
     const ids=groupRows.map(g=>g.id);
     const [membersRes,profilesRes,actsRes]=await Promise.all([
       sb.from('discipleship_group_members').select('id,group_id,user_id,status').in('group_id',ids),
@@ -153,13 +153,13 @@
     }).join('');
   }
 
-  $('community-groups').addEventListener('click',async e=>{
+  $('community-groups-list').addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.join){const {error}=await sb.from('discipleship_group_members').upsert({group_id:b.dataset.join,user_id:session.user.id,status:'requested',requested_at:new Date().toISOString()},{onConflict:'group_id,user_id'});status('community-group-status',error?'Could not request membership: '+error.message:'Your join request was sent to the group leader.',!!error);await loadGroups();}
     if(b.dataset.abandon){const {error}=await sb.from('discipleship_group_members').update({status:'abandoned',updated_at:new Date().toISOString()}).eq('id',b.dataset.abandon);if(error)status('community-group-status',error.message,true);await loadGroups();}
     if(b.dataset.approve||b.dataset.reject){const id=b.dataset.approve||b.dataset.reject;const {error}=await sb.from('discipleship_group_members').update({status:b.dataset.approve?'approved':'abandoned',updated_at:new Date().toISOString()}).eq('id',id);if(error)status('community-group-status','Could not update request: '+error.message,true);await loadGroups();}
   });
-  $('community-groups').addEventListener('submit',async e=>{
+  $('community-groups-list').addEventListener('submit',async e=>{
     const f=e.target.closest('[data-activity-form]');if(!f)return;e.preventDefault();
     const title=f.elements.title.value.trim(),at=new Date(f.elements.activity_at.value).toISOString(),details=f.elements.details.value.trim();
     const {error}=await sb.from('discipleship_activities').insert({group_id:f.dataset.activityForm,leader_id:session.user.id,title,activity_at:at,details});
