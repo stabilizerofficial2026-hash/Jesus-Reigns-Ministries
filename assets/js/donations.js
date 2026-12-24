@@ -135,7 +135,7 @@
       showStatus('We could not submit this reference. Please try again. ' + error.message, 'err');
       return;
     }
-    receipt = { id: submissionId, created_at: new Date().toISOString(), donor_name: donorName || 'Not provided', amount: amount, purpose: purpose, method: method, reference: reference || 'Not provided' };
+    receipt = { id: submissionId, created_at: new Date().toISOString(), donor_name: donorName || 'Not provided', amount: amount, purpose: purpose, destination: form.elements.outreach_destination.value || 'General JRM Ministry', method: method, reference: reference || 'Not provided' };
     form.hidden = true;
     scan.hidden = false;
     thanks.hidden = true;
@@ -170,7 +170,7 @@
       'Reference ID: ' + receipt.id,
       'Date: ' + new Date(receipt.created_at).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }),
       'Donor: ' + receipt.donor_name,
-      'Giving purpose: ' + receipt.purpose,
+      'Giving purpose: ' + receipt.purpose,\n      'Designated church / outreach: ' + receipt.destination,
       'Amount: PHP ' + Number(receipt.amount).toFixed(2),
       'Payment method: ' + (receipt.method === 'bdo' ? 'BDO bank transfer' : 'InstaPay QR'),
       'Transaction reference: ' + receipt.reference,
