@@ -56,7 +56,10 @@
     if(validate&&!validate(row))return;
     const button=form.querySelector('button[type="submit"]');
     if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Saving…';}
-    const {error}=await sb.from('member_profiles').upsert(row,{onConflict:'user_id'});
+    const result=profile
+      ? await sb.from('member_profiles').update(row).eq('user_id',session.user.id)
+      : await sb.from('member_profiles').insert({...row,display_name:session.user.user_metadata?.full_name||'JRM Member'});
+    const error=result.error;
     if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Save changes';}
     status(statusId,error?'Could not save changes: '+error.message:'Saved successfully. Your other profile sections were left unchanged.',!!error);
     if(!error){await loadProfile();await loadMembers();await loadPosts();}
@@ -73,7 +76,11 @@
     const path=session.user.id+'/avatar.'+ext;
     const {error}=await sb.storage.from('jrm-avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
     if(error){status('community-profile-status','Photo upload failed: '+error.message,true);return;}
-    const {error:saveError}=await sb.from('member_profiles').upsert({user_id:session.user.id,display_name:(profile&&profile.display_name)||session.user.user_metadata?.full_name||'Member',avatar_path:path},{onConflict:'user_id'});
+    const avatarRow={avatar_path:path,updated_at:new Date().toISOString()};
+    const avatarResult=profile
+      ? await sb.from('member_profiles').update(avatarRow).eq('user_id',session.user.id)
+      : await sb.from('member_profiles').insert({user_id:session.user.id,display_name:session.user.user_metadata?.full_name||'Member',...avatarRow});
+    const saveError=avatarResult.error;
     if(saveError){status('community-profile-status','Photo uploaded, but profile update failed: '+saveError.message,true);return;}
     status('community-profile-status','Profile photo updated.',false);await loadProfile();
   });
