@@ -131,6 +131,9 @@
     });
   });
 
+  const openMemberChatBtn = document.getElementById('open-member-chat');
+  if (openMemberChatBtn) openMemberChatBtn.addEventListener('click', open);
+
   tabs.forEach(function (t) { t.addEventListener('click', function () { setMode(t.dataset.mode); }); });
   toggle.addEventListener('click', function () { setMode(mode === 'signup' ? 'signin' : 'signup'); });
   closeBtn.addEventListener('click', close);
