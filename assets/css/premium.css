@@ -1562,3 +1562,27 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
   .brand-name { font-size: 1rem !important; }
   .brand-sub { font-size: .52rem !important; letter-spacing: .1em !important; }
 }
+
+
+/* Android/iOS phone status-bar clearance: keep JRM controls below battery/signal icons. */
+@media (max-width: 767px) {
+  :root {
+    --jrm-status-inset: max(30px, env(safe-area-inset-top, 0px));
+    --header-h: calc(60px + var(--jrm-status-inset));
+  }
+  .site-header {
+    top: var(--jrm-status-inset) !important;
+    inset-inline: 0 !important;
+  }
+  .header-inner {
+    min-height: 60px !important;
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+  }
+  main { padding-top: var(--header-h) !important; }
+  html { scroll-padding-top: calc(var(--header-h) + 8px) !important; }
+  .mobile-menu {
+    top: var(--header-h) !important;
+    max-height: calc(100dvh - var(--header-h)) !important;
+  }
+}
