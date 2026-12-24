@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="assets/css/site.css?v=20261224d">
   <link rel="stylesheet" href="assets/css/forms.css?v=20261224d">
-  <link rel="stylesheet" href="assets/css/premium.css?v=20261224ac">
+  <link rel="stylesheet" href="assets/css/premium.css?v=20261225a">
 
   <style>
     .jrm-live-chat{margin:18px 0 14px;text-align:left}.jrm-live-chat h3{font-size:1.05rem;margin:0 0 6px;color:inherit}.jrm-live-chat>p{font-size:.88rem;line-height:1.5;opacity:.8;margin:0 0 12px}.jrm-chat-thread{display:flex;flex-direction:column;gap:9px;max-height:280px;overflow:auto;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:rgba(15,23,42,.04);margin-bottom:12px}.jrm-chat-empty{font-size:.88rem;opacity:.7;margin:0}.jrm-chat-bubble{max-width:88%;padding:9px 12px;border-radius:13px;background:#e2e8f0;color:#0f172a;align-self:flex-start;overflow-wrap:anywhere}.jrm-chat-bubble.mine{align-self:flex-end;background:#0b192c;color:#fff}.jrm-chat-bubble strong{display:block;font-size:.72rem;opacity:.72;margin-bottom:3px}.jrm-chat-bubble time{display:block;font-size:.68rem;opacity:.65;margin-top:5px}.jrm-live-chat .auth-form{margin:0}
@@ -728,13 +728,13 @@
             <div id="community-activity-list" class="community-activity-hub-list"><p class="community-muted">Loading group activities…</p></div>
           </section>
           <section class="community-panel" id="community-feed">
-            <div class="community-section-heading"><div><span class="eyebrow">Faith-Focused Sharing</span><h3>Community News Feed</h3></div></div>
+            <div class="community-section-heading"><div><span class="eyebrow">Faith-Focused Sharing</span><h3>Community News Feed &amp; Discipleship Timeline</h3></div></div>
             <form id="community-post-form" class="community-post-form">
               <label for="community-post-type">Share type</label>
               <select id="community-post-type" name="post_type"><option value="devotion">Devotion</option><option value="scripture">Bible Verse</option><option value="testimony">Testimony</option><option value="prayer">Prayer &amp; Encouragement</option></select>
               <label class="sr-only" for="community-post-body">Your faith-centered post</label>
-              <textarea id="community-post-body" name="body" rows="4" maxlength="2000" required placeholder="Share a Bible verse, devotion, testimony, or prayer encouragement…"></textarea>
-              <div class="community-post-footer"><small>Community sharing guidelines: Please submit text-only, Christ-centered content, including Scripture, devotionals, personal testimonies, and prayer encouragement. External links, advertisements, promotional content, sexual material, scams or fraudulent claims, harassment, and divisive or inflammatory debates are not permitted. Posts are published immediately and appear in the community timeline. Each member may publish up to 3 posts per day.</small><button class="btn btn-gold" type="submit">Publish Post</button></div>
+              <textarea id="community-post-body" name="body" rows="4" maxlength="2000" placeholder="What would you like to share with the JRM community today? Add a Bible verse, testimony, prayer, photo or video…"></textarea>
+              <div class="community-post-footer"><small>Share Scripture, devotions, testimonies, prayer, photos, or short videos. Keep every post Christ-centered, respectful, and safe. Each member may publish up to 3 posts per day.</small><button class="btn btn-gold" type="submit">Publish Post</button></div>
               <p id="community-post-status" class="community-status" role="status"></p>
             </form>
             <div id="community-posts" class="community-post-list"><p class="community-muted">Loading community posts…</p></div>
@@ -1161,6 +1161,7 @@
   <script src="assets/js/site.js?v=20261224l" defer></script>
   <script src="assets/js/donations.js?v=20261224d" defer></script>
   <script src="assets/js/store.js?v=20261224d" defer></script>
-  <script src="assets/js/community.js?v=20261224u" defer></script>
+  <script src="assets/js/community.js?v=20261225a" defer></script>
+  <script src="assets/js/community-social.js?v=20261225a" defer></script>
 </body>
 </html>
