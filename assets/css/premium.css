@@ -1435,3 +1435,123 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 .mobile-menu-top .install-app-button{min-height:42px;padding:0 16px;border-radius:12px;background:linear-gradient(135deg,#ffe7a1,#d4a83f);color:#0b192c;border:1px solid rgba(255,231,161,.9);box-shadow:0 5px 18px rgba(212,168,63,.32);font-size:.72rem;font-weight:900;letter-spacing:.06em}
 .mobile-menu-top .install-app-button i{font-size:.95rem}
 .mobile-menu-top .install-app-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+
+/* Restore the original JRM mobile header and full-page menu from the supplied reference screenshots. */
+@media (max-width: 767px) {
+  :root { --header-h: calc(60px + var(--jrm-status-inset, 30px)); }
+  .site-header {
+    top: var(--jrm-status-inset, 30px) !important;
+    border-bottom: 1px solid rgba(215,180,90,.3) !important;
+    box-shadow: 0 5px 18px rgba(4,15,31,.14) !important;
+  }
+  .header-inner {
+    min-height: 60px !important;
+    padding: 3px 0 !important;
+    gap: 9px !important;
+  }
+  .brand { max-width: calc(100% - 58px) !important; gap: 10px !important; }
+  .brand img {
+    width: 54px !important; height: 54px !important;
+    flex: 0 0 54px !important; border-radius: 11px !important;
+  }
+  .brand-name { font-size: clamp(1.02rem, 4.6vw, 1.28rem) !important; letter-spacing: .015em !important; }
+  .brand-sub { font-size: clamp(.54rem, 2.45vw, .68rem) !important; letter-spacing: .13em !important; }
+  .header-tools { display: none !important; }
+  .menu-toggle {
+    width: 46px !important; height: 46px !important;
+    min-width: 46px !important; flex: 0 0 46px !important;
+    border-radius: 12px !important; background: rgba(255,255,255,.08) !important;
+  }
+  .menu-toggle span { left: 11px !important; right: 11px !important; }
+  main { padding-top: var(--header-h) !important; padding-bottom: 0 !important; }
+  body { padding-bottom: 0 !important; }
+
+  /* Full-height navy navigation panel; it begins below the fixed brand header. */
+  .mobile-menu,
+  .mobile-menu.open {
+    position: fixed !important;
+    top: var(--header-h) !important;
+    right: 0 !important; bottom: 0 !important; left: 0 !important;
+    display: none !important;
+    width: 100vw !important; max-width: none !important;
+    max-height: none !important; height: auto !important;
+    overflow-y: auto !important; overscroll-behavior: contain !important;
+    box-sizing: border-box !important;
+    padding: 18px 22px max(28px, env(safe-area-inset-bottom, 0px)) !important;
+    border: 0 !important; border-top: 1px solid rgba(215,180,90,.3) !important;
+    border-radius: 0 !important;
+    background: linear-gradient(145deg, #09172b 0%, #102b50 58%, #173d78 100%) !important;
+    box-shadow: none !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    align-content: start !important;
+    gap: 20px !important;
+  }
+  .mobile-menu.open { display: flex !important; flex-direction: column !important; }
+  .mobile-menu-top {
+    display: flex !important; justify-content: flex-end !important;
+    align-items: center !important; padding: 0 0 10px !important;
+    margin: 0 !important; border: 0 !important;
+  }
+  .mobile-menu-top .install-app-button {
+    min-height: 42px !important; padding: 0 15px !important;
+    border: 1px solid rgba(255,231,161,.95) !important;
+    border-radius: 11px !important;
+    background: linear-gradient(135deg,#ffe7a1,#d4a83f) !important;
+    color: #0b192c !important;
+    font-size: .72rem !important; font-weight: 900 !important;
+    letter-spacing: .06em !important;
+    box-shadow: 0 5px 18px rgba(212,168,63,.3) !important;
+  }
+  .menu-links-primary, .menu-links-secondary {
+    display: flex !important; flex-direction: column !important;
+    gap: 23px !important; min-width: 0 !important;
+  }
+  .mobile-menu .menu-links-primary a,
+  .mobile-menu .menu-links-secondary a {
+    display: flex !important; align-items: center !important;
+    width: 100% !important; min-height: 42px !important;
+    padding: 6px 14px !important; border: 0 !important;
+    border-radius: 8px !important; background: transparent !important;
+    color: #eaf0f8 !important; font-size: 1.08rem !important;
+    font-weight: 500 !important; line-height: 1.35 !important;
+    text-align: left !important; text-decoration: none !important;
+  }
+  .mobile-menu .menu-links-primary a i,
+  .mobile-menu .menu-links-secondary a i { display: none !important; }
+  .mobile-menu .menu-links-primary a:hover,
+  .mobile-menu .menu-links-secondary a:hover,
+  .mobile-menu .menu-links-primary a[aria-current="page"],
+  .mobile-menu .menu-links-secondary a[aria-current="page"] {
+    color: #f5d777 !important; background: rgba(255,255,255,.06) !important;
+  }
+  .menu-giving-action {
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    width: 100% !important; min-height: 58px !important;
+    margin: 0 !important; padding: 13px 18px !important;
+    border: 1px solid rgba(255,231,161,.85) !important; border-radius: 12px !important;
+    background: linear-gradient(135deg,#f7dc83,#d4af37) !important;
+    color: #0b192c !important; font-size: 1.08rem !important; font-weight: 750 !important;
+    text-align: center !important; text-decoration: none !important;
+    box-shadow: 0 8px 22px rgba(212,175,55,.22) !important;
+  }
+  .menu-section-label {
+    padding: 4px 14px 0 !important; color: #e5c46c !important;
+    font-size: .7rem !important; letter-spacing: .14em !important;
+  }
+  .mobile-menu .menu-links-secondary { gap: 9px !important; padding-top: 8px !important; border-top: 1px solid rgba(215,180,90,.2) !important; }
+  .mobile-menu .menu-links-secondary a { min-height: 38px !important; font-size: .94rem !important; }
+  .mobile-menu .menu-account-actions { padding-top: 12px !important; border-top: 1px solid rgba(215,180,90,.2) !important; }
+  .mobile-menu .menu-account-actions button.btn { width: 100% !important; min-height: 46px !important; }
+
+  /* The legacy layout uses page content and the full menu, not a fixed bottom tab strip. */
+  .tabbar { display: none !important; }
+  .page.active:not(#page-home) { padding-top: 2.5rem !important; }
+}
+@media (max-width: 390px) {
+  .header-inner { width: calc(100% - 24px) !important; }
+  .brand { gap: 8px !important; }
+  .brand img { width: 50px !important; height: 50px !important; flex-basis: 50px !important; }
+  .brand-name { font-size: 1rem !important; }
+  .brand-sub { font-size: .52rem !important; letter-spacing: .1em !important; }
+}
