@@ -913,3 +913,34 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 .home-store-showcase .store-featured{margin:0 0 12px}
 .home-store-link{display:inline-flex;align-items:center;gap:9px;margin:0 0 8px}
 @media(max-width:760px){.home-store-showcase{margin:14px auto 4px;padding:0}.home-store-showcase .store-featured{border-radius:15px}}
+
+/* Header world clock and notification center */
+.header-tools{display:flex;align-items:center;gap:10px;margin-left:auto;margin-right:12px;position:relative;z-index:30}
+.world-clock{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:9px;padding:5px 9px;border:1px solid rgba(196,154,74,.3);border-radius:11px;background:#0b1b34;color:#fff;min-width:170px}
+.clock-label{grid-column:1/-1;color:#e8c76f;font-size:.57rem;font-weight:800;letter-spacing:.13em}
+.clock-current{display:flex;flex-direction:column;gap:1px}
+.clock-current strong{font-size:1rem;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock-current span{font-size:.61rem;color:#cbd5e1;white-space:nowrap}
+.world-clock select{max-width:116px;min-width:0;padding:5px 4px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:#172b48;color:#fff;font-size:.65rem}
+.header-notifications{position:relative}
+.notification-toggle{position:relative;width:38px;height:38px;border:1px solid rgba(196,154,74,.45);border-radius:50%;background:#0b1b34;color:#f4d477;font-size:1rem;cursor:pointer}
+.notification-dot{position:absolute;right:7px;top:6px;width:7px;height:7px;border-radius:50%;background:#d7aa45;box-shadow:0 0 0 2px #0b1b34}
+.notification-panel{position:absolute;right:0;top:calc(100% + 12px);width:min(340px,calc(100vw - 28px));padding:12px;border:1px solid rgba(196,154,74,.3);border-radius:14px;background:#fff;color:#17233a;box-shadow:0 18px 50px rgba(5,17,35,.2);z-index:100}
+.notification-panel[hidden]{display:none}
+.notification-panel-head{display:flex;justify-content:space-between;align-items:center;padding:3px 4px 10px;border-bottom:1px solid #e8edf3}
+.notification-panel-head strong{font-size:.95rem}.notification-panel-head span{font-size:.68rem;color:#8a6b2c;font-weight:700}
+.notification-panel>a,.notification-panel>button{display:flex;align-items:center;gap:11px;width:100%;padding:11px 5px;border:0;border-bottom:1px solid #edf0f4;background:transparent;text-align:left;text-decoration:none;color:#17233a;cursor:pointer}
+.notification-panel>a>i,.notification-panel>button>i{width:20px;text-align:center;color:#a57d29}
+.notification-panel a span,.notification-panel button span{display:grid;gap:3px}
+.notification-panel a strong,.notification-panel button strong{font-size:.78rem}
+.notification-panel small{font-size:.68rem;color:#64748b;line-height:1.35}
+.notification-footnote{margin:10px 4px 2px;color:#778397;font-size:.64rem;line-height:1.45}
+@media(max-width:760px){
+ .header-tools{gap:6px;margin:0 7px 0 auto}
+ .world-clock{min-width:0;grid-template-columns:auto auto;column-gap:5px;padding:4px 6px;border-radius:8px}
+ .clock-label{font-size:.48rem}.clock-current strong{font-size:.8rem}.clock-current span{font-size:.53rem}
+ .world-clock select{max-width:95px;font-size:.57rem;padding:4px 2px}
+ .notification-toggle{width:33px;height:33px;font-size:.9rem}
+ .notification-panel{right:-38px;top:calc(100% + 9px)}
+}
+@media(max-width:390px){.header-tools{gap:4px;margin-right:4px}.world-clock select{max-width:83px}.clock-current strong{font-size:.73rem}}
