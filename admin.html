@@ -74,6 +74,7 @@
         <button type="button" role="tab" data-tab="messages" aria-selected="false">Messages</button>
         <button type="button" role="tab" data-tab="devotions" aria-selected="false">Devotions</button>
         <button type="button" role="tab" data-tab="donations" aria-selected="false">Giving submissions</button>
+        <button type="button" role="tab" data-tab="store" aria-selected="false">Store orders</button>
       </div>
       <section class="card" data-panel="overview">
         <div class="overview-head"><div><h2>Ministry Overview</h2><p class="muted">Live totals from the ministry database.</p></div><button class="action ghost" id="refresh-overview" type="button">Refresh overview</button></div>
@@ -168,6 +169,14 @@
         <div class="table-wrap"><table>
           <thead><tr><th>Received</th><th>Donor</th><th>Amount</th><th>Giving purpose</th><th>Designated church / outreach</th><th>Method</th><th>Reference</th><th>Status / Action</th></tr></thead>
           <tbody id="donation-body"></tbody>
+        </table></div>
+      </section>
+      <section class="card" data-panel="store" hidden>
+        <h2>JRM Store orders <span class="muted" id="store-order-count"></span></h2>
+        <p class="muted">Review payment references independently. Mark orders as confirmed only after the transfer is verified, then update fulfilment status.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Received</th><th>Order / Product</th><th>Qty / Variant</th><th>Customer</th><th>Delivery address</th><th>Total</th><th>Payment / Reference</th><th>Status / Action</th></tr></thead>
+          <tbody id="store-order-body"></tbody>
         </table></div>
       </section>
     </section>
