@@ -39,7 +39,7 @@
     return node;
   }
   function setStatus(text) { status.textContent = text; }
-  function gbLicenseOpen(t) { return /public domain/i.test(t && t.distribution_license || ''); }
+  function gbLicenseOpen(t) { return /public domain|\\bGPL\\b/i.test(t && t.distribution_license || ''); }
   function aoLicenseOpen(t) {
     const l = t && t.license;
     return !!(l && (l.publicDomain === true || (l.commercialUse === 'allowed' && l.derivatives === 'allowed')));
@@ -155,7 +155,7 @@
       searchInput.value = '';
       renderChapter();
       const sourceNotice = selected.source === 'gb'
-        ? (selected.key === 'gb:tagalog' ? 'Ang Dating Biblia (1905), Philippine Bible Society. Public Domain; source module curated by CrossWire / GetBible.' : 'King James Version (KJV). Public Domain; source module curated by GetBible.')
+        ? (selected.key === 'gb:tagalog' ? 'Ang Dating Biblia (1905), Philippine Bible Society. Public Domain; source module curated by CrossWire / GetBible.' : 'King James Version (1769). CrossWire Bible Society KJV2003 Project distribution under GPL; source and license details are listed in the translation catalogue.')
         : (selected.data.licenseNotice || selected.data.englishName || selected.data.name) + ' • License details: ' + (selected.data.licenseUrl || 'see source catalogue');
       attribution.textContent = sourceNotice + ' Scripture data supplied by ' + (selected.source === 'gb' ? 'GetBible' : 'Free Use Bible API / AO Lab') + '.';
       bookmarkButton.disabled = false;
