@@ -35,6 +35,7 @@
     .row textarea { min-height: 70px; }
     .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .table-wrap { overflow-x: auto; }
+    .overview-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.metric{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:15px;min-width:0}.metric span{display:block;color:#64748b;font-size:.82rem}.metric strong{display:block;font-size:1.55rem;margin-top:6px;overflow-wrap:anywhere}.metric small{color:#64748b}.activity-list{display:grid;gap:8px}.activity-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #e2e8f0}.activity-item:last-child{border-bottom:0}.activity-item time{color:#64748b;font-size:.82rem;white-space:nowrap}@media(max-width:520px){main{padding:12px}.card{padding:14px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:12px}.metric strong{font-size:1.25rem}.activity-item{display:block}.activity-item time{display:block;margin-top:3px}}
 
     .facilitator-chat{margin-top:20px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.facilitator-chat h2{margin:0}.facilitator-thread{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:auto;padding:12px;margin:12px 0;border:1px solid #e2e8f0;border-radius:10px;background:#fff}.facilitator-bubble{max-width:85%;padding:10px 12px;border-radius:12px;background:#e2e8f0;color:#0f172a;overflow-wrap:anywhere}.facilitator-bubble.facilitator{align-self:flex-end;background:#0b192c;color:#fff}.facilitator-bubble strong{display:block;font-size:.75rem;margin-bottom:4px}.facilitator-bubble time{display:block;font-size:.7rem;opacity:.7;margin-top:5px}.facilitator-chat textarea{min-height:85px}.role-pill{display:inline-block;border-radius:999px;padding:3px 8px;background:#e2e8f0;font-size:.75rem;white-space:nowrap}.role-pill.facilitator{background:#dbeafe;color:#1e40af}
     [hidden] { display: none !important; }
@@ -66,13 +67,28 @@
     <!-- Dashboard -->
     <section id="app-view" hidden>
       <div class="tabs" role="tablist">
-        <button type="button" role="tab" data-tab="prayers" aria-selected="true">Prayer requests</button>
+        <button type="button" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+        <button type="button" role="tab" data-tab="prayers" aria-selected="false">Prayer requests</button>
         <button type="button" role="tab" data-tab="signups" aria-selected="false">Event sign-ups</button>
         <button type="button" role="tab" data-tab="members" aria-selected="false">Members</button>
         <button type="button" role="tab" data-tab="messages" aria-selected="false">Messages</button>
         <button type="button" role="tab" data-tab="devotions" aria-selected="false">Devotions</button>
         <button type="button" role="tab" data-tab="donations" aria-selected="false">Giving submissions</button>
       </div>
+      <section class="card" data-panel="overview">
+        <div class="overview-head"><div><h2>Ministry Overview</h2><p class="muted">Live totals from the ministry database.</p></div><button class="action ghost" id="refresh-overview" type="button">Refresh overview</button></div>
+        <div class="metric-grid" aria-live="polite">
+          <div class="metric"><span>Registered members</span><strong id="ov-members">—</strong><small>All member records</small></div>
+          <div class="metric"><span>New members this month</span><strong id="ov-new-members">—</strong><small>Philippines local month</small></div>
+          <div class="metric"><span>Prayer requests</span><strong id="ov-prayers">—</strong><small>All submissions</small></div>
+          <div class="metric"><span>Unread member messages</span><strong id="ov-unread">—</strong><small>Awaiting facilitator review</small></div>
+          <div class="metric"><span>Giving submissions</span><strong id="ov-giving-count">—</strong><small>Submitted references</small></div>
+          <div class="metric"><span>Verified giving</span><strong id="ov-verified">—</strong><small>Admin-marked confirmed amount</small></div>
+          <div class="metric"><span>Awaiting verification</span><strong id="ov-pending">—</strong><small>Submitted / review amounts</small></div>
+        </div>
+        <h2 style="margin-top:24px">Recent activity</h2><div id="ov-activity" class="activity-list"><p class="muted">Loading activity…</p></div>
+        <p class="muted" id="ov-updated" aria-live="polite"></p>
+      </section>
       <p class="msg" id="admin-msg" role="status"></p>
       <div id="admin-alert" class="card" style="padding:12px;border-color:#d6a84f;background:#fffbeb" hidden role="status" aria-live="polite"></div>
 
@@ -159,6 +175,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/config.js?v=20261224c"></script>
-  <script src="assets/js/admin.js?v=20261224g"></script>
+  <script src="assets/js/admin.js?v=20261224h"></script>
 </body>
 </html>
