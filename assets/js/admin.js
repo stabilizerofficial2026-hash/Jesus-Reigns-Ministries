@@ -271,7 +271,7 @@
         '</td><td><span class="role-pill">' + esc(d.status) + '</span> ' +
         (d.status !== 'confirmed' ? '<button class="action" type="button" data-confirm-donation="' + esc(d.id) + '">Mark verified</button>' : '') +
         '</td></tr>';
-    }).join('') || '<tr><td colspan="6" class="muted">No giving submissions yet.</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="muted">No giving submissions yet.</td></tr>';
   }
 
   // ----- Devotions -----
