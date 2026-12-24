@@ -18,6 +18,11 @@
   const copyButton = $('bible-copy-chapter');
   const searchInput = $('bible-search');
   const cache = new Map();
+  let translationEntries = [];
+  let bibleSb = null;
+  let bibleUser = null;
+  let highlightRows = [];
+  const highlightKey = (r) => [r.translation_key,r.book_name,r.chapter,r.verse].join('|');
   let gbTranslations = {};
   let aoTranslations = [];
   let selected = null;
@@ -81,7 +86,14 @@
           source:'ao'
         });
       });
+      entries.sort((a,b) => {
+        const lang = e => e.source === 'gb' ? (e.key === 'gb:kjv' ? 'eng' : 'tgl') : (e.data.language || 'zzz');
+        const rank = code => code === 'eng' ? 0 : code === 'tgl' ? 1 : code === 'ceb' ? 2 : 3;
+        return rank(lang(a)) - rank(lang(b)) || a.label.localeCompare(b.label);
+      });
+      translationEntries = entries;
       entries.forEach(entry => translationSelect.appendChild(option(entry.label, entry.key)));
+      initBibleHighlights();
       if (!entries.length) throw new Error('No public-domain or approved Bible translations were found.');
       selected = entries[0];
       translationSelect.value = selected.key;
@@ -206,9 +218,92 @@
         const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         try { text = text.replace(new RegExp('(' + escaped + ')', 'ig'), '<mark>$1</mark>'); } catch (_) {}
       }
-      return '<p class="bible-verse"><sup>' + v.number + '</sup>' + text + '</p>';
+      const row = {translation_key:selected.key,book_name:(books.find(b => b.id === bookSelect.value) || {}).name || '',chapter:Number(chapterSelect.value),verse:Number(v.number)};
+      const saved = highlightRows.some(x => highlightKey(x) === highlightKey(row));
+      return '<p class="bible-verse'+(saved?' is-highlighted':'')+'"><sup>' + v.number + '</sup>' + text +
+        '<button type="button" class="bible-highlight-toggle" data-bible-highlight="'+v.number+'" aria-label="'+(saved?'Remove highlight':'Highlight verse')+'" title="'+(saved?'Remove highlight':'Highlight verse')+'"><i class="fa-solid fa-highlighter"></i></button></p>';
     }).join('') : '<p class="bible-placeholder">No matching verses found in this chapter.</p>';
     reading.style.fontSize = fontSize + 'rem';
+  }
+  function initBibleHighlights() {
+    const cfg = window.JRM_CONFIG;
+    if (!cfg || !window.supabase) return;
+    bibleSb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+    bibleSb.auth.getSession().then(({data}) => {
+      bibleUser = data.session ? data.session.user : null;
+      refreshHighlights();
+    });
+    bibleSb.auth.onAuthStateChange((_event, session) => {
+      bibleUser = session ? session.user : null;
+      refreshHighlights();
+    });
+    reading.addEventListener('click', async event => {
+      const button = event.target.closest('[data-bible-highlight]');
+      if (!button) return;
+      const verseNumber = Number(button.dataset.bibleHighlight);
+      const verse = getVerses().find(v => Number(v.number) === verseNumber);
+      const book = books.find(b => b.id === bookSelect.value);
+      if (!verse || !book) return;
+      if (!bibleUser) {
+        setStatus('Sign in to save highlighted verses to your account.');
+        const authButton = document.querySelector('[data-auth-open]');
+        if (authButton) authButton.click();
+        return;
+      }
+      const row = {translation_key:selected.key,book_name:book.name,chapter:Number(chapterSelect.value),verse:verseNumber};
+      const existing = highlightRows.find(x => highlightKey(x) === highlightKey(row));
+      let result;
+      if (existing) result = await bibleSb.from('member_bible_highlights').delete().eq('id',existing.id);
+      else result = await bibleSb.from('member_bible_highlights').upsert({
+        user_id:bibleUser.id,translation_key:row.translation_key,book_name:row.book_name,
+        chapter:row.chapter,verse:row.verse,verse_text:verse.text,color:'gold'
+      },{onConflict:'user_id,translation_key,book_name,chapter,verse'});
+      if (result.error) { setStatus('Could not save this highlight. Please try again.'); return; }
+      await refreshHighlights();
+      setStatus(existing ? 'Verse highlight removed.' : 'Verse highlighted and saved to your account.');
+    });
+  }
+  async function refreshHighlights() {
+    if (!bibleSb || !bibleUser) {
+      highlightRows = [];
+      renderSavedHighlights();
+      if (chapterData) renderChapter();
+      return;
+    }
+    const {data,error} = await bibleSb.from('member_bible_highlights').select('*').order('created_at',{ascending:false}).limit(300);
+    if (error) { console.warn('JRM Bible highlights:',error); return; }
+    highlightRows = data || [];
+    renderSavedHighlights();
+    if (chapterData) renderChapter();
+  }
+  function renderSavedHighlights() {
+    const host = $('bible-highlights');
+    if (!host) return;
+    if (!bibleUser) { host.innerHTML = '<span class="bible-muted">Sign in to save highlighted verses across devices.</span>'; return; }
+    if (!highlightRows.length) { host.innerHTML = '<span class="bible-muted">No highlighted verses yet. Tap the highlighter beside a verse.</span>'; return; }
+    host.innerHTML = highlightRows.map(row =>
+      '<div class="bible-highlight-item"><button type="button" data-highlight-open="'+escapeHtml(row.id)+'"><strong>'+escapeHtml(row.book_name)+' '+row.chapter+':'+row.verse+'</strong><span>'+escapeHtml(row.verse_text)+'</span></button><button type="button" data-highlight-remove="'+escapeHtml(row.id)+'" aria-label="Remove highlight">×</button></div>'
+    ).join('');
+    host.querySelectorAll('[data-highlight-open]').forEach(button => button.addEventListener('click', async () => {
+      const row = highlightRows.find(x => x.id === button.dataset.highlightOpen);
+      if (!row) return;
+      const entry = translationEntries.find(x => x.key === row.translation_key);
+      if (!entry) return;
+      selected = entry;
+      translationSelect.value = entry.key;
+      await loadBooks();
+      const book = books.find(x => x.name === row.book_name);
+      if (book) {
+        bookSelect.value = book.id;
+        await loadChapters(book.id,row.chapter);
+      }
+    }));
+    host.querySelectorAll('[data-highlight-remove]').forEach(button => button.addEventListener('click', async () => {
+      const row = highlightRows.find(x => x.id === button.dataset.highlightRemove);
+      if (!row || !bibleSb) return;
+      const {error} = await bibleSb.from('member_bible_highlights').delete().eq('id',row.id);
+      if (!error) await refreshHighlights();
+    }));
   }
   function changeFont(delta) {
     fontSize = Math.max(.9, Math.min(1.55, fontSize + delta));
