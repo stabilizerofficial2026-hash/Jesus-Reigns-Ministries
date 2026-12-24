@@ -168,6 +168,7 @@
       const own=members.find(m=>m.group_id===g.id&&m.user_id===session.user.id);
       const isLeader=g.leader_id===session.user.id;
       const count=members.filter(m=>m.group_id===g.id&&m.status==='approved').length;
+      const countLabel=isLeader?count+' members':own&&own.status==='approved'?'You are a member':'Open group';
       const upcoming=activities.filter(a=>a.group_id===g.id&&new Date(a.activity_at)>=new Date()).slice(0,3);
       const requests=isLeader?members.filter(m=>m.group_id===g.id&&m.status==='requested'):[];
       const activityHtml=upcoming.map(a=>'<div class="community-activity"><strong>'+escapeHtml(a.title)+'</strong><time>'+escapeHtml(fmt(a.activity_at))+'</time><p>'+escapeHtml(a.details||'')+'</p></div>').join('');
