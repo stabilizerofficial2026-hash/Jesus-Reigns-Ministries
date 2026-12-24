@@ -50,7 +50,7 @@
     loginView.hidden = true;
     appView.hidden = false;
     signOutBtn.hidden = false;
-    await Promise.all([loadOverview(), loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions(), loadDonations()]);
+    await Promise.all([loadOverview(), loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions(), loadDonations(), loadStoreOrders()]);
     if (adminChatChannel) sb.removeChannel(adminChatChannel);
     updateAlertControls();
     adminChatChannel = sb.channel('admin-facilitator-live-chat')
@@ -274,6 +274,19 @@
     }).join('') || '<tr><td colspan="8" class="muted">No giving submissions yet.</td></tr>';
   }
 
+
+  async function loadStoreOrders() {
+    const { data, error } = await sb.from('store_orders').select('*').order('created_at', {ascending:false}).limit(500);
+    if (error) return say($('#admin-msg'), 'Could not load store orders: ' + error.message, 'bad');
+    const rows = data || [];
+    $('#store-order-count').textContent = '(' + rows.length + ')';
+    $('#store-order-body').innerHTML = rows.map(function(o) {
+      const variant = o.product_key === 'anniversary_tshirt' ? esc(o.fit || '') + ' / ' + esc(o.size || '') : '—';
+      const statusOptions = ['submitted','confirmed','processing','fulfilled','cancelled'].map(function(s){return '<option value="'+s+'" '+(o.status===s?'selected':'')+'>'+s+'</option>';}).join('');
+      return '<tr><td>'+esc(fmtDate(o.created_at))+'</td><td><strong>'+esc(o.product_name)+'</strong><br><span class="muted">'+esc(o.id)+'</span></td><td>'+esc(String(o.quantity))+'<br>'+variant+'</td><td>'+esc(o.buyer_name)+'<br><span class="muted">'+esc(o.buyer_phone)+'<br>'+esc(o.buyer_email||'')+'</span></td><td>'+esc(o.shipping_address)+'</td><td>₱'+esc(Number(o.total_amount).toLocaleString('en-PH',{minimumFractionDigits:2}))+'</td><td>'+ (o.payment_method==='bdo'?'BDO':'InstaPay QR')+'<br>'+esc(o.receipt_reference||'No reference')+'</td><td><select data-store-status="'+esc(o.id)+'">'+statusOptions+'</select><button class="action" type="button" data-save-store-status="'+esc(o.id)+'">Save</button></td></tr>';
+    }).join('') || '<tr><td colspan="8" class="muted">No store orders yet.</td></tr>';
+  }
+
   // ----- Devotions -----
   async function loadDevotions() {
     const { data, error } = await sb.from('devotions').select('*').order('id', { ascending: true });
@@ -324,6 +337,15 @@
       if (error) return say(msg, 'Delete failed: ' + error.message, 'bad');
       say(msg, 'Deleted.', 'good');
       return isPrayer ? loadPrayers() : loadSignups();
+    }
+
+    if (t.dataset.saveStoreStatus) {
+      const select = document.querySelector('[data-store-status="' + t.dataset.saveStoreStatus + '"]');
+      if (!select) return;
+      const { error } = await sb.from('store_orders').update({status:select.value}).eq('id',t.dataset.saveStoreStatus);
+      if (error) return say(msg,'Could not update order: '+error.message,'bad');
+      say(msg,'Store order status updated.','good');
+      return loadStoreOrders();
     }
 
     if (t.dataset.confirmDonation) {
