@@ -9,11 +9,46 @@
   const scan = document.getElementById('donation-scan-step');
   const thanks = document.getElementById('donation-thanks');
   const qrPanel = document.getElementById('donation-qr-panel');
+  const bdoPanel = document.getElementById('donation-bdo-panel');
+  const paymentSelect = form.elements.payment_method;
+  const methodsToggle = document.getElementById('giving-methods-toggle');
+  const methodsContent = document.getElementById('giving-methods-content');
+  const methodDetail = document.getElementById('giving-method-detail');
+  const instapayDetail = document.getElementById('giving-instapay-detail');
+  const bdoDetail = document.getElementById('giving-bdo-detail');
   const methodNote = document.getElementById('donation-method-note');
   const countdown = document.getElementById('donation-countdown');
   let timer = null;
   let secondsLeft = 300;
   let receipt = null;
+
+  function selectPaymentMethod(method, revealDetails) {
+    paymentSelect.value = method;
+    document.querySelectorAll('[data-payment-choice]').forEach(function (button) {
+      button.setAttribute('aria-pressed', button.dataset.paymentChoice === method ? 'true' : 'false');
+    });
+    if (revealDetails) {
+      methodDetail.hidden = false;
+      instapayDetail.hidden = method !== 'instapay';
+      bdoDetail.hidden = method !== 'bdo';
+    }
+  }
+
+  if (methodsToggle && methodsContent) {
+    methodsToggle.addEventListener('click', function () {
+      const expanded = methodsToggle.getAttribute('aria-expanded') === 'true';
+      methodsToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      methodsContent.hidden = expanded;
+    });
+  }
+  document.querySelectorAll('[data-payment-choice]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      selectPaymentMethod(button.dataset.paymentChoice, true);
+    });
+  });
+  paymentSelect.addEventListener('change', function () {
+    selectPaymentMethod(paymentSelect.value, methodsToggle && methodsToggle.getAttribute('aria-expanded') === 'true');
+  });
 
   function showStatus(message, kind) {
     status.textContent = message;
@@ -79,10 +114,12 @@
     thanks.hidden = true;
     if (method === 'instapay') {
       qrPanel.hidden = false;
-      methodNote.textContent = 'Scan the official InstaPay QR with any participating bank or e-wallet app. This QR is for all supported InstaPay senders.';
+      if (bdoPanel) bdoPanel.hidden = true;
+      methodNote.textContent = 'Open GCash, Maya, PalawanPay, or your participating bank app. Choose Scan / QR and scan the official Jesus Reigns Ministries InstaPay QR below.';
     } else {
       qrPanel.hidden = true;
-      methodNote.textContent = 'Transfer to BDO Unibank, account name Jesus Reigns Ministries, account number 012806007247.';
+      if (bdoPanel) bdoPanel.hidden = false;
+      methodNote.textContent = 'Open your bank or e-wallet app, choose Send Money / Bank Transfer, select BDO Unibank, and enter the account details below. Verify the recipient before confirming.';
     }
     secondsLeft = 300;
     countdown.textContent = '05:00';
@@ -96,6 +133,7 @@
     timer = null;
     scan.hidden = true;
     thanks.hidden = false;
+    if (bdoPanel) bdoPanel.hidden = true;
   });
   document.getElementById('donation-download').addEventListener('click', function () {
     if (!receipt) return;
@@ -131,6 +169,8 @@
     form.hidden = false;
     thanks.hidden = true;
     scan.hidden = true;
+    if (qrPanel) qrPanel.hidden = false;
+    if (bdoPanel) bdoPanel.hidden = true;
     showStatus('', '');
   });
 })();
