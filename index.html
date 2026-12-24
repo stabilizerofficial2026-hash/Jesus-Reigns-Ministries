@@ -597,42 +597,39 @@
           <p>Your faithful giving fuels worship, discipleship, missions, Jesus Reigns Christian Academy scholarships, and community outreach across the Philippines.</p>
         </div>
 
-        <div class="giving-grid">
-          <div class="bank">
-            <div class="bank-head">
-              <h3>Bank Transfer (BDO)</h3>
-              <i class="fa-solid fa-building-columns"></i>
+        <section class="giving-methods" aria-labelledby="giving-methods-title">
+          <button class="giving-methods-toggle" id="giving-methods-toggle" type="button" aria-expanded="false" aria-controls="giving-methods-content">
+            <span class="giving-toggle-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span>
+            <span class="giving-toggle-copy"><strong id="giving-methods-title">Payment Methods</strong><small>Choose how you would like to send your gift. Details appear only when you open this section.</small></span>
+            <span class="giving-toggle-action"><span>View options</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span>
+          </button>
+          <div class="giving-methods-content" id="giving-methods-content" hidden>
+            <div class="giving-method-options" role="group" aria-label="Choose a payment method">
+              <button class="giving-method-option" type="button" data-payment-choice="instapay" aria-pressed="false">
+                <span class="giving-method-symbol"><i class="fa-solid fa-qrcode" aria-hidden="true"></i></span>
+                <span><strong>InstaPay QR</strong><small>GCash, Maya, PalawanPay &amp; participating banks</small></span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </button>
+              <button class="giving-method-option" type="button" data-payment-choice="bdo" aria-pressed="false">
+                <span class="giving-method-symbol"><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span>
+                <span><strong>Send to BDO</strong><small>Use your bank or e-wallet app to transfer</small></span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </button>
             </div>
-            <div class="bank-box">
-              <p class="label">BDO Unibank</p>
-              <p class="bank-name">Jesus Reigns Ministries</p>
-              <div class="acct-row">
-                <div>
-                  <p class="label">Account Number</p>
-                  <span class="acct">012806007247</span>
-                </div>
-                <button class="btn btn-navy btn-sm" type="button" data-copy="012806007247"><i class="fa-regular fa-copy"></i> Copy</button>
+            <div class="giving-method-detail" id="giving-method-detail" hidden aria-live="polite">
+              <div id="giving-instapay-detail" hidden>
+                <div class="giving-detail-heading"><span class="giving-detail-kicker">UNIVERSAL QR PAYMENT</span><h3>Scan with your bank or e-wallet</h3><p>Open your payment app, choose Scan / QR, then scan the official JRM InstaPay QR.</p></div>
+                <div class="giving-qr-frame"><img src="assets/images/qr-instapay.jpg" alt="Official Jesus Reigns Ministries InstaPay QR code" width="224" height="224" loading="lazy"></div>
+                <div class="giving-wallet-list"><span>GCash</span><span>Maya</span><span>PalawanPay</span><span>Online Banks</span></div>
+              </div>
+              <div id="giving-bdo-detail" hidden>
+                <div class="giving-detail-heading"><span class="giving-detail-kicker">DIRECT BANK TRANSFER</span><h3>Send to BDO Unibank</h3><p>In your bank or e-wallet app, choose <strong>Send Money / Bank Transfer</strong>, select <strong>BDO Unibank</strong>, and enter the details below.</p></div>
+                <div class="giving-account-card"><span>ACCOUNT NAME</span><strong>Jesus Reigns Ministries</strong><div class="giving-account-number"><span><small>BDO ACCOUNT NUMBER</small><b>012806007247</b></span><button type="button" class="giving-copy" data-copy="012806007247"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy</button></div></div>
+                <p class="giving-transfer-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Review the recipient name and account number in your app before confirming the transfer.</p>
               </div>
             </div>
           </div>
-
-          <div class="qr-card">
-            <div class="qr-card-head">
-              <h3>Scan to Give (InstaPay)</h3>
-              <i class="fa-solid fa-qrcode"></i>
-            </div>
-            <div class="qr-img">
-              <img src="assets/images/qr-instapay.jpg" alt="InstaPay QR Code for Jesus Reigns Ministries" width="224" height="224">
-            </div>
-            <p>Scan this QR code to send your tithes and offerings instantly via:</p>
-            <div class="wallets">
-              <span class="wallet blue">GCash</span>
-              <span class="wallet green">PayMaya</span>
-              <span class="wallet amber">PalawanPay</span>
-              <span class="wallet gold">All Online Banks</span>
-            </div>
-          </div>
-        </div>
+        </section>
 
         <section class="panel jrm-giving-form" aria-labelledby="giving-form-title">
           <div class="section-head compact"><span class="eyebrow">Giving Reference</span><h3 id="giving-form-title">Submit Your Tithes &amp; Offering</h3>
@@ -644,7 +641,7 @@
               <label class="auth-field"><span class="lbl">Name (optional)</span><span class="auth-input"><input name="donor_name" maxlength="120" placeholder="Donor name"></span></label>
               <label class="auth-field"><span class="lbl">Email (optional)</span><span class="auth-input"><input name="donor_email" type="email" maxlength="254" placeholder="Email for your reference"></span></label>
             </div>
-            <label class="auth-field"><span class="lbl">Mode of payment</span><select name="payment_method" required><option value="instapay">InstaPay QR — all supported banks / e-wallets</option><option value="bdo">BDO bank transfer</option></select></label>
+            <label class="auth-field"><span class="lbl">Selected payment method</span><select name="payment_method" id="donation-payment-method" required><option value="instapay">InstaPay QR — all supported banks / e-wallets</option><option value="bdo">Send to BDO — bank / e-wallet transfer</option></select></label>
             <label class="auth-field"><span class="lbl">Transaction / receipt reference <em class="opt">(optional)</em></span><span class="auth-input"><input name="receipt_reference" maxlength="120" placeholder="Enter reference number if available"></span></label>
             <p class="note">Donor name and transaction reference may be left blank. No receipt image upload is required.</p>
             <button class="auth-submit" type="submit" id="donation-send">Send</button>
@@ -652,7 +649,7 @@
           </form>
           <section id="donation-scan-step" hidden aria-live="polite">
             <h3>Complete your payment</h3><p id="donation-method-note"></p>
-            <div id="donation-qr-panel" class="qr-img"><img src="assets/images/qr-instapay.jpg" alt="Official InstaPay QR code" width="224" height="224"></div>
+            <div id="donation-qr-panel" class="qr-img"><img src="assets/images/qr-instapay.jpg" alt="Official InstaPay QR code" width="224" height="224"></div><div id="donation-bdo-panel" class="giving-account-card" hidden><span>BDO UNIBANK · ACCOUNT NAME</span><strong>Jesus Reigns Ministries</strong><div class="giving-account-number"><span><small>ACCOUNT NUMBER</small><b>012806007247</b></span><button type="button" class="giving-copy" data-copy="012806007247"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy</button></div><p class="giving-transfer-note">In your bank or e-wallet app, choose Send Money / Bank Transfer and select BDO Unibank.</p></div>
             <p><strong>Time remaining to scan:</strong> <span id="donation-countdown">05:00</span></p>
             <p class="note">After sending your payment, tap Complete. Your submission will remain pending ministry verification until checked.</p>
             <button class="btn btn-gold" type="button" id="donation-complete">Complete</button>
