@@ -1194,3 +1194,17 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
   .community-post-author>div{min-width:0;overflow-wrap:anywhere}
   .community-post-author strong{display:inline-block;max-width:100%;line-height:1.35;overflow-wrap:anywhere}
 }
+
+/* Member profile viewer: Info / Posts / Groups tabs */
+.community-profile-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.community-profile-head img{width:64px;height:64px;margin:0;flex:0 0 auto}
+.community-profile-head h3{text-align:left;margin:0 0 2px}
+.community-profile-head small{color:#64748b}
+.community-profile-tabs{display:flex;gap:6px;border-bottom:1px solid #e6dcc3;margin:6px 0 14px;overflow-x:auto}
+.community-profile-tabs button{border:0;background:transparent;padding:9px 12px;font:inherit;font-size:.86rem;font-weight:600;color:#64748b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.community-profile-tabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:#b38a27}
+.community-profile-group,.community-profile-post{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #f1ead8}
+.community-profile-group small{display:block;color:#b38a27;text-transform:capitalize}
+.community-profile-group p,.community-profile-post p{margin:4px 0 0;font-size:.88rem;color:#475569}
+.community-profile-post small{color:#64748b;font-size:.78rem}
+.community-profile-group .btn{flex:0 0 auto}

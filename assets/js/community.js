@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id);
   const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const blocked = /(https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|porn|pornograph|onlyfans|escort|sex tape|casino|crypto giveaway|investment guaranteed|loan scam|scam|hate speech|political debate|harass|explicit nude)/i;
-  let session = null, profile = null, givingProfile = null, channel = null, activityChannel = null, groupRows = [], memberDirectory = [];
+  let session = null, profile = null, channel = null, activityChannel = null, groupRows = [], memberDirectory = [];
   const status = (id, message, bad) => { const el=$(id); if(el){el.textContent=message;el.className='community-status'+(bad?' is-error':'');} };
   const fmt = value => new Date(value).toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'short'});
   const avatarUrl = path => path ? sb.storage.from('jrm-avatars').getPublicUrl(path).data.publicUrl : 'assets/brand/jrm-logo.png';
@@ -33,18 +33,13 @@
     const {data,error}=await sb.from('member_profiles').select('*').eq('user_id',session.user.id).maybeSingle();
     if(error){console.error(error);return;}
     profile=data;
-    const {data:givingData,error:givingError}=await sb.from('member_profile_giving').select('donated_amount,donation_visibility').eq('user_id',session.user.id).maybeSingle();
-    if(givingError)console.error('JRM private giving profile load failed:',givingError);
-    givingProfile=givingData||null;
     const meta=session.user.user_metadata||{};
-    const basic=$('community-profile-basic-form'), story=$('community-profile-story-form'), giving=$('community-profile-giving-form'), privacy=$('community-profile-privacy-form');
+    const basic=$('community-profile-basic-form'), story=$('community-profile-story-form'), privacy=$('community-profile-privacy-form');
     basic.elements.display_name.value=(data&&data.display_name)||meta.full_name||'';
     basic.elements.outreach.value=data&&data.outreach||'';
     basic.elements.ministry.value=data&&data.ministry||'';
     story.elements.bio.value=data&&data.bio||'';
     story.elements.life_verse.value=data&&data.life_verse||'';
-    giving.elements.donated_amount.value=givingProfile&&givingProfile.donated_amount!=null?givingProfile.donated_amount:'';
-    giving.elements.donation_visibility.value=givingProfile&&givingProfile.donation_visibility||'private';
     privacy.elements.profile_public.checked=data?data.profile_public!==false:true;
     $('community-stat-privacy').textContent=data&&data.profile_public===false?'Private':'Discoverable';
     $('community-avatar-preview').src=avatarUrl(data&&data.avatar_path);
@@ -56,22 +51,14 @@
     for(const key of fields){
       const control=form.elements[key];
       if(key==='profile_public')row[key]=control.checked;
-      else if(key==='donated_amount'){
-        const amount=Number(control.value||0);
-        if(!Number.isFinite(amount)||amount<0)return status(statusId,'Please enter a valid non-negative amount.',true);
-        row[key]=amount;
-      } else row[key]=control.value.trim()||null;
+      else row[key]=control.value.trim()||null;
     }
     if(validate&&!validate(row))return;
     const button=form.querySelector('button[type="submit"]');
     if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Saving…';}
     let result;
     try {
-      if(form.id==='community-profile-giving-form'){
-        result=givingProfile
-          ? await sb.from('member_profile_giving').update({donated_amount:row.donated_amount,donation_visibility:row.donation_visibility,updated_at:row.updated_at}).eq('user_id',session.user.id)
-          : await sb.from('member_profile_giving').insert({user_id:session.user.id,donated_amount:row.donated_amount,donation_visibility:row.donation_visibility,updated_at:row.updated_at});
-      } else {
+      {
         result=profile
           ? await sb.from('member_profiles').update(row).eq('user_id',session.user.id)
           : await sb.from('member_profiles').insert({...row,display_name:session.user.user_metadata?.full_name||'JRM Member'});
@@ -87,7 +74,6 @@
   }
   $('community-profile-basic-form').addEventListener('submit',e=>{e.preventDefault();saveProfileSection(e.currentTarget,['display_name','outreach','ministry'],'community-profile-basic-status',row=>{if(!row.display_name)return status('community-profile-basic-status','Please enter your display name.',true);return true;});});
   $('community-profile-story-form').addEventListener('submit',e=>{e.preventDefault();saveProfileSection(e.currentTarget,['bio','life_verse'],'community-profile-story-status');});
-  $('community-profile-giving-form').addEventListener('submit',e=>{e.preventDefault();saveProfileSection(e.currentTarget,['donated_amount','donation_visibility'],'community-profile-giving-status');});
   $('community-profile-privacy-form').addEventListener('submit',e=>{e.preventDefault();saveProfileSection(e.currentTarget,['profile_public'],'community-profile-privacy-status');});
 
   $('community-avatar').addEventListener('change',async e=>{
@@ -126,15 +112,7 @@
   $('community-members').addEventListener('click',async e=>{
     const invite=e.target.closest('[data-invite-member]');if(invite){const {error}=await sb.from('discipleship_group_invitations').insert({group_id:invite.dataset.inviteGroup,inviter_id:session.user.id,invitee_id:invite.dataset.inviteMember,status:'invited'});if(error)status('community-group-status','Could not send invitation: '+error.message,true);else{await sb.from('jrm_notifications').insert({user_id:invite.dataset.inviteMember,actor_id:session.user.id,group_id:invite.dataset.inviteGroup,notification_type:'group_invite',title:'You have a group invitation',body:'A group leader invited you to join a JRM group.'});status('community-group-status','Group invitation sent.',false);}return;}
     const b=e.target.closest('[data-view-profile]');if(!b)return;
-    const p=memberDirectory.find(x=>x.user_id===b.dataset.viewProfile);
-    if(!p)return;
-    const {data:full}=await sb.from('member_profiles').select('display_name,outreach,ministry,bio,life_verse,avatar_path').eq('user_id',p.user_id).maybeSingle();
-    if(!full)return;
-    const {data:giving}=await sb.from('member_profile_giving').select('donated_amount,donation_visibility').eq('user_id',p.user_id).maybeSingle();
-    const donation=giving&&giving.donation_visibility==='public'&&Number(giving.donated_amount)>0?'<p><strong>Outreach giving (self-declared):</strong> ₱'+Number(giving.donated_amount).toLocaleString('en-PH')+'</p>':'';
-    const box=$('community-profile-view');
-    box.innerHTML='<button type="button" class="community-profile-close" aria-label="Close profile">×</button><div class="community-profile-modal"><img src="'+escapeHtml(avatarUrl(full.avatar_path))+'" alt=""><h3>'+escapeHtml(full.display_name||'JRM Member')+'</h3><p><strong>Outreach:</strong> '+escapeHtml(full.outreach||'—')+'</p><p><strong>Ministry:</strong> '+escapeHtml(full.ministry||'—')+'</p><p>'+escapeHtml(full.bio||'')+'</p><p><strong>Life Verse:</strong> '+escapeHtml(full.life_verse||'—')+'</p>'+donation+'</div>';
-    box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'center'});
+    await openProfile(b.dataset.viewProfile);
   });
 
   $('community-group-form').addEventListener('submit',async e=>{
@@ -185,7 +163,7 @@
       else if(own.status==='approved') action='<span class="community-approved-tag">Member</span>';
       else action='<button class="btn btn-gold btn-sm" data-join="'+g.id+'">Request Again</button>';
       const requestHtml=requests.map(m=>{const requester=profiles.find(p=>p.user_id===m.user_id);return '<div class="community-request"><span>'+escapeHtml(requester&&requester.display_name||'JRM Member')+'</span><button class="btn btn-gold btn-sm" data-approve="'+m.id+'">Approve</button><button class="text-button" data-reject="'+m.id+'">Decline</button></div>';}).join('');
-      const leaderTools=isLeader?'<form class="community-assignment-form" data-assignment-form="'+g.id+'"><strong>Send task / Bible Q&amp;A / review to all members</strong><input name="title" maxlength="160" required placeholder="Assignment title"><select name="assignment_type"><option value="task">Task</option><option value="question_answer">Question &amp; Answer</option><option value="essay">Essay</option><option value="review">Upcoming review</option></select><textarea name="instructions" rows="3" maxlength="5000" required placeholder="Instructions, questions, or essay prompt"></textarea><input name="due_at" type="datetime-local"><button class="btn btn-gold btn-sm" type="submit">Send to all members</button></form><div class="community-assignment-list" data-assignment-list="'+g.id+'">Loading assignments…</div><form class="community-activity-form" data-activity-form="'+g.id+'"><input name="title" maxlength="120" required placeholder="Daily devotion / prayer activity"><input name="activity_at" type="datetime-local" required><input name="details" maxlength="1000" placeholder="Details or meeting instructions"><button class="btn btn-navy btn-sm" type="submit">Schedule activity</button></form>'+ (requests.length?'<div class="community-requests"><strong>Membership requests</strong>'+requestHtml+'</div>':''):'';
+      const leaderTools=isLeader?'<form class="community-assignment-form" data-assignment-form="'+g.id+'"><strong>Send task / Bible Q&amp;A / review to all members</strong><input name="title" maxlength="160" required placeholder="Assignment title"><select name="assignment_type"><option value="task">Task</option><option value="question_answer">Question &amp; Answer</option><option value="essay">Essay</option><option value="bible_reading">Bible reading</option><option value="review">Upcoming review</option></select><textarea name="instructions" rows="3" maxlength="5000" required placeholder="Instructions, questions, or essay prompt"></textarea><input name="due_at" type="datetime-local"><button class="btn btn-gold btn-sm" type="submit">Send to all members</button></form><div class="community-assignment-list" data-assignment-list="'+g.id+'">Loading assignments…</div><form class="community-activity-form" data-activity-form="'+g.id+'"><input name="title" maxlength="120" required placeholder="Daily devotion / prayer activity"><input name="activity_at" type="datetime-local" required><input name="details" maxlength="1000" placeholder="Details or meeting instructions"><button class="btn btn-navy btn-sm" type="submit">Schedule activity</button></form>'+ (requests.length?'<div class="community-requests"><strong>Membership requests</strong>'+requestHtml+'</div>':''):'';
       return '<article class="community-group-card"><div class="community-group-top"><div><span class="community-type">'+escapeHtml(g.group_type)+'</span><h4>'+escapeHtml(g.name)+'</h4></div><span class="community-member-count">'+countLabel+'</span></div><p>'+escapeHtml(g.description||'A JRM faith community.')+'</p><p class="community-group-leader">Leader: '+escapeHtml(leader&&leader.display_name||'JRM Member')+'</p><div class="community-group-actions">'+action+'</div>'+ (activityHtml?'<div class="community-activities"><strong>Upcoming group activities</strong>'+activityHtml+'</div>':'')+leaderTools+'</article>';
     }).join('');
     renderMembers();
@@ -285,21 +263,19 @@
     if(!posts||!posts.length){root.innerHTML='<p class="community-muted">No posts yet. Be the first to share a Scripture, testimony, or encouragement.</p>';$('community-stat-posts').textContent='0';return;}
     $('community-stat-posts').textContent=String(posts.filter(p=>p.user_id===session.user.id).length);
     const userIds=[...new Set(posts.map(p=>p.user_id))],postIds=posts.map(p=>p.id);
-    const [profilesRes,givingRes,likesRes,myLikesRes]=await Promise.all([
+    const [profilesRes,likesRes,myLikesRes]=await Promise.all([
       sb.from('member_profiles').select('user_id,display_name,avatar_path,profile_public').in('user_id',userIds),
-      sb.from('member_profile_giving').select('user_id,donated_amount,donation_visibility').in('user_id',userIds),
       sb.from('community_post_likes').select('post_id,user_id').in('post_id',postIds),
       sb.from('community_post_likes').select('post_id').eq('user_id',session.user.id).in('post_id',postIds)
     ]);
-    const map=new Map((profilesRes.data||[]).map(p=>[p.user_id,p])),givingMap=new Map((givingRes.data||[]).map(p=>[p.user_id,p]));
+    const map=new Map((profilesRes.data||[]).map(p=>[p.user_id,p]));
     const myLikes=new Set((myLikesRes.data||[]).map(x=>x.post_id));
     const likeCounts=new Map();(likesRes.data||[]).forEach(x=>likeCounts.set(x.post_id,(likeCounts.get(x.post_id)||0)+1));
     root.innerHTML=posts.map(p=>{
-      const person=map.get(p.user_id)||{},giving=givingMap.get(p.user_id)||{},name=person.display_name||'JRM Member',avatar=avatarUrl(person.avatar_path);
-      const donation=giving.donation_visibility==='public'&&Number(giving.donated_amount)>0?'<small class="community-donation">Outreach giving (self-declared): ₱'+Number(giving.donated_amount).toLocaleString('en-PH')+'</small>':'';
+      const person=map.get(p.user_id)||{},name=person.display_name||'JRM Member',avatar=avatarUrl(person.avatar_path);
       const own=p.user_id===session.user.id,profileAction=person.user_id?'<button type="button" class="text-button" data-view-profile="'+p.user_id+'">View profile</button>':'';
       const edit=own?'<button type="button" class="text-button" data-edit-post="'+p.id+'">Edit</button><button type="button" class="text-button danger" data-delete-post="'+p.id+'">Delete</button>':'';
-      return '<article class="community-post-card '+(own?'is-own-post':'')+'" data-post-id="'+p.id+'"><div class="community-post-author"><img src="'+escapeHtml(avatar)+'" alt=""><div><strong>'+escapeHtml(name)+(own?' <span class="community-you-tag">You</span>':'')+'</strong><small>'+escapeHtml(fmt(p.created_at))+' • '+escapeHtml(p.post_type)+(p.edited_at?' • Edited':'')+'</small>'+donation+'</div>'+profileAction+edit+'</div><p class="community-post-body">'+escapeHtml(p.body).replace(/\n/g,'<br>')+'</p><div class="community-post-actions"><button type="button" data-like-post="'+p.id+'" class="'+(myLikes.has(p.id)?'is-liked':'')+'">♥ <span>'+(likeCounts.get(p.id)||0)+'</span> Like</button><button type="button" data-share-post="'+p.id+'">↗ Share</button></div></article>';
+      return '<article class="community-post-card '+(own?'is-own-post':'')+'" data-post-id="'+p.id+'"><div class="community-post-author"><img src="'+escapeHtml(avatar)+'" alt=""><div><strong>'+escapeHtml(name)+(own?' <span class="community-you-tag">You</span>':'')+'</strong><small>'+escapeHtml(fmt(p.created_at))+' • '+escapeHtml(p.post_type)+(p.edited_at?' • Edited':'')+'</small></div>'+profileAction+edit+'</div><p class="community-post-body">'+escapeHtml(p.body).replace(/\n/g,'<br>')+'</p><div class="community-post-actions"><button type="button" data-like-post="'+p.id+'" class="'+(myLikes.has(p.id)?'is-liked':'')+'">♥ <span>'+(likeCounts.get(p.id)||0)+'</span> Like</button><button type="button" data-share-post="'+p.id+'">↗ Share</button></div></article>';
     }).join('');
   }
   $('community-posts').addEventListener('click',async e=>{
@@ -338,7 +314,7 @@
     let panel=$('community-timeline-task-panel');
     const ledGroups=groupRows.filter(g=>g.leader_id===session.user.id);
     if(!ledGroups.length){if(panel)panel.remove();return;}
-    if(!panel){panel=document.createElement('section');panel.id='community-timeline-task-panel';panel.className='community-panel community-timeline-task-panel';const heading=document.createElement('div');heading.className='community-section-heading';heading.innerHTML='<div><span class="eyebrow">Leader tools</span><h3>Send a Group Assignment</h3><p>Publish a task, Bible Q&A, essay, or review to every approved member.</p></div>';panel.appendChild(heading);const form=document.createElement('form');form.className='community-assignment-form';form.id='community-timeline-assignment-form';form.innerHTML='<label>Group<select name="group_id" required></select></label><label>Assignment title<input name="title" maxlength="160" required placeholder="Assignment title"></label><label>Type<select name="assignment_type"><option value="task">Task</option><option value="question_answer">Question &amp; Answer</option><option value="essay">Essay</option><option value="review">Upcoming review</option></select></label><label>Instructions / questions<textarea name="instructions" rows="3" maxlength="5000" required placeholder="Write the task or question for all approved members"></textarea></label><label>Due date (optional)<input name="due_at" type="datetime-local"></label><button class="btn btn-gold btn-sm" type="submit">Send to all group members</button>';panel.appendChild(form);feed.insertBefore(panel,feed.querySelector('.community-notification-panel')||feed.firstChild);}
+    if(!panel){panel=document.createElement('section');panel.id='community-timeline-task-panel';panel.className='community-panel community-timeline-task-panel';const heading=document.createElement('div');heading.className='community-section-heading';heading.innerHTML='<div><span class="eyebrow">Leader tools</span><h3>Send a Group Assignment</h3><p>Publish a task, Bible Q&A, essay, or review to every approved member.</p></div>';panel.appendChild(heading);const form=document.createElement('form');form.className='community-assignment-form';form.id='community-timeline-assignment-form';form.innerHTML='<label>Group<select name="group_id" required></select></label><label>Assignment title<input name="title" maxlength="160" required placeholder="Assignment title"></label><label>Type<select name="assignment_type"><option value="task">Task</option><option value="question_answer">Question &amp; Answer</option><option value="essay">Essay</option><option value="bible_reading">Bible reading</option><option value="review">Upcoming review</option></select></label><label>Instructions / questions<textarea name="instructions" rows="3" maxlength="5000" required placeholder="Write the task or question for all approved members"></textarea></label><label>Due date (optional)<input name="due_at" type="datetime-local"></label><button class="btn btn-gold btn-sm" type="submit">Send to all group members</button>';panel.appendChild(form);feed.insertBefore(panel,feed.querySelector('.community-notification-panel')||feed.firstChild);}
     const select=panel.querySelector('select[name="group_id"]'),current=select.value;
     select.innerHTML=ledGroups.map(g=>'<option value="'+g.id+'">'+escapeHtml(g.name)+'</option>').join('');
     if(ledGroups.some(g=>g.id===current))select.value=current;
@@ -390,15 +366,62 @@
     const b=e.target.closest('[data-assignment-open]');if(!b)return;
     const target=$('community-groups');if(target)target.scrollIntoView({behavior:'smooth'});
   });
-  $('community-profile-view').addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('.community-profile-close'))e.currentTarget.hidden=true;});
   $('community-posts').addEventListener('click',async e=>{
     const b=e.target.closest('[data-view-profile]');if(!b)return;
-    const {data:p,error}=await sb.from('member_profiles').select('display_name,outreach,ministry,bio,life_verse,avatar_path').eq('user_id',b.dataset.viewProfile).maybeSingle();
-    if(error||!p)return;
-    const {data:giving}=await sb.from('member_profile_giving').select('donated_amount,donation_visibility').eq('user_id',b.dataset.viewProfile).maybeSingle();
-    const donation=giving&&giving.donation_visibility==='public'&&Number(giving.donated_amount)>0?'<p><strong>Outreach giving (self-declared):</strong> ₱'+Number(giving.donated_amount).toLocaleString('en-PH')+'</p>':'';
-    const content='<div class="community-profile-modal"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><h3>'+escapeHtml(p.display_name||'JRM Member')+'</h3><p><strong>Outreach:</strong> '+escapeHtml(p.outreach||'—')+'</p><p><strong>Ministry:</strong> '+escapeHtml(p.ministry||'—')+'</p><p>'+escapeHtml(p.bio||'')+'</p><p><strong>Life Verse:</strong> '+escapeHtml(p.life_verse||'—')+'</p>'+donation+'</div>';
-    const box=$('community-profile-view');box.innerHTML='<button type="button" class="community-profile-close" aria-label="Close profile">×</button>'+content;box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'center'});
+    await openProfile(b.dataset.viewProfile);
+  });
+
+
+  async function openProfile(userId){
+    const box=$('community-profile-view');if(!box||!session)return;
+    const {data:p,error}=await sb.from('member_profiles').select('user_id,display_name,outreach,ministry,bio,life_verse,avatar_path').eq('user_id',userId).maybeSingle();
+    if(error||!p){status('community-group-status','This profile could not be opened.',true);return;}
+    const [postsRes,groupsRes,mineRes]=await Promise.all([
+      sb.from('community_posts').select('id,body,post_type,created_at').eq('user_id',userId).eq('status','published').order('created_at',{ascending:false}).limit(30),
+      sb.from('discipleship_groups').select('id,name,group_type,description').eq('leader_id',userId).eq('is_open',true).order('created_at',{ascending:false}),
+      sb.from('discipleship_group_members').select('group_id,status').eq('user_id',session.user.id)
+    ]);
+    const posts=postsRes.data||[], groups=groupsRes.data||[], mine=mineRes.data||[], isMe=userId===session.user.id;
+    const groupHtml=groups.map(g=>{
+      const m=mine.find(x=>x.group_id===g.id);
+      let action;
+      if(isMe)action='<span class="community-leader-tag">You lead this group</span>';
+      else if(!m)action='<button type="button" class="btn btn-gold btn-sm" data-profile-join="'+g.id+'">Join Group</button>';
+      else if(m.status==='approved')action='<span class="community-approved-tag">Member</span>';
+      else if(m.status==='requested')action='<span class="community-request-tag">Request pending</span>';
+      else action='<button type="button" class="btn btn-gold btn-sm" data-profile-join="'+g.id+'">Request again</button>';
+      return '<article class="community-profile-group"><div><strong>'+escapeHtml(g.name)+'</strong><small>'+escapeHtml(g.group_type)+'</small><p>'+escapeHtml(g.description||'')+'</p></div>'+action+'</article>';
+    }).join('')||'<p class="community-muted">This member does not lead any groups yet.</p>';
+    const postsHtml=posts.map(x=>'<article class="community-profile-post"><small>'+escapeHtml(fmt(x.created_at))+' • '+escapeHtml(x.post_type)+'</small><p>'+escapeHtml(x.body).replace(/\n/g,'<br>')+'</p></article>').join('')||'<p class="community-muted">No posts yet.</p>';
+    box.innerHTML='<button type="button" class="community-profile-close" aria-label="Close profile">×</button>'+
+      '<div class="community-profile-modal"><div class="community-profile-head"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><div><h3>'+escapeHtml(p.display_name||'JRM Member')+'</h3><small>'+escapeHtml(p.outreach||'JRM Community')+'</small></div></div>'+
+      '<nav class="community-profile-tabs" aria-label="Profile sections">'+
+        '<button type="button" aria-selected="true" data-profile-tab="info">Info</button>'+
+        '<button type="button" aria-selected="false" data-profile-tab="posts">Posts ('+posts.length+')</button>'+
+        '<button type="button" aria-selected="false" data-profile-tab="groups">Groups ('+groups.length+')</button></nav>'+
+      '<section data-profile-panel="info"><p><strong>Outreach/Church:</strong> '+escapeHtml(p.outreach||'—')+'</p><p><strong>Ministry/position:</strong> '+escapeHtml(p.ministry||'—')+'</p><p><strong>Bio:</strong> '+escapeHtml(p.bio||'—')+'</p><p><strong>Life verse:</strong> '+escapeHtml(p.life_verse||'—')+'</p></section>'+
+      '<section data-profile-panel="posts" hidden>'+postsHtml+'</section>'+
+      '<section data-profile-panel="groups" hidden>'+groupHtml+'</section></div>';
+    box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+
+  $('community-profile-view').addEventListener('click',async e=>{
+    const box=e.currentTarget;
+    if(e.target===box||e.target.closest('.community-profile-close')){box.hidden=true;return;}
+    const tab=e.target.closest('[data-profile-tab]');
+    if(tab){
+      box.querySelectorAll('[data-profile-tab]').forEach(b=>b.setAttribute('aria-selected',String(b===tab)));
+      box.querySelectorAll('[data-profile-panel]').forEach(sec=>{sec.hidden=sec.dataset.profilePanel!==tab.dataset.profileTab;});
+      return;
+    }
+    const join=e.target.closest('[data-profile-join]');
+    if(join&&session){
+      join.disabled=true;
+      const {error}=await sb.from('discipleship_group_members').upsert({group_id:join.dataset.profileJoin,user_id:session.user.id,status:'requested',requested_at:new Date().toISOString()},{onConflict:'group_id,user_id'});
+      status('community-group-status',error?'Could not request membership: '+error.message:'Your join request was sent to the group leader.',!!error);
+      if(error)join.disabled=false;else join.textContent='Request pending';
+      await loadGroups();
+    }
   });
 
   sb.auth.getSession().then(({data})=>refreshAuth(data.session||null));
