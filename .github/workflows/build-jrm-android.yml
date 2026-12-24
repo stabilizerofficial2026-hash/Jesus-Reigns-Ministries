@@ -67,6 +67,7 @@ jobs:
           qrcode.make(url).save('JRM-Install-QR.png')
           open('JRM-INSTALL.txt','w').write('JESUS REIGNS MINISTRIES ANDROID APP\\n\\nScan the QR code or open this direct APK link:\\n'+url+'\\n\\nAndroid will ask you to approve installation.\\n')
           PY
+          cp android/app/build/outputs/apk/debug/app-debug.apk JRM-Android.apk
           TAG="jrm-android-v1.0.0"
           gh release delete "$TAG" --yes 2>/dev/null || true
-          gh release create "$TAG" android/app/build/outputs/apk/debug/app-debug.apk#JRM-Android.apk JRM-Install-QR.png JRM-INSTALL.txt --title "JRM Android App v1.0.0" --notes "Initial Android app package for Jesus Reigns Ministries. Signed with the Android debug certificate for initial testing. A production release signing key must be configured before publishing updates to a wider audience."
+          gh release create "$TAG" JRM-Android.apk JRM-Install-QR.png JRM-INSTALL.txt --title "JRM Android App v1.0.0" --notes "Initial Android app package for Jesus Reigns Ministries. Signed with the Android debug certificate for initial testing. A production release signing key must be configured before publishing updates to a wider audience."
