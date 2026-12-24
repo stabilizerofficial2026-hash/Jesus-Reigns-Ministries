@@ -33,7 +33,7 @@
       else link.removeAttribute('aria-current');
     });
     setMenu(false);
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
   menuToggle.addEventListener('click', function () {
