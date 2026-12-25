@@ -1856,3 +1856,20 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
  .bible-book-buttons { grid-template-columns:repeat(5,minmax(0,1fr)); }
  .bible-chapter-grid { grid-template-columns:repeat(10,minmax(0,1fr)); }
 }
+
+
+/* Consistent menu grouping and accessible tap targets. */
+.menu-section-label { display:block; padding:12px 14px 5px; color:#e4c76e; font-size:.72rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+.menu-links-primary,.menu-links-secondary { display:flex; flex-direction:column; gap:5px; }
+.menu-links-secondary > .menu-section-label:not(:first-child) { margin-top:10px; border-top:1px solid rgba(226,198,112,.18); padding-top:14px; }
+.mobile-menu a:not(.btn) { display:flex; align-items:center; gap:12px; }
+.mobile-menu a:not(.btn) > i { width:20px; text-align:center; color:#e4c76e; }
+.mobile-menu a[aria-current="page"] { border-color:rgba(229,196,104,.62); background:rgba(222,188,89,.12); color:#f4d879; }
+.menu-giving-action { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:50px; margin:12px 0; }
+@media(min-width:761px) {
+ .mobile-menu { width:min(420px,calc(100vw - 32px)); right:max(20px,calc((100vw - 1180px)/2)); left:auto; }
+}
+@media(max-width:760px) {
+ .mobile-menu { width:calc(100vw - 24px); left:12px; right:12px; }
+ .mobile-menu a:not(.btn) { min-height:44px; }
+}
