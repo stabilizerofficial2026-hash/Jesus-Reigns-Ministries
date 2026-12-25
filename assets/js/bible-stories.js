@@ -18,7 +18,26 @@ const workbookQuestions={
 const workbookKey='jrm-bible-story-workbook-v1';
 const savedKey='jrm-bible-stories-saved-v1';
 let saved=[];try{saved=JSON.parse(localStorage.getItem(savedKey)||'[]')}catch(_){}
-let filter='all',active=null,level='kids',font=1;
+let filter='all',active=null,level='kids',font=1,storyLanguage='en';
+const translationCache=new Map();
+const storyLanguageControl=$('jrm-story-language');
+const storyLanguageNote=$('jrm-story-translation-note');
+async function translateStoryText(value){
+ const source=String(value||'');if(!source.trim()||storyLanguage==='en')return source;
+ const key=storyLanguage+'|'+source;if(translationCache.has(key))return translationCache.get(key);
+ try{const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl='+encodeURIComponent(storyLanguage)+'&dt=t&q='+encodeURIComponent(source);const response=await fetch(url);if(!response.ok)throw new Error('Translation unavailable');const data=await response.json();const translated=(data[0]||[]).map(part=>part[0]||'').join('')||source;translationCache.set(key,translated);return translated;}catch(_){return source;}
+}
+let translationRun=0;
+async function translateStoriesPage(){
+ const run=++translationRun;const root=$('page-stories');if(!root||storyLanguage==='en')return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){if(!node.nodeValue.trim())return NodeFilter.FILTER_REJECT;const parent=node.parentElement;if(!parent||/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/i.test(parent.tagName)||parent.closest('.jrm-story-language'))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT;}});
+ const nodes=[];while(walker.nextNode()){const node=walker.currentNode;if(!node.__jrmOriginal)node.__jrmOriginal=node.nodeValue;nodes.push(node);}
+ const attrs=[];root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>['placeholder','aria-label','title'].forEach(attr=>{if(el.hasAttribute(attr)&&!el.matches('#jrm-story-language')){const prop='__jrm_'+attr;if(!el[prop])el[prop]=el.getAttribute(attr);attrs.push({el,attr,original:el[prop]});}}));
+ const jobs=[...nodes.map(async node=>({node,value:await translateStoryText(node.__jrmOriginal)})),...attrs.map(async item=>({item,value:await translateStoryText(item.original)}))];
+ for(let i=0;i<jobs.length;i+=8){const results=await Promise.all(jobs.slice(i,i+8));if(run!==translationRun)return;results.forEach(result=>{if(result.node)result.node.nodeValue=result.value;else if(result.item.el.isConnected)result.item.el.setAttribute(result.item.attr,result.value);});}
+ if(storyLanguageNote&&run===translationRun)storyLanguageNote.textContent=storyLanguage==='tl'?'Salin sa Filipino (Tagalog). Maaaring kailanganin ang pagsusuri; ang mga sanggunian sa Kasulatan ang pangunahing batayan.':'Hubad sa Cebuano (Visayan). Mahimong kinahanglanon ang pagrepaso; ang mga reperensiya sa Kasulatan maoy pangunang basihan.';
+}
+function resetStoryTranslations(){const root=$('page-stories');if(!root)return;root.querySelectorAll('*').forEach(el=>['placeholder','aria-label','title'].forEach(attr=>{const prop='__jrm_'+attr;if(el[prop])el.setAttribute(attr,el[prop]);}));const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const node=walker.currentNode;if(node.__jrmOriginal)node.nodeValue=node.__jrmOriginal;}if(storyLanguageNote)storyLanguageNote.textContent='Choose English, Filipino (Tagalog), or Cebuano (Visayan). Translations are machine-assisted and may need review; Scripture references remain the authority.';}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function persist(){try{localStorage.setItem(savedKey,JSON.stringify(saved))}catch(_){}}
 function render(){
@@ -105,4 +124,7 @@ $('jrm-story-speak').addEventListener('click',()=>{
  speechSynthesis.cancel();speechSynthesis.speak(utterance);
 });
 render();
+if(storyLanguageControl){storyLanguageControl.addEventListener('change',e=>{storyLanguage=e.target.value||'en';resetStoryTranslations();if(active)renderStory();render();if(storyLanguage!=='en')translateStoriesPage();});}
+const originalRender=render;render=function(){originalRender();if(storyLanguage!=='en')translateStoriesPage();};
+const originalRenderStory=renderStory;renderStory=function(){originalRenderStory();if(storyLanguage!=='en')translateStoriesPage();};
 })();
