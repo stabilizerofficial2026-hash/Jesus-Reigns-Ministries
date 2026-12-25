@@ -45,8 +45,9 @@
   <header class="bar">
     <strong>JRM Admin</strong>
     <div class="inline">
-      <button class="action ghost" id="enable-admin-notifications" type="button" hidden>Enable alerts</button>
-      <span id="admin-alert-status" class="muted" style="color:#fff" aria-live="polite"></span>
+      <button class="action ghost" id="admin-alert-toggle" type="button" aria-controls="admin-alert-center" aria-expanded="false">Alerts <span id="admin-alert-badge" aria-label="0 unread alerts">0</span></button>
+      <button class="action ghost" id="enable-admin-notifications" type="button" hidden>Enable device alerts</button>
+      <span id="admin-alert-status" class="muted" style="color:#fff" aria-live="polite">Alerts connect after admin sign-in</span>
       <button class="action ghost" id="sign-out" type="button" hidden>Sign out</button>
     </div>
   </header>
@@ -92,6 +93,10 @@
         <p class="muted" id="ov-updated" aria-live="polite"></p>
       </section>
       <p class="msg" id="admin-msg" role="status"></p>
+      <section id="admin-alert-center" class="card" hidden aria-label="Admin active alerts">
+        <div class="overview-head"><div><h2>Active admin alerts</h2><p class="muted">Live activity from ministry submissions and member messages.</p></div><div class="inline"><button class="action ghost" id="admin-alert-clear" type="button">Clear alerts</button><button class="action ghost" id="admin-alert-close" type="button">Close</button></div></div>
+        <div id="admin-alert-list" class="activity-list" aria-live="polite"><p class="muted">No new alerts.</p></div>
+      </section>
       <div id="admin-alert" class="card" style="padding:12px;border-color:#d6a84f;background:#fffbeb" hidden role="status" aria-live="polite"></div>
 
       <section class="card" data-panel="community" hidden>
