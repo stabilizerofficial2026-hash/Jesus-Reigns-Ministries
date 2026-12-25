@@ -112,14 +112,7 @@
       });
       bookSelect.addEventListener('change', () => loadChapters(Number(bookSelect.value)));
       const bookSearch = $('bible-book-search');
-      if (bookSearch) bookSearch.addEventListener('input', renderBookNavigator);
-      const bookGrid = $('bible-book-grid');
-      if (bookGrid) bookGrid.addEventListener('click', event => {
-        const button = event.target.closest('[data-bible-book]');
-        if (!button) return;
-        bookSelect.value = button.dataset.bibleBook;
-        loadChapters(Number(bookSelect.value));
-      });
+      if (bookSearch) bookSearch.addEventListener('input', () => renderBookNavigator(false));
       const testamentTabs = document.querySelectorAll('[data-bible-testament]');
       testamentTabs.forEach(button => button.addEventListener('click', () => {
         testamentTabs.forEach(tab => {
@@ -127,7 +120,7 @@
           tab.classList.toggle('is-active', active);
           tab.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
-        renderBookNavigator();
+        renderBookNavigator(true);
       }));
       chapterSelect.addEventListener('change', () => loadChapter(Number(chapterSelect.value)));
       prevButton.addEventListener('click', () => move(-1));
@@ -204,7 +197,7 @@
     }
   }
 
-  function renderBookNavigator() {
+  function renderBookNavigator(autoSelect) {
     const host = $('bible-book-grid');
     if (!host) return;
     const query = String(($('bible-book-search') || {}).value || '').trim().toLocaleLowerCase();
@@ -215,14 +208,24 @@
       const matchesTestament = testament === 'all' || (testament === 'old' ? number <= 39 : number > 39);
       return matchesTestament && book.name.toLocaleLowerCase().includes(query);
     });
+    const current = String(bookSelect.value || '');
+    bookSelect.innerHTML = '';
     if (!visible.length) {
-      host.innerHTML = '<p class="bible-muted bible-no-books">No books match your search.</p>';
+      bookSelect.appendChild(option('No matching books', ''));
+      bookSelect.disabled = true;
+      host.textContent = 'No books match your search. Try another word or testament.';
       return;
     }
-    host.innerHTML = visible.map(book => {
-      const active = String(book.id) === String(bookSelect.value);
-      return '<button type="button" class="bible-book-chip'+(active?' is-current':'')+'" data-bible-book="'+escapeHtml(book.id)+'" aria-pressed="'+(active?'true':'false')+'"><span>'+escapeHtml(book.name)+'</span><small>'+((Number(book.number) <= 39) ? 'OT' : 'NT')+'</small></button>';
-    }).join('');
+    bookSelect.disabled = false;
+    const currentVisible = visible.some(book => String(book.id) === current);
+    if (!currentVisible) bookSelect.appendChild(option('Choose a book…', ''));
+    visible.forEach(book => bookSelect.appendChild(option(book.name, book.id)));
+    if (currentVisible) bookSelect.value = current;
+    else if (autoSelect) {
+      bookSelect.value = String(visible[0].id);
+      loadChapters(bookSelect.value);
+    } else bookSelect.value = '';
+    host.textContent = 'Showing ' + visible.length + ' book' + (visible.length === 1 ? '' : 's') + (testament === 'old' ? ' in the Old Testament' : testament === 'new' ? ' in the New Testament' : '');
   }
 
   async function loadChapters(bookId, preferredChapter) {
