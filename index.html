@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261224d">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261225b">
   <link rel="stylesheet" href="assets/css/forms.css?v=20261224d">
   <link rel="stylesheet" href="assets/css/premium.css?v=20261225j">
 
@@ -415,6 +415,73 @@
           <h2 id="bible-title">The Holy Bible</h2>
           <p>Read Scripture in English, Tagalog, or Bisaya when an approved translation is available.</p>
         </div>
+        <section class="jrm-stories" aria-labelledby="jrm-stories-title">
+          <div class="jrm-stories-heading">
+            <div><span class="eyebrow">Discover • Imagine • Grow in Faith</span>
+              <h3 id="jrm-stories-title">Bible Stories for Everyone</h3>
+              <p>Walk through Scripture with clear storytelling, memorable people, and lessons for everyday life.</p>
+            </div>
+            <div class="jrm-story-count"><strong>8</strong><span>Featured stories</span></div>
+          </div>
+          <div class="jrm-stories-tools">
+            <label class="jrm-story-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <input id="jrm-story-search" type="search" placeholder="Search stories, people, or themes…" autocomplete="off" aria-label="Search Bible stories">
+            </label>
+            <div class="jrm-story-filters" role="group" aria-label="Filter stories">
+              <button type="button" class="is-active" data-story-filter="all" aria-pressed="true">All stories</button>
+              <button type="button" data-story-filter="old" aria-pressed="false">Old Testament</button>
+              <button type="button" data-story-filter="new" aria-pressed="false">New Testament</button>
+              <button type="button" data-story-filter="saved" aria-pressed="false"><i class="fa-regular fa-bookmark"></i> Saved</button>
+            </div>
+          </div>
+          <div id="jrm-story-grid" class="jrm-story-grid" aria-live="polite"></div>
+          <article id="jrm-story-reader" class="jrm-story-reader" hidden aria-live="polite">
+            <div class="jrm-story-reader-top">
+              <button type="button" class="jrm-story-back" id="jrm-story-back"><i class="fa-solid fa-arrow-left"></i> All stories</button>
+              <button type="button" class="jrm-story-save" id="jrm-story-save"><i class="fa-regular fa-bookmark"></i> Save story</button>
+            </div>
+            <div class="jrm-story-cover" id="jrm-story-cover">
+              <span class="jrm-story-cover-kicker" id="jrm-story-era"></span>
+              <h3 id="jrm-story-title"></h3>
+              <p id="jrm-story-reference"></p>
+              <div class="jrm-story-character" id="jrm-story-character"></div>
+            </div>
+            <div class="jrm-story-reader-controls">
+              <label>Reading level
+                <select id="jrm-story-level">
+                  <option value="kids">Kids · Simple and engaging</option>
+                  <option value="teens">Teens · More context</option>
+                  <option value="adults">Adults · Deeper reflection</option>
+                </select>
+              </label>
+              <div class="jrm-story-read-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="jrm-story-smaller" aria-label="Decrease story text size">A−</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="jrm-story-larger" aria-label="Increase story text size">A+</button>
+                <button type="button" class="btn btn-navy btn-sm" id="jrm-story-speak"><i class="fa-solid fa-volume-high"></i> Read aloud</button>
+              </div>
+            </div>
+            <div class="jrm-story-body" id="jrm-story-body"></div>
+            <div class="jrm-story-reflection">
+              <span class="eyebrow">Take it into your day</span>
+              <h4>What can we learn?</h4>
+              <ul id="jrm-story-lessons"></ul>
+              <p class="jrm-story-verse" id="jrm-story-verse"></p>
+              <div class="jrm-story-prayer"><strong>A simple prayer</strong><p id="jrm-story-prayer"></p></div>
+              <section class="jrm-story-workbook" aria-labelledby="jrm-workbook-title">
+                <div class="jrm-workbook-heading"><span class="eyebrow">Learn • Think • Respond</span><h4 id="jrm-workbook-title">Check Your Understanding</h4><p>Answer in your own words. There are no timers—take your time and return whenever you like.</p></div>
+                <div id="jrm-story-questions" class="jrm-story-questions"></div>
+                <div class="jrm-story-essay">
+                  <label for="jrm-story-essay-answer">Essay / Personal Reflection</label>
+                  <p id="jrm-story-essay-prompt"></p>
+                  <textarea id="jrm-story-essay-answer" rows="6" maxlength="6000" placeholder="Write what you learned, how the story speaks to your life, and what you want to put into practice..."></textarea>
+                  <div class="jrm-workbook-footer"><span id="jrm-workbook-count">0 / 6000</span><button type="button" class="btn btn-navy btn-sm" id="jrm-workbook-save"><i class="fa-solid fa-floppy-disk"></i> Save my answers</button></div>
+                  <p id="jrm-workbook-status" class="jrm-workbook-status" role="status" aria-live="polite">Your answers are saved on this device only.</p>
+                </div>
+              </section>
+              <p class="jrm-story-note">This is a reader-friendly retelling based on the Bible passage above. Dialogue and scene details are used to help readers imagine the account; consult the cited Scripture for the biblical text.</p>
+            </div>
+          </article>
+        </section>
         <div class="bible-card">
           <div class="bible-toolbar">
             <label>Find a Bible version
@@ -1199,6 +1266,7 @@
   <script src="assets/js/backend.js?v=20261224d" defer></script>
   <script src="assets/js/devotions.js?v=20261224d" defer></script>
   <script src="assets/js/bible.js?v=20261225c" defer></script>
+  <script src="assets/js/bible-stories.js?v=20261225b" defer></script>
   <script src="assets/js/forms.js?v=20261224d" defer></script>
   <script src="assets/js/journal.js?v=20261224b" defer></script>
   <script src="assets/js/account.js?v=20261224g" defer></script>

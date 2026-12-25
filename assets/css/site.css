@@ -910,3 +910,83 @@ main { flex: 1; padding-top: var(--header-h); }
   box-shadow: 0 20px 48px rgba(5, 20, 43, .2);
 }
 .jrm-holiday-photo img { display: block; width: 100%; height: auto; object-fit: contain; }
+
+
+/* ---------- JRM Bible Stories Library ---------- */
+.jrm-stories{margin:0 auto 2.5rem;padding:clamp(1.1rem,3vw,2rem);border:1px solid rgba(212,175,55,.28);border-radius:1.35rem;background:linear-gradient(145deg,#fff 0%,#fbf8f1 100%);box-shadow:0 16px 42px rgba(10,25,48,.08)}
+.jrm-stories-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.4rem}
+.jrm-stories-heading h3{margin:.35rem 0 .45rem;color:var(--navy);font:700 clamp(1.55rem,3vw,2.15rem)/1.2 "Playfair Display",Georgia,serif}
+.jrm-stories-heading p{margin:0;color:var(--muted);max-width:48rem}
+.jrm-story-count{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;width:5rem;height:5rem;border-radius:1rem;background:linear-gradient(145deg,#0b1b34,#1d477e);color:#fff;border:1px solid rgba(215,180,90,.6)}
+.jrm-story-count strong{font:700 1.7rem Georgia;color:var(--gold)}
+.jrm-story-count span{font-size:.62rem;text-transform:uppercase;letter-spacing:.07em;text-align:center}
+.jrm-stories-tools{display:grid;gap:.85rem;margin-bottom:1.2rem}
+.jrm-story-search{display:flex;align-items:center;gap:.65rem;padding:.75rem 1rem;border:1px solid #e5dfd1;border-radius:.8rem;background:#fff;color:#64748b}
+.jrm-story-search input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font:inherit}
+.jrm-story-filters{display:flex;gap:.5rem;flex-wrap:wrap}
+.jrm-story-filters button,.jrm-story-back,.jrm-story-save{border:1px solid #e6dfd0;border-radius:999px;padding:.55rem .9rem;background:#fff;color:var(--navy);font-weight:700;font-size:.82rem}
+.jrm-story-filters button.is-active{background:var(--navy);border-color:var(--navy);color:var(--gold)}
+.jrm-story-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.jrm-story-card{overflow:hidden;border:1px solid #e8e1d4;border-radius:1rem;background:#fff;box-shadow:0 8px 24px rgba(10,25,48,.07);display:flex;flex-direction:column;min-width:0}
+.jrm-story-art{position:relative;min-height:145px;display:flex;align-items:flex-end;padding:1rem;color:#fff;overflow:hidden;background:radial-gradient(circle at 70% 15%,rgba(255,224,155,.8),transparent 26%),linear-gradient(135deg,#173d68,#09172b)}
+.jrm-story-art:before,.jrm-story-cover:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,13,27,.82),transparent 75%)}
+.jrm-story-art .art-symbol{position:absolute;right:1rem;top:.2rem;font-size:5rem;line-height:1;opacity:.32;filter:drop-shadow(0 8px 12px rgba(0,0,0,.2))}
+.jrm-story-art .art-meta{position:relative;z-index:1}
+.jrm-story-art small{display:block;color:#f5d98b;text-transform:uppercase;letter-spacing:.13em;font-size:.65rem;font-weight:800}
+.jrm-story-art strong{display:block;font:700 1.25rem/1.1 "Playfair Display",Georgia,serif;margin-top:.25rem}
+.jrm-story-card-content{padding:1rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
+.jrm-story-card-content h4{margin:0;color:var(--navy);font-size:1.05rem;line-height:1.25}
+.jrm-story-card-content p{margin:0;color:var(--muted);font-size:.84rem}
+.jrm-story-tags{display:flex;gap:.4rem;flex-wrap:wrap}
+.jrm-story-tags span{padding:.2rem .5rem;border-radius:999px;background:#f6f1e5;color:#735b22;font-size:.68rem;font-weight:700}
+.jrm-story-open{margin-top:auto;padding-top:.5rem}
+.jrm-story-open button{width:100%;border:0;border-radius:.65rem;padding:.65rem;background:var(--gold-strong);color:var(--navy);font-weight:800}
+.jrm-story-empty{grid-column:1/-1;padding:2rem;text-align:center;border:1px dashed #d7c9a9;border-radius:1rem;color:var(--muted)}
+.jrm-story-reader{margin-top:1.4rem;padding:clamp(1rem,3vw,2rem);border:1px solid rgba(212,175,55,.35);border-radius:1.1rem;background:#fff;box-shadow:0 12px 35px rgba(10,25,48,.08)}
+.jrm-story-reader-top{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
+.jrm-story-cover{position:relative;isolation:isolate;overflow:hidden;min-height:230px;padding:clamp(1.3rem,4vw,2.5rem);display:flex;flex-direction:column;justify-content:flex-end;border-radius:1rem;color:#fff;background:radial-gradient(ellipse at 78% 15%,rgba(245,209,127,.7),transparent 30%),linear-gradient(130deg,#183d67,#0b1b34 68%,#244d88)}
+.jrm-story-cover:after{content:"";position:absolute;z-index:-1;width:15rem;height:15rem;border:1px solid rgba(245,217,139,.25);border-radius:50%;right:-3rem;top:-5rem;box-shadow:0 0 0 22px rgba(245,217,139,.05),0 0 0 48px rgba(245,217,139,.04)}
+.jrm-story-cover-kicker{position:relative;color:#f5d98b;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.jrm-story-cover h3{position:relative;margin:.45rem 0;font:700 clamp(1.8rem,4vw,2.8rem)/1.1 "Playfair Display",Georgia,serif;color:#fff}
+.jrm-story-cover p{position:relative;margin:0;color:#f5d98b;font-weight:700}
+.jrm-story-character{position:relative;margin-top:.85rem;color:#e2e8f0;font-size:.88rem;max-width:48rem}
+.jrm-story-reader-controls{display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1rem 0;border-bottom:1px solid #eee7d9}
+.jrm-story-reader-controls label{display:grid;gap:.35rem;color:var(--muted);font-size:.78rem;font-weight:700}
+.jrm-story-reader-controls select{min-width:min(19rem,80vw);padding:.65rem .8rem;border:1px solid #ddd5c5;border-radius:.6rem;background:#fff;color:var(--navy);font:inherit}
+.jrm-story-read-actions{display:flex;gap:.45rem;flex-wrap:wrap}
+.jrm-story-body{max-width:54rem;margin:1.5rem auto;font-size:1.06rem;line-height:1.9;color:#263246}
+.jrm-story-body h4{margin:1.5rem 0 .45rem;color:var(--navy);font:700 1.35rem "Playfair Display",Georgia,serif}
+.jrm-story-body p{margin:.7rem 0}
+.jrm-story-body .jrm-story-opening{font-size:1.14em;color:#173d68;font-weight:600}
+.jrm-story-reflection{max-width:54rem;margin:1.5rem auto 0;padding:1.25rem;border-radius:.9rem;background:#f8f5ec;border:1px solid #eee4cd}
+.jrm-story-reflection h4{margin:.3rem 0 .6rem;color:var(--navy);font:700 1.35rem "Playfair Display",Georgia,serif}
+.jrm-story-reflection ul{padding-left:1.2rem;color:#334155}
+.jrm-story-reflection li{margin:.35rem 0}
+.jrm-story-verse{padding:.8rem 1rem;border-left:3px solid var(--gold-strong);background:#fff;color:var(--navy);font-weight:700}
+.jrm-story-prayer{padding:1rem;border-radius:.75rem;background:linear-gradient(120deg,#0b1b34,#173d68);color:#fff}
+.jrm-story-prayer p{margin:.35rem 0 0;color:#e2e8f0}
+.jrm-story-note{margin:1rem 0 0;color:#64748b;font-size:.75rem;line-height:1.5}
+@media(max-width:600px){.jrm-stories{padding:1rem;margin-bottom:1.5rem}.jrm-stories-heading{align-items:flex-start}.jrm-story-count{width:4rem;height:4rem}.jrm-story-count strong{font-size:1.35rem}.jrm-story-count span{font-size:.52rem}.jrm-story-grid{grid-template-columns:1fr}.jrm-story-art{min-height:125px}.jrm-story-reader-controls{align-items:stretch}.jrm-story-reader-controls label,.jrm-story-reader-controls select{width:100%;min-width:0}.jrm-story-read-actions{width:100%}.jrm-story-read-actions button:last-child{flex:1}}
+@media(prefers-reduced-motion:no-preference){.jrm-story-card{transition:transform .2s ease,box-shadow .2s ease}.jrm-story-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(10,25,48,.12)}}
+
+.jrm-story-art{background-size:cover;background-position:center 35%}
+.jrm-story-cover{background-size:cover;background-position:center 35%}
+.jrm-story-art .art-symbol{display:none}
+
+/* Bible story study workbook */
+.jrm-story-workbook{max-width:54rem;margin:1.25rem auto 0;padding:clamp(1rem,3vw,1.5rem);border:1px solid rgba(212,175,55,.35);border-radius:1rem;background:#fff;box-shadow:0 8px 24px rgba(10,25,48,.05)}
+.jrm-workbook-heading h4{margin:.3rem 0;color:var(--navy);font:700 1.45rem "Playfair Display",Georgia,serif}
+.jrm-workbook-heading p{margin:.25rem 0 1rem;color:var(--muted);font-size:.9rem}
+.jrm-story-questions{display:grid;gap:.8rem}
+.jrm-workbook-question{display:grid;gap:.45rem;padding:.85rem;border:1px solid #e9e2d5;border-radius:.75rem;background:#fbfaf6;color:var(--navy);font-weight:700}
+.jrm-workbook-question b{color:#9a7622}
+.jrm-workbook-question textarea,.jrm-story-essay textarea{width:100%;resize:vertical;min-height:4rem;padding:.75rem;border:1px solid #dcd5c7;border-radius:.6rem;background:#fff;color:#263246;font:inherit;font-weight:400;line-height:1.55}
+.jrm-workbook-question textarea:focus,.jrm-story-essay textarea:focus{outline:2px solid rgba(212,175,55,.5);border-color:#b99535}
+.jrm-story-essay{display:grid;gap:.55rem;margin-top:1.2rem;padding:1rem;border-radius:.85rem;background:#f8f5ec;border:1px solid #eee4cd}
+.jrm-story-essay label{font:700 1.2rem "Playfair Display",Georgia,serif;color:var(--navy)}
+.jrm-story-essay p{margin:0;color:#475569;line-height:1.6}
+.jrm-story-essay textarea{min-height:9rem}
+.jrm-workbook-footer{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.jrm-workbook-footer span,.jrm-workbook-status{font-size:.76rem;color:#64748b}
+.jrm-workbook-status{margin:0}
+@media(max-width:600px){.jrm-workbook-footer button{width:100%}.jrm-workbook-question{padding:.7rem}}
