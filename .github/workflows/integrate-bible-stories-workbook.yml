@@ -1,0 +1,59 @@
+name: Integrate Bible Stories workbook package
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  integrate-bible-stories:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out production branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Extract approved frontend files from the uploaded package
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="Jesus-Reigns-Ministries-Workbook-Updated.zip"
+          test -f "$ARCHIVE"
+          mkdir -p "$RUNNER_TEMP/jrm-package"
+          unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/jrm-package"
+          SRC="$RUNNER_TEMP/jrm-package/Jesus-Reigns-Ministries-main"
+          test -s "$SRC/index.html"
+          test -s "$SRC/assets/css/site.css"
+          test -s "$SRC/assets/js/bible-stories.js"
+          test -s "$SRC/service-worker.js"
+          test "$(find "$SRC/assets/images/bible-stories" -maxdepth 1 -type f -name '*.webp' | wc -l)" -eq 8
+          node --check "$SRC/assets/js/bible-stories.js"
+
+          cp "$SRC/index.html" index.html
+          cp "$SRC/assets/css/site.css" assets/css/site.css
+          cp "$SRC/assets/js/bible-stories.js" assets/js/bible-stories.js
+          cp "$SRC/service-worker.js" service-worker.js
+          mkdir -p assets/images/bible-stories
+          cp "$SRC"/assets/images/bible-stories/*.webp assets/images/bible-stories/
+
+          git diff --check
+
+      - name: Commit the integrated Bible Stories frontend
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html assets/css/site.css assets/js/bible-stories.js service-worker.js assets/images/bible-stories
+          if git diff --cached --quiet; then
+            echo "The Bible Stories frontend is already integrated."
+            exit 0
+          fi
+          git commit -m "Integrate illustrated Bible Stories and workbook"
+          git push origin HEAD:main
