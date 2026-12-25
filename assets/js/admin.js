@@ -31,6 +31,8 @@
   let activeChatUserId = null;
   let adminChatChannel = null;
   let alertCount = 0;
+  let activeAlerts = [];
+  let alertSequence = 0;
 
   async function isAdmin() {
     const { data: sessionData } = await sb.auth.getSession();
@@ -65,6 +67,22 @@
         loadStoreOrders();
         notifyAdmin('New JRM Store order', (payload.new && payload.new.product_name || 'New product') + ' • ' + (payload.new && payload.new.buyer_name || 'Customer') + '. Verify payment before fulfilment.');
       })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'prayer_requests' }, function (payload) {
+        loadPrayers(); loadOverview();
+        notifyAdmin('New prayer request', (payload.new && payload.new.name || 'A member') + ' submitted a prayer request.');
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'event_signups' }, function (payload) {
+        loadSignups(); loadOverview();
+        notifyAdmin('New event registration', (payload.new && payload.new.full_name || 'A guest') + ' registered for ' + (payload.new && payload.new.event_slug || 'a ministry event') + '.');
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'members' }, function (payload) {
+        loadMembers(); loadOverview();
+        notifyAdmin('New member registration', (payload.new && payload.new.full_name || 'A new member') + ' joined the ministry.');
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'community_posts' }, function (payload) {
+        loadCommunityPosts();
+        if (payload.new && payload.new.status === 'pending') notifyAdmin('Community post awaiting review', 'A new member post needs admin moderation.');
+      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'community_posts' }, function () { loadCommunityPosts(); })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'donation_submissions' }, function (payload) {
         loadDonations();
@@ -73,27 +91,40 @@
       }).subscribe();
   }
 
+  function renderAdminAlerts() {
+    const list = $('#admin-alert-list');
+    const badge = $('#admin-alert-badge');
+    const unread = activeAlerts.filter(a => !a.read).length;
+    if (badge) { badge.textContent = String(unread); badge.setAttribute('aria-label', unread + ' unread alerts'); }
+    if (list) list.innerHTML = activeAlerts.length ? activeAlerts.map(a =>
+      '<div class="activity-item"><span><strong>' + esc(a.title) + '</strong><br>' + esc(a.body) + '</span><time>' + esc(fmtDate(a.at)) + '</time></div>'
+    ).join('') : '<p class="muted">No active alerts. New ministry activity will appear here while you are signed in.</p>';
+  }
+
   function updateAlertControls() {
     const button = $('#enable-admin-notifications');
     const status = $('#admin-alert-status');
     if (!button || !status) return;
     const supported = 'Notification' in window;
     button.hidden = !supported || Notification.permission === 'granted';
-    if (!supported) status.textContent = 'Live dashboard alerts active';
-    else if (Notification.permission === 'granted') status.textContent = 'Browser alerts enabled';
-    else if (Notification.permission === 'denied') status.textContent = 'Browser alerts blocked in browser settings';
-    else status.textContent = 'Enable browser alerts for new messages and giving';
+    if (!supported) status.textContent = 'Live admin alerts active';
+    else if (Notification.permission === 'granted') status.textContent = 'Live alerts and browser notifications enabled';
+    else if (Notification.permission === 'denied') status.textContent = 'Live alerts active • device notifications blocked in browser settings';
+    else status.textContent = 'Live alerts active • enable device notifications';
   }
 
   function notifyAdmin(title, body) {
     alertCount += 1;
+    activeAlerts.unshift({ id: ++alertSequence, title: title, body: body, at: new Date().toISOString(), read: false });
+    activeAlerts = activeAlerts.slice(0, 50);
     const status = $('#admin-alert-status');
-    if (status) status.textContent = alertCount + ' new alert' + (alertCount === 1 ? '' : 's');
+    if (status) status.textContent = alertCount + ' new active alert' + (alertCount === 1 ? '' : 's');
     const banner = $('#admin-alert');
     if (banner) {
       banner.hidden = false;
       banner.textContent = title + ' — ' + body;
     }
+    renderAdminAlerts();
     if ('Notification' in window && Notification.permission === 'granted') {
       try {
         const notice = new Notification('Jesus Reigns Ministries • ' + title, { body: body, tag: 'jrm-admin-' + title });
@@ -101,6 +132,27 @@
       } catch (_) {}
     }
   }
+
+  const alertToggle = $('#admin-alert-toggle');
+  if (alertToggle) alertToggle.addEventListener('click', function () {
+    const panel = $('#admin-alert-center');
+    panel.hidden = !panel.hidden;
+    alertToggle.setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden) {
+      activeAlerts.forEach(a => { a.read = true; });
+      renderAdminAlerts();
+      const status = $('#admin-alert-status');
+      if (status) status.textContent = 'Live admin alerts active';
+    }
+  });
+  $('#admin-alert-close').addEventListener('click', function () {
+    $('#admin-alert-center').hidden = true;
+    alertToggle.setAttribute('aria-expanded', 'false');
+  });
+  $('#admin-alert-clear').addEventListener('click', function () {
+    activeAlerts = [];
+    renderAdminAlerts();
+  });
 
   const enableAlerts = $('#enable-admin-notifications');
   if (enableAlerts) enableAlerts.addEventListener('click', async function () {
