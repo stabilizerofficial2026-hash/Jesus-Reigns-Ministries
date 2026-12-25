@@ -113,6 +113,7 @@
       <div class="menu-links-secondary" aria-label="More pages and ministry tools">
         <span class="menu-section-label">More pages</span>
         <a href="#bible" data-page="bible"><span>Holy Bible</span></a>
+        <a href="#stories" data-page="stories"><span>Bible Stories</span></a>
         <a href="#store" data-page="store"><span>JRM Store</span></a>
         <a href="#community" data-page="community"><span>Community &amp; Discipleship</span></a>
         <a href="#journal" data-page="journal"><span>Journal &amp; Reminders</span></a>
@@ -415,73 +416,6 @@
           <h2 id="bible-title">The Holy Bible</h2>
           <p>Read Scripture in English, Tagalog, or Bisaya when an approved translation is available.</p>
         </div>
-        <section class="jrm-stories" aria-labelledby="jrm-stories-title">
-          <div class="jrm-stories-heading">
-            <div><span class="eyebrow">Discover • Imagine • Grow in Faith</span>
-              <h3 id="jrm-stories-title">Bible Stories for Everyone</h3>
-              <p>Walk through Scripture with clear storytelling, memorable people, and lessons for everyday life.</p>
-            </div>
-            <div class="jrm-story-count"><strong>8</strong><span>Featured stories</span></div>
-          </div>
-          <div class="jrm-stories-tools">
-            <label class="jrm-story-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-              <input id="jrm-story-search" type="search" placeholder="Search stories, people, or themes…" autocomplete="off" aria-label="Search Bible stories">
-            </label>
-            <div class="jrm-story-filters" role="group" aria-label="Filter stories">
-              <button type="button" class="is-active" data-story-filter="all" aria-pressed="true">All stories</button>
-              <button type="button" data-story-filter="old" aria-pressed="false">Old Testament</button>
-              <button type="button" data-story-filter="new" aria-pressed="false">New Testament</button>
-              <button type="button" data-story-filter="saved" aria-pressed="false"><i class="fa-regular fa-bookmark"></i> Saved</button>
-            </div>
-          </div>
-          <div id="jrm-story-grid" class="jrm-story-grid" aria-live="polite"></div>
-          <article id="jrm-story-reader" class="jrm-story-reader" hidden aria-live="polite">
-            <div class="jrm-story-reader-top">
-              <button type="button" class="jrm-story-back" id="jrm-story-back"><i class="fa-solid fa-arrow-left"></i> All stories</button>
-              <button type="button" class="jrm-story-save" id="jrm-story-save"><i class="fa-regular fa-bookmark"></i> Save story</button>
-            </div>
-            <div class="jrm-story-cover" id="jrm-story-cover">
-              <span class="jrm-story-cover-kicker" id="jrm-story-era"></span>
-              <h3 id="jrm-story-title"></h3>
-              <p id="jrm-story-reference"></p>
-              <div class="jrm-story-character" id="jrm-story-character"></div>
-            </div>
-            <div class="jrm-story-reader-controls">
-              <label>Reading level
-                <select id="jrm-story-level">
-                  <option value="kids">Kids · Simple and engaging</option>
-                  <option value="teens">Teens · More context</option>
-                  <option value="adults">Adults · Deeper reflection</option>
-                </select>
-              </label>
-              <div class="jrm-story-read-actions">
-                <button type="button" class="btn btn-ghost btn-sm" id="jrm-story-smaller" aria-label="Decrease story text size">A−</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="jrm-story-larger" aria-label="Increase story text size">A+</button>
-                <button type="button" class="btn btn-navy btn-sm" id="jrm-story-speak"><i class="fa-solid fa-volume-high"></i> Read aloud</button>
-              </div>
-            </div>
-            <div class="jrm-story-body" id="jrm-story-body"></div>
-            <div class="jrm-story-reflection">
-              <span class="eyebrow">Take it into your day</span>
-              <h4>What can we learn?</h4>
-              <ul id="jrm-story-lessons"></ul>
-              <p class="jrm-story-verse" id="jrm-story-verse"></p>
-              <div class="jrm-story-prayer"><strong>A simple prayer</strong><p id="jrm-story-prayer"></p></div>
-              <section class="jrm-story-workbook" aria-labelledby="jrm-workbook-title">
-                <div class="jrm-workbook-heading"><span class="eyebrow">Learn • Think • Respond</span><h4 id="jrm-workbook-title">Check Your Understanding</h4><p>Answer in your own words. There are no timers—take your time and return whenever you like.</p></div>
-                <div id="jrm-story-questions" class="jrm-story-questions"></div>
-                <div class="jrm-story-essay">
-                  <label for="jrm-story-essay-answer">Essay / Personal Reflection</label>
-                  <p id="jrm-story-essay-prompt"></p>
-                  <textarea id="jrm-story-essay-answer" rows="6" maxlength="6000" placeholder="Write what you learned, how the story speaks to your life, and what you want to put into practice..."></textarea>
-                  <div class="jrm-workbook-footer"><span id="jrm-workbook-count">0 / 6000</span><button type="button" class="btn btn-navy btn-sm" id="jrm-workbook-save"><i class="fa-solid fa-floppy-disk"></i> Save my answers</button></div>
-                  <p id="jrm-workbook-status" class="jrm-workbook-status" role="status" aria-live="polite">Your answers are saved on this device only.</p>
-                </div>
-              </section>
-              <p class="jrm-story-note">This is a reader-friendly retelling based on the Bible passage above. Dialogue and scene details are used to help readers imagine the account; consult the cited Scripture for the biblical text.</p>
-            </div>
-          </article>
-        </section>
         <div class="bible-card">
           <div class="bible-toolbar">
             <label>Find a Bible version
@@ -540,6 +474,94 @@
         </div>
         <p class="bible-disclaimer">Scripture text is provided by the Free Use Bible API. Each translation remains subject to its own license and attribution requirements. Tagalog translations that require separate publisher permission will not be displayed until authorized.</p>
       </div>
+    </section>
+
+    <!-- ==================== PAGE: BIBLE STORIES ==================== -->
+    <section id="page-stories" class="page" aria-labelledby="stories-page-title">
+      <div class="container stories-page-wrap">
+        <header class="stories-page-hero">
+          <span class="eyebrow">JRM STORY LIBRARY • FAITH THROUGH STORY</span>
+          <h2 id="stories-page-title">Bible Stories</h2>
+          <p>Read Scripture-inspired adventures in a manga-style story format, with illustrated scenes, character dialogue, age-friendly reading levels, and reflection activities.</p>
+          <div class="stories-hero-pills"><span>Kids</span><span>Teens</span><span>Adults</span><span>English • Tagalog • Cebuano</span></div>
+        </header>
+        <section class="jrm-stories" aria-labelledby="jrm-stories-title">
+          <div class="jrm-stories-heading">
+            <div><span class="eyebrow">Discover • Imagine • Grow in Faith</span>
+              <h3 id="jrm-stories-title">Bible Stories for Everyone</h3>
+              <p>Walk through Scripture with clear storytelling, memorable people, and lessons for everyday life.</p>
+            </div>
+            <div class="jrm-story-count"><strong>8</strong><span>Featured stories</span></div>
+          </div>
+          <div class="jrm-story-language">
+  <label for="jrm-story-language"><i class="fa-solid fa-language" aria-hidden="true"></i> Story language</label>
+  <select id="jrm-story-language" aria-label="Choose Bible Stories language">
+    <option value="en">English</option>
+    <option value="tl">Filipino (Tagalog)</option>
+    <option value="ceb">Cebuano (Visayan)</option>
+  </select>
+  <p id="jrm-story-language-note">English is the original text. Tagalog and Cebuano are machine-assisted translations; please compare important details with the cited Bible passage.</p>
+</div>
+          <div class="jrm-stories-tools">
+            <label class="jrm-story-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <input id="jrm-story-search" type="search" placeholder="Search stories, people, or themes…" autocomplete="off" aria-label="Search Bible stories">
+            </label>
+            <div class="jrm-story-filters" role="group" aria-label="Filter stories">
+              <button type="button" class="is-active" data-story-filter="all" aria-pressed="true">All stories</button>
+              <button type="button" data-story-filter="old" aria-pressed="false">Old Testament</button>
+              <button type="button" data-story-filter="new" aria-pressed="false">New Testament</button>
+              <button type="button" data-story-filter="saved" aria-pressed="false"><i class="fa-regular fa-bookmark"></i> Saved</button>
+            </div>
+          </div>
+          <div id="jrm-story-grid" class="jrm-story-grid" aria-live="polite"></div>
+          <article id="jrm-story-reader" class="jrm-story-reader" hidden aria-live="polite">
+            <div class="jrm-story-reader-top">
+              <button type="button" class="jrm-story-back" id="jrm-story-back"><i class="fa-solid fa-arrow-left"></i> All stories</button>
+              <button type="button" class="jrm-story-save" id="jrm-story-save"><i class="fa-regular fa-bookmark"></i> Save story</button>
+            </div>
+            <div class="jrm-story-cover" id="jrm-story-cover">
+              <span class="jrm-story-cover-kicker" id="jrm-story-era"></span>
+              <h3 id="jrm-story-title"></h3>
+              <p id="jrm-story-reference"></p>
+              <div class="jrm-story-character" id="jrm-story-character"></div>
+            </div>
+            <div class="jrm-story-reader-controls">
+              <label>Reading level
+                <select id="jrm-story-level">
+                  <option value="kids">Kids · Simple and engaging</option>
+                  <option value="teens">Teens · More context</option>
+                  <option value="adults">Adults · Deeper reflection</option>
+                </select>
+              </label>
+              <div class="jrm-story-read-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="jrm-story-smaller" aria-label="Decrease story text size">A−</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="jrm-story-larger" aria-label="Increase story text size">A+</button>
+                <button type="button" class="btn btn-navy btn-sm" id="jrm-story-speak"><i class="fa-solid fa-volume-high"></i> Read aloud</button>
+              </div>
+            </div>
+            <div class="jrm-story-body" id="jrm-story-body"></div>
+            <section class="jrm-manga-sequence" id="jrm-story-manga" aria-label="Illustrated dialogue scenes"></section>
+            <div class="jrm-story-reflection">
+              <span class="eyebrow">Take it into your day</span>
+              <h4>What can we learn?</h4>
+              <ul id="jrm-story-lessons"></ul>
+              <p class="jrm-story-verse" id="jrm-story-verse"></p>
+              <div class="jrm-story-prayer"><strong>A simple prayer</strong><p id="jrm-story-prayer"></p></div>
+              <section class="jrm-story-workbook" aria-labelledby="jrm-workbook-title">
+                <div class="jrm-workbook-heading"><span class="eyebrow">Learn • Think • Respond</span><h4 id="jrm-workbook-title">Check Your Understanding</h4><p>Answer in your own words. There are no timers—take your time and return whenever you like.</p></div>
+                <div id="jrm-story-questions" class="jrm-story-questions"></div>
+                <div class="jrm-story-essay">
+                  <label for="jrm-story-essay-answer">Essay / Personal Reflection</label>
+                  <p id="jrm-story-essay-prompt"></p>
+                  <textarea id="jrm-story-essay-answer" rows="6" maxlength="6000" placeholder="Write what you learned, how the story speaks to your life, and what you want to put into practice..."></textarea>
+                  <div class="jrm-workbook-footer"><span id="jrm-workbook-count">0 / 6000</span><button type="button" class="btn btn-navy btn-sm" id="jrm-workbook-save"><i class="fa-solid fa-floppy-disk"></i> Save my answers</button></div>
+                  <p id="jrm-workbook-status" class="jrm-workbook-status" role="status" aria-live="polite">Your answers are saved on this device only.</p>
+                </div>
+              </section>
+              <p class="jrm-story-note">This is a reader-friendly retelling based on the Bible passage above. Dialogue and scene details are used to help readers imagine the account; consult the cited Scripture for the biblical text.</p>
+            </div>
+          </article>
+        </section>
     </section>
 
     <!-- ==================== PAGE: PERSONAL DEVOTIONAL JOURNAL ==================== -->
