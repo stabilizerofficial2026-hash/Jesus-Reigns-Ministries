@@ -125,14 +125,49 @@
           tab.classList.toggle('is-active', active);
           tab.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
-        renderBookNavigator(true);
+        selectedBookId = '';
+        selectedChapterNumber = '';
+        chapters = [];
+        chapterData = null;
+        $('bible-chapters-panel').hidden = true;
+        renderBookNavigator(false);
       }));
+      const bookButtons = $('bible-book-buttons');
+      if (bookButtons) bookButtons.addEventListener('click', event => {
+        const button = event.target.closest('[data-bible-book]');
+        if (!button) return;
+        const bookId = String(button.dataset.bibleBook);
+        bookSelect.value = bookId;
+        selectedBookId = bookId;
+        bookButtons.querySelectorAll('[data-bible-book]').forEach(item => {
+          const active = item === button;
+          item.classList.toggle('is-current', active);
+          item.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        loadChapters(bookId);
+      });
+      const chapterButtons = $('bible-chapter-grid');
+      if (chapterButtons) chapterButtons.addEventListener('click', event => {
+        const button = event.target.closest('[data-bible-chapter]');
+        if (!button) return;
+        const number = String(button.dataset.bibleChapter);
+        chapterSelect.value = number;
+        selectedChapterNumber = number;
+        chapterButtons.querySelectorAll('[data-bible-chapter]').forEach(item => {
+          const active = item === button;
+          item.classList.toggle('is-current', active);
+          item.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        loadChapter(Number(number));
+      });
+      bookSelect.addEventListener('change', () => {
+        selectedBookId = String(bookSelect.value || '');
+        if (selectedBookId) loadChapters(Number(selectedBookId));
+      });
       chapterSelect.addEventListener('change', () => {
         selectedChapterNumber = String(chapterSelect.value || '');
         if (selectedChapterNumber) loadChapter(Number(selectedChapterNumber));
       });
-      const chapterSearch = $('bible-chapter-search');
-      if (chapterSearch) chapterSearch.addEventListener('input', renderChapterOptions);
       prevButton.addEventListener('click', () => move(-1));
       nextButton.addEventListener('click', () => move(1));
       searchInput.addEventListener('input', renderChapter);
@@ -208,9 +243,10 @@
     }
   }
 
-  function renderBookNavigator(autoSelect) {
+  function renderBookNavigator() {
     const host = $('bible-book-grid');
-    if (!host) return;
+    const buttons = $('bible-book-buttons');
+    if (!host || !buttons) return;
     const query = String(($('bible-book-search') || {}).value || '').trim().toLocaleLowerCase();
     const activeTab = document.querySelector('[data-bible-testament].is-active');
     const testament = activeTab ? activeTab.dataset.bibleTestament : 'all';
@@ -219,42 +255,45 @@
       const matchesTestament = testament === 'all' || (testament === 'old' ? number <= 39 : number > 39);
       return matchesTestament && book.name.toLocaleLowerCase().includes(query);
     });
-    const current = String(bookSelect.value || selectedBookId || '');
-    bookSelect.innerHTML = '';
     if (!visible.length) {
-      bookSelect.appendChild(option('No matching books', ''));
-      bookSelect.disabled = true;
-      host.textContent = 'No books match your search. Try another word or testament.';
+      host.textContent = 'No matching books.';
+      buttons.innerHTML = '<p class="bible-muted">Try another search or testament.</p>';
       return;
     }
-    bookSelect.disabled = false;
-    const currentVisible = visible.some(book => String(book.id) === current);
-    if (!currentVisible) bookSelect.appendChild(option('Choose a book…', ''));
+    const current = String(bookSelect.value || selectedBookId || '');
+    bookSelect.innerHTML = '';
     visible.forEach(book => bookSelect.appendChild(option(book.name, book.id)));
+    const currentVisible = visible.some(book => String(book.id) === current);
     if (currentVisible) bookSelect.value = current;
-    else if (autoSelect) {
-      bookSelect.value = String(visible[0].id);
-      selectedBookId = String(visible[0].id);
-      loadChapters(bookSelect.value);
-    } else bookSelect.value = '';
-    host.textContent = 'Showing ' + visible.length + ' book' + (visible.length === 1 ? '' : 's') + (testament === 'old' ? ' in the Old Testament' : testament === 'new' ? ' in the New Testament' : '');
+    else bookSelect.value = '';
+    buttons.innerHTML = visible.map(book => {
+      const active = String(book.id) === current;
+      return '<button type="button" class="bible-book-button'+(active?' is-current':'')+'" data-bible-book="'+escapeHtml(book.id)+'" aria-pressed="'+(active?'true':'false')+'">'+escapeHtml(book.name)+'</button>';
+    }).join('');
+    host.textContent = visible.length + ' books';
   }
 
   function renderChapterOptions() {
-    const query = String(($('bible-chapter-search') || {}).value || '').trim();
-    const visible = chapters.filter(number => !query || String(number).includes(query));
-    const current = String(chapterSelect.value || selectedChapterNumber || '');
-    chapterSelect.innerHTML = '';
-    if (!visible.length) {
-      chapterSelect.appendChild(option('No matching chapters', ''));
-      chapterSelect.disabled = true;
+    const host = $('bible-chapter-grid');
+    const panel = $('bible-chapters-panel');
+    if (!host || !panel) return;
+    const book = books.find(item => String(item.id) === String(bookSelect.value || selectedBookId));
+    if (!book || !chapters.length) {
+      panel.hidden = true;
+      host.innerHTML = '';
       return;
     }
+    panel.hidden = false;
+    $('bible-chapters-title').textContent = book.name + ' — Chapters';
+    const current = String(chapterSelect.value || selectedChapterNumber || '');
+    chapterSelect.innerHTML = '';
+    chapters.forEach(number => chapterSelect.appendChild(option('Chapter ' + number, String(number))));
     chapterSelect.disabled = false;
-    if (!visible.some(number => String(number) === current)) chapterSelect.appendChild(option('Choose a chapter…', ''));
-    visible.forEach(number => chapterSelect.appendChild(option('Chapter ' + number, String(number))));
-    if (visible.some(number => String(number) === current)) chapterSelect.value = current;
-    else chapterSelect.value = '';
+    if (chapters.some(number => String(number) === current)) chapterSelect.value = current;
+    host.innerHTML = chapters.map(number => {
+      const active = String(number) === current;
+      return '<button type="button" class="bible-chapter-button'+(active?' is-current':'')+'" data-bible-chapter="'+number+'" aria-pressed="'+(active?'true':'false')+'">'+number+'</button>';
+    }).join('');
   }
 
   async function loadChapters(bookId, preferredChapter) {
@@ -274,14 +313,12 @@
       if (requestId !== chaptersRequestId || selected.key !== translationKey || bookSelect.value !== String(bookId)) return;
       chapters = nextChapters;
       selectedChapterNumber = '';
-      const chapterSearch = $('bible-chapter-search');
-      if (chapterSearch) chapterSearch.value = '';
       renderChapterOptions();
       const requestedChapter = Number(preferredChapter);
-      const target = chapters.includes(requestedChapter) ? requestedChapter :
-        (requestedChapter > chapters[chapters.length - 1] ? chapters[chapters.length - 1] : chapters[0]);
+      const target = chapters.includes(requestedChapter) ? requestedChapter : chapters[0];
       chapterSelect.value = String(target);
       selectedChapterNumber = String(target);
+      renderChapterOptions();
       await loadChapter(target);
     } catch (error) {
       if (requestId !== chaptersRequestId || selected.key !== translationKey) return;
@@ -311,6 +348,7 @@
       if (requestId !== chapterRequestId || selected.key !== translationKey || bookSelect.value !== String(bookId) || chapterSelect.value !== String(number)) return;
       chapterData = result;
       chapterSelect.value = String(number);
+      renderChapterOptions();
       selectedChapterNumber = String(number);
       searchInput.value = '';
       renderChapter();
