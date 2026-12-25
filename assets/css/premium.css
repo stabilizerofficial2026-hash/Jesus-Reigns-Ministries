@@ -1658,3 +1658,63 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
  .bible-testament-tabs button{flex:1 1 auto;justify-content:center;font-size:.7rem}
 }
 @media(prefers-reduced-motion:reduce){.bible-book-chip,.bible-testament-tabs button{transition:none}}
+
+
+/* Desktop/webview navigation: use a broad centered mega-menu instead of a narrow
+   right-side drawer that hides only half the page and looks like a squeezed layout. */
+@media (min-width: 768px) {
+  .mobile-menu,
+  .mobile-menu.open {
+    position: fixed !important;
+    z-index: 140 !important;
+    top: calc(var(--header-h) + 1px) !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translateX(-50%) !important;
+    width: min(1180px, calc(100vw - 40px)) !important;
+    max-width: calc(100vw - 40px) !important;
+    max-height: calc(100dvh - var(--header-h) - 24px) !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+    border: 1px solid rgba(215,180,90,.48) !important;
+    border-top: 1px solid rgba(215,180,90,.48) !important;
+    border-radius: 0 0 20px 20px !important;
+    box-shadow: 0 22px 58px rgba(4,15,31,.34) !important;
+  }
+  .mobile-menu.open {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: start !important;
+    gap: 14px 22px !important;
+    padding: 18px 22px 22px !important;
+  }
+  .mobile-menu-top,
+  .menu-account-actions {
+    grid-column: 1 / -1 !important;
+  }
+  .mobile-menu-top { padding-bottom: 12px !important; }
+  .menu-links-primary { grid-column: 1 !important; }
+  .menu-giving-action {
+    grid-column: 2 !important;
+    width: 100% !important;
+    align-self: start !important;
+    margin: 0 0 12px !important;
+  }
+  .menu-links-secondary {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+  }
+  .menu-account-actions { grid-row: 4 !important; }
+  .mobile-menu .menu-links-primary a,
+  .mobile-menu .menu-links-secondary a {
+    min-height: 48px !important;
+    font-size: .96rem !important;
+  }
+}
+@media (min-width: 1200px) {
+  .mobile-menu.open {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) !important;
+    padding: 22px 28px 26px !important;
+  }
+}
