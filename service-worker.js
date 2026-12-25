@@ -1,5 +1,5 @@
 /* JRM PWA shell cache — bump the version whenever shell assets change. */
-const CACHE_NAME='jrm-shell-v42';
+const CACHE_NAME='jrm-shell-v43';
 const APP_SHELL=[
   '/',
   '/index.html',
@@ -20,8 +20,8 @@ const APP_SHELL=[
   '/assets/js/config.js?v=20261224d',
   '/assets/js/backend.js?v=20261224d',
   '/assets/js/devotions.js?v=20261224d',
-  '/assets/js/bible.js?v=20261225c',
-  '/assets/js/bible-stories.js?v=20261225e',
+  '/assets/js/bible.js?v=20261225d',
+  '/assets/js/bible-stories.js?v=20261225f',
   '/assets/js/forms.js?v=20261224d',
   '/assets/js/journal.js?v=20261224b',
   '/assets/js/account.js?v=20261224g',
