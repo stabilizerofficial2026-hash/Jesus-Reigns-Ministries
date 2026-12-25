@@ -203,7 +203,9 @@
     return g ? g.name : 'Group';
   }
   async function loadDiscipleship() {
-    await Promise.all([loadDiscipleshipGroups(), loadDiscipleshipMembers(), loadDiscipleshipActivities(), loadDiscipleshipAssignments(), loadDiscipleshipSubmissions(), loadDiscipleshipCheckins()]);
+    await loadDiscipleshipGroups();
+    await Promise.all([loadDiscipleshipMembers(), loadDiscipleshipActivities(), loadDiscipleshipAssignments()]);
+    await Promise.all([loadDiscipleshipSubmissions(), loadDiscipleshipCheckins()]);
   }
   async function loadDiscipleshipGroups() {
     const {data,error}=await sb.from('discipleship_groups').select('id,leader_id,name,group_type,description,is_open,created_at').order('created_at',{ascending:false});
