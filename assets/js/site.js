@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const PAGES = ['home', 'about', 'mission-vision', 'devotion', 'bible', 'journal', 'store', 'feeds', 'community', 'giving'];
+  const PAGES = ['home', 'about', 'mission-vision', 'devotion', 'bible', 'stories', 'journal', 'store', 'feeds', 'community', 'giving'];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- Routing ----------
