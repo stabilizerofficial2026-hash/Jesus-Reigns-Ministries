@@ -78,6 +78,12 @@
         <button type="button" role="tab" data-tab="donations" aria-selected="false">Giving submissions</button>
         <button type="button" role="tab" data-tab="store" aria-selected="false">Store orders</button>
       </div>
+      <div class="admin-tools inline" style="justify-content:space-between;margin:0 0 16px">
+        <label for="admin-table-search" class="muted" style="display:flex;align-items:center;gap:8px;flex:1;min-width:210px">Search current records
+          <input id="admin-table-search" type="search" placeholder="Search names, messages, references…" autocomplete="off" style="font:inherit;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;min-width:0;flex:1;background:#fff;color:#0B192C">
+        </label>
+        <button class="action ghost" id="refresh-admin-data" type="button">Refresh all data</button>
+      </div>
       <section class="card" data-panel="overview">
         <div class="overview-head"><div><h2>Ministry Overview</h2><p class="muted">Live totals from the ministry database.</p></div><button class="action ghost" id="refresh-overview" type="button">Refresh overview</button></div>
         <div class="metric-grid" aria-live="polite">
@@ -107,7 +113,7 @@
           <tbody id="community-post-body"></tbody>
         </table></div>
       </section>
-      <section class="card" data-panel="prayers">
+      <section class="card" data-panel="prayers" hidden>
         <h2>Prayer requests <span class="muted" id="prayer-count"></span></h2>
         <div class="table-wrap"><table>
           <thead><tr><th>Received</th><th>Name</th><th>Request</th><th></th></tr></thead>
