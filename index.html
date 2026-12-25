@@ -433,23 +433,27 @@
             <label>Chapter
               <select id="bible-chapter" disabled><option>—</option></select>
             </label>
-            <label>Find chapter
-              <input id="bible-chapter-search" type="search" placeholder="Search chapter number…" inputmode="numeric" autocomplete="off" aria-label="Search chapters">
-            </label>
           </div>
-          <div class="bible-browser bible-browser-compact" aria-label="Find a Bible book or chapter">
+          <section class="bible-browser bible-browser-compact" aria-label="Browse Bible books and chapters">
             <div class="bible-browser-heading">
-              <div><span class="bible-kicker">SCRIPTURE NAVIGATION</span><strong>Find a book or chapter</strong></div>
-              <span class="bible-muted">66 books • 2 testaments</span>
+              <div><span class="bible-kicker">SCRIPTURE LIBRARY</span><strong>Choose a testament</strong></div>
+              <span class="bible-muted">66 books • 1,189 chapters</span>
             </div>
             <div class="bible-testament-tabs" role="group" aria-label="Choose a testament">
-              <button type="button" class="is-active" data-bible-testament="all" aria-pressed="true">All</button>
+              <button type="button" class="is-active" data-bible-testament="all" aria-pressed="true">All Books</button>
               <button type="button" data-bible-testament="old" aria-pressed="false">Old Testament</button>
               <button type="button" data-bible-testament="new" aria-pressed="false">New Testament</button>
             </div>
-            <label class="bible-book-search bible-book-search-wide"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="bible-book-search" type="search" placeholder="Search books (Genesis, Psalms, Matthew…)" autocomplete="off" aria-label="Search Bible books"></label>
-            <p id="bible-book-grid" class="bible-book-count bible-muted" aria-live="polite">Books will appear after a translation loads.</p>
-          </div>
+            <label class="bible-book-search bible-book-search-wide"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="bible-book-search" type="search" placeholder="Search a Bible book…" autocomplete="off" aria-label="Search Bible books"></label>
+            <div class="bible-picker-section">
+              <div class="bible-picker-title"><strong>Books</strong><span id="bible-book-grid" class="bible-muted" aria-live="polite">Choose a testament to browse.</span></div>
+              <div id="bible-book-buttons" class="bible-book-buttons" aria-label="Bible books"></div>
+            </div>
+            <div class="bible-picker-section bible-chapters-section" id="bible-chapters-panel" hidden>
+              <div class="bible-picker-title"><strong id="bible-chapters-title">Chapters</strong><span class="bible-muted">Select a chapter to read</span></div>
+              <div id="bible-chapter-grid" class="bible-chapter-grid" aria-label="Bible chapters"></div>
+            </div>
+          </section>
           <div class="bible-actions">
             <button class="btn btn-navy btn-sm" type="button" id="bible-prev" disabled><i class="fa-solid fa-chevron-left"></i> Previous</button>
             <button class="btn btn-navy btn-sm" type="button" id="bible-next" disabled>Next <i class="fa-solid fa-chevron-right"></i></button>
@@ -1281,7 +1285,7 @@
   <script src="assets/js/config.js?v=20261224d" defer></script>
   <script src="assets/js/backend.js?v=20261224d" defer></script>
   <script src="assets/js/devotions.js?v=20261224d" defer></script>
-  <script src="assets/js/bible.js?v=20261225e" defer></script>
+  <script src="assets/js/bible.js?v=20261225f" defer></script>
   <script src="assets/js/bible-stories.js?v=20261225f" defer></script>
   <script src="assets/js/forms.js?v=20261224d" defer></script>
   <script src="assets/js/journal.js?v=20261224b" defer></script>
