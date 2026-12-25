@@ -30,6 +30,7 @@
   let books = [];
   let selectedBookId = '';
   let chapters = [];
+  let selectedChapterNumber = '';
   let chapterData = null;
   let fontSize = 1.12;
   let booksRequestId = 0;
@@ -126,7 +127,12 @@
         });
         renderBookNavigator(true);
       }));
-      chapterSelect.addEventListener('change', () => loadChapter(Number(chapterSelect.value)));
+      chapterSelect.addEventListener('change', () => {
+        selectedChapterNumber = String(chapterSelect.value || '');
+        if (selectedChapterNumber) loadChapter(Number(selectedChapterNumber));
+      });
+      const chapterSearch = $('bible-chapter-search');
+      if (chapterSearch) chapterSearch.addEventListener('input', renderChapterOptions);
       prevButton.addEventListener('click', () => move(-1));
       nextButton.addEventListener('click', () => move(1));
       searchInput.addEventListener('input', renderChapter);
@@ -234,6 +240,23 @@
     host.textContent = 'Showing ' + visible.length + ' book' + (visible.length === 1 ? '' : 's') + (testament === 'old' ? ' in the Old Testament' : testament === 'new' ? ' in the New Testament' : '');
   }
 
+  function renderChapterOptions() {
+    const query = String(($('bible-chapter-search') || {}).value || '').trim();
+    const visible = chapters.filter(number => !query || String(number).includes(query));
+    const current = String(chapterSelect.value || selectedChapterNumber || '');
+    chapterSelect.innerHTML = '';
+    if (!visible.length) {
+      chapterSelect.appendChild(option('No matching chapters', ''));
+      chapterSelect.disabled = true;
+      return;
+    }
+    chapterSelect.disabled = false;
+    if (!visible.some(number => String(number) === current)) chapterSelect.appendChild(option('Choose a chapter…', ''));
+    visible.forEach(number => chapterSelect.appendChild(option('Chapter ' + number, String(number))));
+    if (visible.some(number => String(number) === current)) chapterSelect.value = current;
+    else chapterSelect.value = '';
+  }
+
   async function loadChapters(bookId, preferredChapter) {
     const requestId = ++chaptersRequestId;
     ++chapterRequestId;
@@ -250,13 +273,15 @@
       }
       if (requestId !== chaptersRequestId || selected.key !== translationKey || bookSelect.value !== String(bookId)) return;
       chapters = nextChapters;
-      chapterSelect.innerHTML = '';
-      chapters.forEach(n => chapterSelect.appendChild(option('Chapter ' + n, String(n))));
-      chapterSelect.disabled = !chapters.length;
+      selectedChapterNumber = '';
+      const chapterSearch = $('bible-chapter-search');
+      if (chapterSearch) chapterSearch.value = '';
+      renderChapterOptions();
       const requestedChapter = Number(preferredChapter);
       const target = chapters.includes(requestedChapter) ? requestedChapter :
         (requestedChapter > chapters[chapters.length - 1] ? chapters[chapters.length - 1] : chapters[0]);
       chapterSelect.value = String(target);
+      selectedChapterNumber = String(target);
       await loadChapter(target);
     } catch (error) {
       if (requestId !== chaptersRequestId || selected.key !== translationKey) return;
@@ -286,6 +311,7 @@
       if (requestId !== chapterRequestId || selected.key !== translationKey || bookSelect.value !== String(bookId) || chapterSelect.value !== String(number)) return;
       chapterData = result;
       chapterSelect.value = String(number);
+      selectedChapterNumber = String(number);
       searchInput.value = '';
       renderChapter();
       const sourceNotice = selected.source === 'gb'
