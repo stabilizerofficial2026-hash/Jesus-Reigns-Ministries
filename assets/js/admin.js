@@ -52,7 +52,7 @@
     loginView.hidden = true;
     appView.hidden = false;
     signOutBtn.hidden = false;
-    await Promise.all([loadOverview(), loadCommunityPosts(), loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions(), loadDonations(), loadStoreOrders()]);
+    await Promise.all([loadOverview(), loadCommunityPosts(), loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions(), loadDonations(), loadStoreOrders(), loadDiscipleship()]);
     if (adminChatChannel) sb.removeChannel(adminChatChannel);
     updateAlertControls();
     adminChatChannel = sb.channel('admin-facilitator-live-chat')
@@ -183,13 +183,100 @@
     refreshAllButton.disabled = true;
     refreshAllButton.textContent = 'Refreshing…';
     try {
-      await Promise.allSettled([loadOverview(), loadCommunityPosts(), loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions(), loadDonations(), loadStoreOrders()]);
+      await Promise.allSettled([loadOverview(), loadCommunityPosts(), loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions(), loadDonations(), loadStoreOrders(), loadDiscipleship()]);
       say($('#admin-msg'), 'Admin data refresh completed. Check any section showing an error.', 'good');
       applyAdminSearch();
     } finally {
       refreshAllButton.disabled = false;
       refreshAllButton.textContent = 'Refresh all data';
     }
+  });
+
+
+  // ----- Discipleship administration -----
+  let discipleshipGroups = [];
+  let discipleshipAssignments = [];
+  let discipleshipMembers = [];
+  let discipleshipNames = {};
+  function groupLabel(id) {
+    const g = discipleshipGroups.find(x => x.id === id);
+    return g ? g.name : 'Group';
+  }
+  async function loadDiscipleship() {
+    await Promise.all([loadDiscipleshipGroups(), loadDiscipleshipMembers(), loadDiscipleshipActivities(), loadDiscipleshipAssignments(), loadDiscipleshipSubmissions(), loadDiscipleshipCheckins()]);
+  }
+  async function loadDiscipleshipGroups() {
+    const {data,error}=await sb.from('discipleship_groups').select('id,leader_id,name,group_type,description,is_open,created_at').order('created_at',{ascending:false});
+    if(error) return say($('#admin-msg'),'Could not load discipleship groups: '+error.message,'bad');
+    discipleshipGroups=data||[];
+    const ids=[...new Set(discipleshipGroups.map(g=>g.leader_id))];
+    if(ids.length){const {data:profiles}=await sb.from('members').select('user_id,full_name,email').in('user_id',ids); (profiles||[]).forEach(p=>{discipleshipNames[p.user_id]=p.full_name||p.email||'Member';});}
+    const {data:members}=await sb.from('discipleship_group_members').select('group_id,user_id,status');
+    const counts={}; (members||[]).forEach(m=>{counts[m.group_id]=(counts[m.group_id]||0)+(m.status==='approved'?1:0);});
+    $('#discipleship-groups-body').innerHTML=discipleshipGroups.map(g=>'<tr><td><strong>'+esc(g.name)+'</strong><br><span class="muted">'+esc(g.description||'')+'</span></td><td>'+esc(g.group_type)+'</td><td>'+esc(discipleshipNames[g.leader_id]||'Ministry admin')+'</td><td>'+ (g.is_open?'Yes':'No')+'</td><td>'+ (counts[g.id]||0)+'</td><td class="inline"><button class="action ghost" type="button" data-toggle-dgroup="'+esc(g.id)+'">'+(g.is_open?'Close':'Open')+'</button><button class="action danger" type="button" data-delete-dgroup="'+esc(g.id)+'">Delete</button></td></tr>').join('')||'<tr><td colspan="6" class="muted">No groups created yet.</td></tr>';
+    const opts=discipleshipGroups.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>').join('')||'<option value="">Create a group first</option>';
+    ['#discipleship-activity-group','#discipleship-assignment-group'].forEach(s=>$(s).innerHTML=opts);
+  }
+  async function loadDiscipleshipMembers() {
+    const {data,error}=await sb.from('discipleship_group_members').select('id,group_id,user_id,status,requested_at,updated_at').order('requested_at',{ascending:false});
+    if(error) return say($('#admin-msg'),'Could not load group membership: '+error.message,'bad');
+    discipleshipMembers=data||[];
+    const ids=[...new Set(discipleshipMembers.map(m=>m.user_id))];
+    if(ids.length){const {data:profiles}=await sb.from('members').select('user_id,full_name,email').in('user_id',ids);(profiles||[]).forEach(p=>{discipleshipNames[p.user_id]=p.full_name||p.email||'Member';});}
+    $('#discipleship-members-body').innerHTML=discipleshipMembers.map(m=>'<tr><td>'+esc(groupLabel(m.group_id))+'</td><td>'+esc(discipleshipNames[m.user_id]||'Member')+'</td><td>'+esc(m.status)+'</td><td>'+esc(m.requested_at?fmtDate(m.requested_at):'—')+'</td><td class="inline">'+(m.status!=='approved'?'<button class="action" type="button" data-dmember-status="approved" data-dmember-id="'+esc(m.id)+'">Approve</button>':'')+(m.status!=='abandoned'?'<button class="action danger" type="button" data-dmember-status="abandoned" data-dmember-id="'+esc(m.id)+'">Remove</button>':'')+'</td></tr>').join('')||'<tr><td colspan="5" class="muted">No membership requests or members.</td></tr>';
+  }
+  async function loadDiscipleshipActivities() {
+    const {data,error}=await sb.from('discipleship_activities').select('id,group_id,title,activity_at,details').order('activity_at',{ascending:false}).limit(300);
+    if(error) return say($('#admin-msg'),'Could not load activities: '+error.message,'bad');
+    $('#discipleship-activities-body').innerHTML=(data||[]).map(a=>'<tr><td>'+esc(fmtDate(a.activity_at))+'</td><td>'+esc(groupLabel(a.group_id))+'</td><td>'+esc(a.title)+'</td><td>'+esc(a.details)+'</td><td><button class="action danger" type="button" data-delete-dactivity="'+esc(a.id)+'">Delete</button></td></tr>').join('')||'<tr><td colspan="5" class="muted">No activities yet.</td></tr>';
+  }
+  async function loadDiscipleshipAssignments() {
+    const {data,error}=await sb.from('discipleship_assignments').select('id,group_id,title,assignment_type,due_at,instructions').order('created_at',{ascending:false}).limit(300);
+    if(error) return say($('#admin-msg'),'Could not load assignments: '+error.message,'bad');
+    discipleshipAssignments=data||[];
+    $('#discipleship-assignments-body').innerHTML=discipleshipAssignments.map(a=>'<tr><td><strong>'+esc(a.title)+'</strong><br><span class="muted">'+esc(a.instructions)+'</span></td><td>'+esc(groupLabel(a.group_id))+'</td><td>'+esc(a.assignment_type)+'</td><td>'+esc(a.due_at?fmtDate(a.due_at):'—')+'</td><td><button class="action danger" type="button" data-delete-dassignment="'+esc(a.id)+'">Delete</button></td></tr>').join('')||'<tr><td colspan="5" class="muted">No assignments yet.</td></tr>';
+  }
+  async function loadDiscipleshipSubmissions() {
+    const {data,error}=await sb.from('discipleship_assignment_submissions').select('id,assignment_id,user_id,answer,submitted_at,reviewed_at,leader_feedback').order('submitted_at',{ascending:false}).limit(500);
+    if(error) return say($('#admin-msg'),'Could not load assignment submissions: '+error.message,'bad');
+    const rows=data||[], ids=[...new Set(rows.map(r=>r.user_id))];
+    if(ids.length){const {data:profiles}=await sb.from('members').select('user_id,full_name,email').in('user_id',ids);(profiles||[]).forEach(p=>{discipleshipNames[p.user_id]=p.full_name||p.email||'Member';});}
+    $('#discipleship-submissions-body').innerHTML=rows.map(r=>{const a=discipleshipAssignments.find(x=>x.id===r.assignment_id);return '<tr><td>'+esc(fmtDate(r.submitted_at))+'</td><td>'+esc(a?a.title:'Assignment')+'</td><td>'+esc(discipleshipNames[r.user_id]||'Member')+'</td><td style="white-space:pre-wrap;min-width:220px">'+esc(r.answer)+'</td><td><textarea id="dfeedback-'+esc(r.id)+'" maxlength="4000" placeholder="Write feedback">'+esc(r.leader_feedback||'')+'</textarea><button class="action" type="button" data-review-dsubmission="'+esc(r.id)+'">Save feedback</button><br><span class="muted">'+(r.reviewed_at?'Reviewed '+esc(fmtDate(r.reviewed_at)):'Not reviewed')+'</span></td></tr>';}).join('')||'<tr><td colspan="5" class="muted">No assignment submissions yet.</td></tr>';
+  }
+  async function loadDiscipleshipCheckins() {
+    const {data,error}=await sb.from('discipleship_devotion_checkins').select('id,group_id,user_id,devotion_date,scripture_ref,reflection,question_answer,checked_in_at').order('checked_in_at',{ascending:false}).limit(500);
+    if(error) return say($('#admin-msg'),'Could not load devotion check-ins: '+error.message,'bad');
+    const rows=data||[],ids=[...new Set(rows.map(r=>r.user_id))];
+    if(ids.length){const {data:profiles}=await sb.from('members').select('user_id,full_name,email').in('user_id',ids);(profiles||[]).forEach(p=>{discipleshipNames[p.user_id]=p.full_name||p.email||'Member';});}
+    $('#discipleship-checkins-body').innerHTML=rows.map(r=>'<tr><td>'+esc(r.devotion_date||'')+'</td><td>'+esc(groupLabel(r.group_id))+'</td><td>'+esc(discipleshipNames[r.user_id]||'Member')+'</td><td>'+esc(r.scripture_ref||'')+'</td><td style="white-space:pre-wrap">'+esc(r.reflection||'')+'</td><td style="white-space:pre-wrap">'+esc(r.question_answer||'')+'</td></tr>').join('')||'<tr><td colspan="6" class="muted">No devotion check-ins yet.</td></tr>';
+  }
+  function showDiscipleshipView(name) {
+    document.querySelectorAll('[data-discipleship-panel]').forEach(p=>p.hidden=p.dataset.discipleshipPanel!==name);
+  }
+  $('#discipleship-group-form').addEventListener('submit',async function(e){
+    e.preventDefault();const f=e.currentTarget;const {data:sessionData}=await sb.auth.getSession();const user=sessionData.session.user;
+    const row={leader_id:user.id,name:f.elements.name.value.trim(),group_type:f.elements.group_type.value,description:f.elements.description.value.trim(),is_open:f.elements.is_open.checked};
+    const {error}=await sb.from('discipleship_groups').insert(row);if(error)return say($('#discipleship-group-msg'),'Create failed: '+error.message,'bad');
+    f.reset();f.elements.is_open.checked=true;say($('#discipleship-group-msg'),'Group created.','good');await loadDiscipleshipGroups();await loadDiscipleshipActivities();await loadDiscipleshipAssignments();
+  });
+  $('#discipleship-activity-form').addEventListener('submit',async function(e){
+    e.preventDefault();const f=e.currentTarget;const {data:s}=await sb.auth.getSession();const {error}=await sb.from('discipleship_activities').insert({group_id:f.elements.group_id.value,leader_id:s.session.user.id,title:f.elements.title.value.trim(),activity_at:new Date(f.elements.activity_at.value).toISOString(),details:f.elements.details.value.trim()});
+    if(error)return say($('#discipleship-activity-msg'),'Publish failed: '+error.message,'bad');f.reset();await loadDiscipleshipActivities();say($('#discipleship-activity-msg'),'Activity published.','good');
+  });
+  $('#discipleship-assignment-form').addEventListener('submit',async function(e){
+    e.preventDefault();const f=e.currentTarget;const {data:s}=await sb.auth.getSession();const due=f.elements.due_at.value;
+    const {error}=await sb.from('discipleship_assignments').insert({group_id:f.elements.group_id.value,leader_id:s.session.user.id,title:f.elements.title.value.trim(),assignment_type:f.elements.assignment_type.value,instructions:f.elements.instructions.value.trim(),due_at:due?new Date(due).toISOString():null});
+    if(error)return say($('#discipleship-assignment-msg'),'Publish failed: '+error.message,'bad');f.reset();await loadDiscipleshipAssignments();say($('#discipleship-assignment-msg'),'Assignment published.','good');
+  });
+  document.querySelectorAll('[data-discipleship-view]').forEach(b=>b.addEventListener('click',()=>showDiscipleshipView(b.dataset.discipleshipView)));
+  document.addEventListener('click',async function(e){
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.dmemberId){const {error}=await sb.from('discipleship_group_members').update({status:b.dataset.dmemberStatus,updated_at:new Date().toISOString()}).eq('id',b.dataset.dmemberId);if(error)return say($('#admin-msg'),'Membership update failed: '+error.message,'bad');await loadDiscipleshipMembers();await loadDiscipleshipGroups();return;}
+    if(b.dataset.toggleDgroup){const g=discipleshipGroups.find(x=>x.id===b.dataset.toggleDgroup);if(!g)return;const {error}=await sb.from('discipleship_groups').update({is_open:!g.is_open}).eq('id',g.id);if(error)return say($('#admin-msg'),'Group update failed: '+error.message,'bad');return loadDiscipleshipGroups();}
+    if(b.dataset.deleteDgroup){if(!confirm('Delete this group and its linked activities, assignments, membership and check-ins?'))return;const {error}=await sb.from('discipleship_groups').delete().eq('id',b.dataset.deleteDgroup);if(error)return say($('#admin-msg'),'Group delete failed: '+error.message,'bad');await loadDiscipleship();return;}
+    if(b.dataset.deleteDactivity){if(!confirm('Delete this activity?'))return;const {error}=await sb.from('discipleship_activities').delete().eq('id',b.dataset.deleteDactivity);if(error)return say($('#admin-msg'),'Delete failed: '+error.message,'bad');return loadDiscipleshipActivities();}
+    if(b.dataset.deleteDassignment){if(!confirm('Delete this assignment and its submissions?'))return;const {error}=await sb.from('discipleship_assignments').delete().eq('id',b.dataset.deleteDassignment);if(error)return say($('#admin-msg'),'Delete failed: '+error.message,'bad');await loadDiscipleshipAssignments();return loadDiscipleshipSubmissions();}
+    if(b.dataset.reviewDsubmission){const field=$('#dfeedback-'+b.dataset.reviewDsubmission);const {error}=await sb.from('discipleship_assignment_submissions').update({leader_feedback:field.value.trim(),reviewed_at:new Date().toISOString()}).eq('id',b.dataset.reviewDsubmission);if(error)return say($('#admin-msg'),'Could not save feedback: '+error.message,'bad');say($('#admin-msg'),'Submission feedback saved.','good');return loadDiscipleshipSubmissions();}
   });
 
   // ----- Admin overview -----
@@ -442,6 +529,7 @@
       });
       applyAdminSearch();
       if (t.dataset.tab === 'store') loadStoreOrders();
+      if (t.dataset.tab === 'discipleship') { showDiscipleshipView('groups'); loadDiscipleship(); }
       return;
     }
 
