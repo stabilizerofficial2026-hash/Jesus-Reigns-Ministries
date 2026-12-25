@@ -113,6 +113,7 @@
       <div class="menu-links-secondary" aria-label="More pages and ministry tools">
         <span class="menu-section-label">More pages</span>
         <a href="#bible" data-page="bible"><span>Holy Bible</span></a>
+        <a href="#stories" data-page="stories"><span>Bible Stories</span></a>
         <a href="#store" data-page="store"><span>JRM Store</span></a>
         <a href="#community" data-page="community"><span>Community &amp; Discipleship</span></a>
         <a href="#journal" data-page="journal"><span>Journal &amp; Reminders</span></a>
@@ -415,6 +416,75 @@
           <h2 id="bible-title">The Holy Bible</h2>
           <p>Read Scripture in English, Tagalog, or Bisaya when an approved translation is available.</p>
         </div>
+
+        <div class="bible-card">
+          <div class="bible-toolbar">
+            <label>Find a Bible version
+              <input id="bible-translation-search" type="search" placeholder="Search English, KJV, Tagalog, Cebuano…" autocomplete="off">
+            </label>
+            <label>Language / Translation
+              <select id="bible-translation" aria-label="Bible language">
+                <option value="">Loading available translations…</option>
+              </select>
+            </label>
+            <label>Book
+              <select id="bible-book" disabled><option>Select a translation first</option></select>
+            </label>
+            <label>Chapter
+              <select id="bible-chapter" disabled><option>—</option></select>
+            </label>
+          </div>
+          <div class="bible-browser" aria-label="Browse Bible books">
+            <div class="bible-browser-heading">
+              <div><span class="bible-kicker">QUICK NAVIGATION</span><strong>Choose a book of the Bible</strong></div>
+              <label class="bible-book-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="bible-book-search" type="search" placeholder="Find a book…" autocomplete="off" aria-label="Find a Bible book"></label>
+            </div>
+            <div class="bible-testament-tabs" role="group" aria-label="Filter Bible books">
+              <button type="button" class="is-active" data-bible-testament="all" aria-pressed="true">All books <span>66</span></button>
+              <button type="button" data-bible-testament="old" aria-pressed="false">Old Testament <span>39</span></button>
+              <button type="button" data-bible-testament="new" aria-pressed="false">New Testament <span>27</span></button>
+            </div>
+            <div id="bible-book-grid" class="bible-book-grid" aria-live="polite">
+              <span class="bible-muted">Book list will appear when a translation loads.</span>
+            </div>
+          </div>
+          <div class="bible-actions">
+            <button class="btn btn-navy btn-sm" type="button" id="bible-prev" disabled><i class="fa-solid fa-chevron-left"></i> Previous</button>
+            <button class="btn btn-navy btn-sm" type="button" id="bible-next" disabled>Next <i class="fa-solid fa-chevron-right"></i></button>
+            <label class="bible-search">Find in chapter
+              <input id="bible-search" type="search" placeholder="Search a word or phrase…" autocomplete="off">
+            </label>
+            <button class="btn btn-ghost btn-sm" type="button" id="bible-font-down" aria-label="Decrease text size">A−</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="bible-font-up" aria-label="Increase text size">A+</button>
+          </div>
+          <p id="bible-status" class="bible-status" role="status" aria-live="polite">Preparing your Bible reader…</p>
+          <article id="bible-reading" class="bible-reading" aria-live="polite">
+            <p class="bible-placeholder">The Word of God will appear here.</p>
+          </article>
+          <p id="bible-attribution" class="bible-attribution"></p>
+          <div class="bible-bottom-actions">
+            <button class="btn btn-ghost btn-sm" type="button" id="bible-bookmark" disabled><i class="fa-regular fa-bookmark"></i> Save reading place</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="bible-copy-chapter" disabled><i class="fa-regular fa-copy"></i> Copy chapter</button>
+          </div>
+          <div class="bible-saved">
+            <strong><i class="fa-regular fa-bookmark"></i> Saved reading places</strong>
+            <div id="bible-bookmarks"><span class="bible-muted">No saved passages yet.</span></div>
+            <strong class="bible-saved-heading"><i class="fa-solid fa-highlighter"></i> My highlighted verses</strong>
+            <div id="bible-highlights"><span class="bible-muted">Sign in to save highlighted verses across devices.</span></div>
+          </div>
+        </div>
+        <p class="bible-disclaimer">Scripture text is provided by the Free Use Bible API. Each translation remains subject to its own license and attribution requirements. Tagalog translations that require separate publisher permission will not be displayed until authorized.</p>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: BIBLE STORIES ==================== -->
+    <section id="page-stories" class="page" aria-labelledby="stories-page-title">
+      <div class="container bible-wrap">
+        <div class="section-head">
+          <span class="eyebrow">Discover • Imagine • Grow in Faith</span>
+          <h2 id="stories-page-title">Bible Stories</h2>
+          <p>Explore the people, journeys, miracles, and teachings of Scripture through clear, engaging stories for every age.</p>
+        </div>
         <section class="jrm-stories" aria-labelledby="jrm-stories-title">
           <div class="jrm-stories-heading">
             <div><span class="eyebrow">Discover • Imagine • Grow in Faith</span>
@@ -423,6 +493,15 @@
             </div>
             <div class="jrm-story-count"><strong>8</strong><span>Featured stories</span></div>
           </div>
+          <div class="jrm-story-language">
+  <label for="jrm-story-language"><i class="fa-solid fa-language" aria-hidden="true"></i> Change language</label>
+  <select id="jrm-story-language" aria-label="Choose Bible Stories language">
+    <option value="en">English</option>
+    <option value="tl">Filipino (Tagalog)</option>
+    <option value="ceb">Cebuano (Visayan)</option>
+  </select>
+  <p id="jrm-story-language-note" class="jrm-story-translation-note">English is the original story text. Tagalog and Cebuano translations are machine-assisted and should be reviewed for biblical accuracy.</p>
+</div>
           <div class="jrm-stories-tools">
             <label class="jrm-story-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
               <input id="jrm-story-search" type="search" placeholder="Search stories, people, or themes…" autocomplete="off" aria-label="Search Bible stories">
@@ -482,63 +561,6 @@
             </div>
           </article>
         </section>
-        <div class="bible-card">
-          <div class="bible-toolbar">
-            <label>Find a Bible version
-              <input id="bible-translation-search" type="search" placeholder="Search English, KJV, Tagalog, Cebuano…" autocomplete="off">
-            </label>
-            <label>Language / Translation
-              <select id="bible-translation" aria-label="Bible language">
-                <option value="">Loading available translations…</option>
-              </select>
-            </label>
-            <label>Book
-              <select id="bible-book" disabled><option>Select a translation first</option></select>
-            </label>
-            <label>Chapter
-              <select id="bible-chapter" disabled><option>—</option></select>
-            </label>
-          </div>
-          <div class="bible-browser" aria-label="Browse Bible books">
-            <div class="bible-browser-heading">
-              <div><span class="bible-kicker">QUICK NAVIGATION</span><strong>Choose a book of the Bible</strong></div>
-              <label class="bible-book-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="bible-book-search" type="search" placeholder="Find a book…" autocomplete="off" aria-label="Find a Bible book"></label>
-            </div>
-            <div class="bible-testament-tabs" role="group" aria-label="Filter Bible books">
-              <button type="button" class="is-active" data-bible-testament="all" aria-pressed="true">All books <span>66</span></button>
-              <button type="button" data-bible-testament="old" aria-pressed="false">Old Testament <span>39</span></button>
-              <button type="button" data-bible-testament="new" aria-pressed="false">New Testament <span>27</span></button>
-            </div>
-            <div id="bible-book-grid" class="bible-book-grid" aria-live="polite">
-              <span class="bible-muted">Book list will appear when a translation loads.</span>
-            </div>
-          </div>
-          <div class="bible-actions">
-            <button class="btn btn-navy btn-sm" type="button" id="bible-prev" disabled><i class="fa-solid fa-chevron-left"></i> Previous</button>
-            <button class="btn btn-navy btn-sm" type="button" id="bible-next" disabled>Next <i class="fa-solid fa-chevron-right"></i></button>
-            <label class="bible-search">Find in chapter
-              <input id="bible-search" type="search" placeholder="Search a word or phrase…" autocomplete="off">
-            </label>
-            <button class="btn btn-ghost btn-sm" type="button" id="bible-font-down" aria-label="Decrease text size">A−</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="bible-font-up" aria-label="Increase text size">A+</button>
-          </div>
-          <p id="bible-status" class="bible-status" role="status" aria-live="polite">Preparing your Bible reader…</p>
-          <article id="bible-reading" class="bible-reading" aria-live="polite">
-            <p class="bible-placeholder">The Word of God will appear here.</p>
-          </article>
-          <p id="bible-attribution" class="bible-attribution"></p>
-          <div class="bible-bottom-actions">
-            <button class="btn btn-ghost btn-sm" type="button" id="bible-bookmark" disabled><i class="fa-regular fa-bookmark"></i> Save reading place</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="bible-copy-chapter" disabled><i class="fa-regular fa-copy"></i> Copy chapter</button>
-          </div>
-          <div class="bible-saved">
-            <strong><i class="fa-regular fa-bookmark"></i> Saved reading places</strong>
-            <div id="bible-bookmarks"><span class="bible-muted">No saved passages yet.</span></div>
-            <strong class="bible-saved-heading"><i class="fa-solid fa-highlighter"></i> My highlighted verses</strong>
-            <div id="bible-highlights"><span class="bible-muted">Sign in to save highlighted verses across devices.</span></div>
-          </div>
-        </div>
-        <p class="bible-disclaimer">Scripture text is provided by the Free Use Bible API. Each translation remains subject to its own license and attribution requirements. Tagalog translations that require separate publisher permission will not be displayed until authorized.</p>
       </div>
     </section>
 
