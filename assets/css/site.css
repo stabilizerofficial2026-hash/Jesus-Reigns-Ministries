@@ -990,3 +990,105 @@ main { flex: 1; padding-top: var(--header-h); }
 .jrm-workbook-footer span,.jrm-workbook-status{font-size:.76rem;color:#64748b}
 .jrm-workbook-status{margin:0}
 @media(max-width:600px){.jrm-workbook-footer button{width:100%}.jrm-workbook-question{padding:.7rem}}
+
+
+/* =========================================================
+   JRM Bible Stories — responsive desktop + phone experience
+   ========================================================= */
+.stories-page-wrap{width:min(100% - 2rem,1200px);max-width:1200px;margin-inline:auto;padding:clamp(1.1rem,3vw,2.4rem) 0 5rem}
+.stories-page-hero{position:relative;isolation:isolate;overflow:hidden;margin:0 0 1.35rem;padding:clamp(1.35rem,4vw,3rem);border:1px solid rgba(212,175,55,.4);border-radius:1.25rem;background:radial-gradient(circle at 88% 15%,rgba(226,190,91,.2),transparent 25%),linear-gradient(125deg,#091a32,#173c65 70%,#244d78);color:#fff;box-shadow:0 18px 44px rgba(7,23,45,.14)}
+.stories-page-hero:after{content:"";position:absolute;z-index:-1;width:17rem;height:17rem;right:-5rem;bottom:-10rem;border:1px solid rgba(245,217,139,.35);border-radius:50%;box-shadow:0 0 0 22px rgba(245,217,139,.06),0 0 0 48px rgba(245,217,139,.04)}
+.stories-page-hero .eyebrow{color:#f3d98f;font-weight:800;letter-spacing:.14em;font-size:.72rem}
+.stories-page-hero h2{margin:.45rem 0 .6rem;color:#fff;font:700 clamp(2rem,5vw,3.3rem)/1.05 "Playfair Display",Georgia,serif}
+.stories-page-hero p{max-width:54rem;margin:0;color:#e8eef7;font-size:clamp(.95rem,1.6vw,1.08rem);line-height:1.75}
+.stories-hero-pills{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.15rem}
+.stories-hero-pills span{padding:.38rem .7rem;border:1px solid rgba(245,217,139,.35);border-radius:999px;background:rgba(255,255,255,.08);color:#f7e5b1;font-size:.76rem;font-weight:700}
+#page-stories .jrm-stories{width:100%;max-width:none;margin:0;padding:clamp(1rem,2.8vw,2rem);border:1px solid rgba(212,175,55,.28);border-radius:1.2rem;background:#fbfaf6;box-shadow:0 12px 35px rgba(10,25,48,.06)}
+#page-stories .jrm-stories-heading{display:flex;align-items:center;justify-content:space-between;gap:1.25rem;margin-bottom:1.15rem}
+#page-stories .jrm-stories-heading h3{margin:.25rem 0;color:var(--navy);font:700 clamp(1.4rem,3vw,2rem)/1.15 "Playfair Display",Georgia,serif}
+#page-stories .jrm-stories-heading p{max-width:52rem;margin:0;color:var(--muted);line-height:1.65}
+#page-stories .jrm-story-language{display:grid;grid-template-columns:1fr minmax(12rem,18rem);align-items:center;gap:.45rem 1rem;margin:1.1rem 0;padding:1rem 1.1rem;border:1px solid rgba(212,175,55,.42);border-radius:.9rem;background:#fff;color:var(--navy)}
+#page-stories .jrm-story-language label{display:flex;align-items:center;gap:.55rem;font-weight:800}
+#page-stories .jrm-story-language select{width:100%;min-width:0;padding:.72rem .8rem;border:1px solid #d9cfb9;border-radius:.65rem;background:#fbfaf6;color:var(--navy);font:inherit}
+#page-stories .jrm-story-language p{grid-column:1/-1;margin:0;color:#64748b;font-size:.76rem;line-height:1.5}
+#page-stories .jrm-story-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.15rem}
+#page-stories .jrm-story-card{min-width:0}
+#page-stories .jrm-story-art{min-height:210px}
+#page-stories .jrm-story-card-content{padding:1.1rem}
+#page-stories .jrm-story-card-content h4{font-size:1.08rem}
+#page-stories .jrm-story-card-content p{font-size:.9rem;line-height:1.6}
+#page-stories .jrm-story-reader{margin-top:1.4rem;padding:clamp(1rem,3vw,2rem)}
+#page-stories .jrm-story-cover{min-height:clamp(240px,34vw,430px);padding:clamp(1.4rem,4vw,3rem)}
+#page-stories .jrm-story-cover h3{max-width:16ch;font-size:clamp(2rem,4.4vw,3.4rem)}
+#page-stories .jrm-story-character{max-width:60rem;line-height:1.65}
+#page-stories .jrm-story-body{max-width:66rem;font-size:1.08rem;line-height:1.9}
+#page-stories .jrm-story-body section{margin:1.25rem 0}
+#page-stories .jrm-manga-sequence{max-width:1120px;margin:2rem auto 1.4rem}
+#page-stories .jrm-manga-heading{margin-bottom:1rem;padding:1rem 1.15rem;border-left:4px solid var(--gold-strong);background:#f8f4e9}
+#page-stories .jrm-manga-heading h3{margin:.25rem 0;color:var(--navy);font:700 clamp(1.45rem,3vw,2rem) "Playfair Display",Georgia,serif}
+#page-stories .jrm-manga-heading p{margin:0;color:#64748b;font-size:.82rem;line-height:1.55}
+#page-stories .jrm-manga-panel{overflow:hidden;min-width:0;border:2px solid #172c48;border-radius:.85rem;background:#fff;box-shadow:5px 6px 0 rgba(15,35,61,.12)}
+#page-stories .jrm-manga-art{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:5/4;background:#dce4ed}
+#page-stories .jrm-manga-art:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(10,24,42,.14) 1px,transparent 1.5px);background-size:6px 6px;mix-blend-mode:multiply;opacity:.28}
+#page-stories .jrm-manga-art img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(1.08) contrast(1.06)}
+#page-stories .jrm-manga-panel-2 .jrm-manga-art img{object-position:65% center;transform:scale(1.08)}
+#page-stories .jrm-manga-panel-3 .jrm-manga-art img{object-position:35% center;transform:scale(1.12)}
+#page-stories .jrm-manga-frame-number{position:absolute;z-index:2;top:.65rem;left:.65rem;padding:.22rem .48rem;border:1px solid rgba(255,255,255,.8);background:#102a4b;color:#f7df9a;font-weight:900;font-size:.72rem;letter-spacing:.08em}
+#page-stories .jrm-manga-scene{position:absolute;z-index:2;left:.7rem;right:.7rem;bottom:.7rem;padding:.5rem .65rem;border:1px solid rgba(255,255,255,.55);background:rgba(8,24,45,.84);color:#fff;font:700 1rem "Playfair Display",Georgia,serif}
+#page-stories .jrm-manga-dialogue{display:grid;gap:.5rem;padding:.85rem;background:repeating-linear-gradient(135deg,#fff 0,#fff 10px,#faf8f2 10px,#faf8f2 20px)}
+#page-stories .jrm-speech-row{display:flex;flex-direction:column;align-items:flex-start;max-width:94%;gap:.15rem}
+#page-stories .jrm-speech-row.is-right{align-self:flex-end;align-items:flex-end}
+#page-stories .jrm-speaker{padding:0 .35rem;color:#80621e;font-size:.68rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+#page-stories .jrm-speech-bubble{position:relative;margin:0;padding:.62rem .8rem;border:1.5px solid #172c48;border-radius:.8rem  .8rem .8rem .15rem;background:#fff;color:#152a45;font-size:.88rem;line-height:1.5;box-shadow:2px 3px 0 rgba(15,35,61,.12)}
+#page-stories .jrm-speech-row.is-right .jrm-speech-bubble{border-radius:.8rem .8rem .15rem .8rem;background:#fff5d9}
+#page-stories .jrm-manga-caption{margin:0;padding:.55rem .85rem;border-top:1px solid #e7dfce;background:#f5f0e4;color:#5b6472;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-align:right}
+#page-stories .jrm-story-reflection{max-width:66rem}
+#page-stories .jrm-story-workbook{max-width:none}
+@media(max-width:980px){
+ #page-stories .jrm-story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #page-stories .jrm-manga-sequence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+ #page-stories .jrm-manga-heading{grid-column:1/-1}
+}
+@media(max-width:640px){
+ .stories-page-wrap{width:calc(100% - 1rem);padding:1rem 0 6rem}
+ .stories-page-hero{padding:1.25rem;border-radius:1rem}
+ .stories-page-hero h2{font-size:2rem}
+ #page-stories .jrm-stories{padding:.8rem;border-radius:1rem}
+ #page-stories .jrm-stories-heading{align-items:flex-start}
+ #page-stories .jrm-stories-heading p{font-size:.86rem}
+ #page-stories .jrm-story-count{width:3.7rem;height:3.7rem;border-radius:.8rem}
+ #page-stories .jrm-story-count strong{font-size:1.25rem}
+ #page-stories .jrm-story-count span{font-size:.48rem}
+ #page-stories .jrm-story-language{grid-template-columns:1fr;padding:.85rem}
+ #page-stories .jrm-story-language p{grid-column:1}
+ #page-stories .jrm-story-grid{grid-template-columns:1fr;gap:.8rem}
+ #page-stories .jrm-story-art{min-height:190px}
+ #page-stories .jrm-story-card{display:grid;grid-template-columns:36% minmax(0,1fr);align-items:stretch}
+ #page-stories .jrm-story-art{min-height:100%;height:100%;padding:.7rem}
+ #page-stories .jrm-story-art .art-meta strong{font-size:.9rem}
+ #page-stories .jrm-story-art .art-meta small{font-size:.53rem}
+ #page-stories .jrm-story-card-content{padding:.8rem;gap:.4rem}
+ #page-stories .jrm-story-card-content h4{font-size:.94rem}
+ #page-stories .jrm-story-card-content p{font-size:.78rem;line-height:1.45}
+ #page-stories .jrm-story-tags span{font-size:.58rem}
+ #page-stories .jrm-story-open button{padding:.55rem;font-size:.78rem}
+ #page-stories .jrm-story-reader{padding:.8rem}
+ #page-stories .jrm-story-reader-top{gap:.4rem}
+ #page-stories .jrm-story-cover{min-height:230px;padding:1.1rem}
+ #page-stories .jrm-story-cover h3{font-size:1.8rem}
+ #page-stories .jrm-story-reader-controls{align-items:stretch}
+ #page-stories .jrm-story-reader-controls label,#page-stories .jrm-story-reader-controls select{width:100%;min-width:0}
+ #page-stories .jrm-story-read-actions{display:grid;grid-template-columns:auto auto 1fr;width:100%}
+ #page-stories .jrm-story-read-actions button{min-width:0}
+ #page-stories .jrm-story-body{font-size:1rem;line-height:1.78}
+ #page-stories .jrm-manga-sequence{grid-template-columns:1fr;gap:.9rem;margin-top:1.2rem}
+ #page-stories .jrm-manga-heading{grid-column:auto}
+ #page-stories .jrm-manga-art{aspect-ratio:16/10}
+ #page-stories .jrm-speech-bubble{font-size:.84rem}
+ #page-stories .jrm-workbook-footer{gap:.6rem;flex-wrap:wrap}
+}
+@media(max-width:380px){
+ #page-stories .jrm-story-card{grid-template-columns:1fr}
+ #page-stories .jrm-story-art{min-height:165px}
+ #page-stories .jrm-story-art .art-meta strong{font-size:1.1rem}
+}
