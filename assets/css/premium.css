@@ -1718,3 +1718,86 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
     padding: 22px 28px 26px !important;
   }
 }
+
+
+/* Compact desktop/webview navigation: a small anchored dropdown, not a mega-menu. */
+@media (min-width: 768px) {
+  .mobile-menu,
+  .mobile-menu.open {
+    position: fixed !important;
+    z-index: 140 !important;
+    top: calc(var(--header-h) + 1px) !important;
+    right: max(14px, calc((100vw - 1180px) / 2)) !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: min(360px, calc(100vw - 28px)) !important;
+    max-width: 360px !important;
+    max-height: min(78dvh, 680px) !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+    border: 1px solid rgba(215,180,90,.42) !important;
+    border-radius: 0 0 16px 16px !important;
+    box-shadow: 0 16px 38px rgba(4,15,31,.3) !important;
+  }
+  .mobile-menu.open {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 9px !important;
+    padding: 12px 14px 16px !important;
+  }
+  .mobile-menu-top { padding: 0 0 8px !important; margin: 0 !important; }
+  .menu-links-primary, .menu-links-secondary {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+  }
+  .mobile-menu .menu-links-primary a,
+  .mobile-menu .menu-links-secondary a {
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 8px 11px !important;
+    font-size: .84rem !important;
+    line-height: 1.25 !important;
+    border-radius: 9px !important;
+  }
+  .menu-giving-action {
+    width: 100% !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+    padding: 9px 12px !important;
+    font-size: .9rem !important;
+  }
+  .mobile-menu .menu-account-actions { padding-top: 8px !important; margin-top: 2px !important; }
+  .mobile-menu .menu-account-actions button.btn { width: 100% !important; min-height: 40px !important; }
+}
+
+/* Illustrated manga-style scene panels for the standalone Bible Stories reader. */
+.jrm-story-expanded-chapter { margin: 24px 0; padding: 0 0 20px; border-bottom: 1px solid rgba(20,45,75,.1); }
+.jrm-story-expanded-chapter h4 { margin: 6px 0 9px; color: #17395f; font-size: clamp(1.08rem,2vw,1.28rem); }
+.jrm-story-expanded-chapter p { margin: 0; color: #26384d; line-height: 1.85; }
+.jrm-story-chapter-kicker { color: #a47b27; font-size: .68rem; font-weight: 900; letter-spacing: .16em; }
+.jrm-story-comic-wrap { margin: 26px 0 8px; padding: clamp(14px,2.5vw,24px); border: 1px solid rgba(19,48,80,.13); border-radius: 20px; background: linear-gradient(145deg,#f7f9fc,#eef3f8); }
+.jrm-story-comic-heading { margin-bottom: 16px; }
+.jrm-story-comic-heading h4 { margin: 5px 0; color: #17395f; font-size: clamp(1.15rem,2vw,1.4rem); }
+.jrm-story-comic-heading p { margin: 0; color: #68778a; font-size: .9rem; }
+.jrm-story-comic { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.jrm-manga-panel { min-width: 0; padding: 16px; border: 2px solid #17395f; border-radius: 15px 15px 15px 5px; background: #fff; box-shadow: 4px 5px 0 rgba(18,45,78,.12); }
+.jrm-manga-panel.panel-1 { background: #fffaf0; border-color: #b58b36; }
+.jrm-manga-panel.panel-2 { background: #f4f8fc; border-color: #456b91; }
+.jrm-manga-panel.panel-3 { background: #fff; border-color: #273c57; }
+.jrm-manga-panel-heading span { color: #a47b27; font-size: .62rem; font-weight: 900; letter-spacing: .17em; }
+.jrm-manga-panel-heading h5 { margin: 4px 0 9px; color: #102b4c; font-size: 1.02rem; }
+.jrm-manga-caption { min-height: 76px; margin: 0 0 12px; color: #40516a; font-size: .88rem; line-height: 1.65; }
+.jrm-manga-dialogue { display: grid; gap: 8px; }
+.jrm-speech-bubble { width: fit-content; max-width: 94%; padding: 9px 12px; border: 1px solid rgba(22,54,88,.16); border-radius: 13px 13px 13px 3px; background: #eef3f8; }
+.jrm-speech-bubble.is-response { justify-self: end; border-color: rgba(181,139,54,.32); border-radius: 13px 13px 3px 13px; background: #fff2cc; }
+.jrm-speech-bubble strong { display: block; margin-bottom: 3px; color: #17395f; font-size: .72rem; }
+.jrm-speech-bubble p { margin: 0; color: #24364b; font-size: .88rem; line-height: 1.5; }
+@media(max-width:760px) {
+ .jrm-story-comic { grid-template-columns: minmax(0,1fr); gap: 11px; }
+ .jrm-manga-panel { padding: 14px; }
+ .jrm-manga-caption { min-height: 0; }
+}
