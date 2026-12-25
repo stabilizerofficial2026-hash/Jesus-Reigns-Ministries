@@ -1801,3 +1801,22 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
  .jrm-manga-panel { padding: 14px; }
  .jrm-manga-caption { min-height: 0; }
 }
+
+
+/* Standalone Bible Stories page and compact Scripture navigation. */
+.jrm-stories-page > .section-head { margin-bottom: 22px; }
+.jrm-stories-page .jrm-stories { margin-top: 0; }
+.bible-browser-compact { padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 15px; background: linear-gradient(145deg,#f8fafc,#fff); }
+.bible-browser-compact .bible-browser-heading { margin-bottom: 12px; }
+.bible-browser-compact .bible-testament-tabs { margin: 0 0 12px; }
+.bible-browser-compact .bible-testament-tabs button { min-height: 36px; }
+.bible-book-search-wide { width: 100%; min-width: 0; min-height: 44px; }
+.bible-book-count { margin: 8px 2px 0; font-size: .76rem; }
+.bible-toolbar { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.65fr); }
+@media(max-width:760px) {
+ .bible-toolbar { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .bible-browser-compact { padding: 12px; }
+ .bible-browser-compact .bible-browser-heading { align-items: flex-start; gap: 6px; flex-direction: column; }
+ .bible-browser-compact .bible-testament-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+ .bible-browser-compact .bible-testament-tabs button { justify-content: center; padding: 7px 6px; font-size: .72rem; }
+}
