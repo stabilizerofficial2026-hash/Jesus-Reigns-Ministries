@@ -140,6 +140,7 @@
     alertToggle.setAttribute('aria-expanded', String(!panel.hidden));
     if (!panel.hidden) {
       activeAlerts.forEach(a => { a.read = true; });
+      alertCount = 0;
       renderAdminAlerts();
       const status = $('#admin-alert-status');
       if (status) status.textContent = 'Live admin alerts active';
@@ -151,7 +152,10 @@
   });
   $('#admin-alert-clear').addEventListener('click', function () {
     activeAlerts = [];
+    alertCount = 0;
     renderAdminAlerts();
+    const status = $('#admin-alert-status');
+    if (status) status.textContent = 'Live admin alerts active';
   });
 
   const enableAlerts = $('#enable-admin-notifications');
@@ -161,6 +165,31 @@
       await Notification.requestPermission();
     } catch (_) {}
     updateAlertControls();
+  });
+
+  // Search only the currently selected section; never changes database records.
+  const adminSearch = $('#admin-table-search');
+  function applyAdminSearch() {
+    const activePanel = document.querySelector('[data-panel]:not([hidden])');
+    if (!activePanel) return;
+    const query = (adminSearch && adminSearch.value || '').trim().toLocaleLowerCase();
+    activePanel.querySelectorAll('tbody tr').forEach(function (row) {
+      row.hidden = !!query && !row.textContent.toLocaleLowerCase().includes(query);
+    });
+  }
+  if (adminSearch) adminSearch.addEventListener('input', applyAdminSearch);
+  const refreshAllButton = $('#refresh-admin-data');
+  if (refreshAllButton) refreshAllButton.addEventListener('click', async function () {
+    refreshAllButton.disabled = true;
+    refreshAllButton.textContent = 'Refreshing…';
+    try {
+      await Promise.allSettled([loadOverview(), loadCommunityPosts(), loadPrayers(), loadSignups(), loadMembers(), loadMessages(), loadDevotions(), loadDonations(), loadStoreOrders()]);
+      say($('#admin-msg'), 'Admin data refresh completed. Check any section showing an error.', 'good');
+      applyAdminSearch();
+    } finally {
+      refreshAllButton.disabled = false;
+      refreshAllButton.textContent = 'Refresh all data';
+    }
   });
 
   // ----- Admin overview -----
@@ -411,6 +440,7 @@
       document.querySelectorAll('[data-panel]').forEach(function (p) {
         p.hidden = p.dataset.panel !== t.dataset.tab;
       });
+      applyAdminSearch();
       if (t.dataset.tab === 'store') loadStoreOrders();
       return;
     }
