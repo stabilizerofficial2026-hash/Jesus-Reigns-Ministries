@@ -43,8 +43,7 @@ function renderStory(){
  $('jrm-story-character').textContent=s.character;
  const parts=s[level]||s.kids;
  $('jrm-story-body').style.fontSize=font+'rem';
- const chapterHtml=(s.scenes||[]).map((scene,i)=>`<section class="jrm-story-expanded-chapter"><span class="jrm-story-chapter-kicker">CHAPTER ${String(i+1).padStart(2,'0')}</span><h4>${esc(scene[0])}</h4><p>${esc(scene[1])}</p></section>`).join('');
- $('jrm-story-body').innerHTML=parts.map((p,i)=>`<section><h4>${esc(p[0])}</h4><p class="${i===0?'jrm-story-opening':''}">${esc(p[1])}</p></section>`).join('')+chapterHtml;
+ $('jrm-story-body').innerHTML=parts.map((p,i)=>`<section><h4>${esc(p[0])}</h4><p class="${i===0?'jrm-story-opening':''}">${esc(p[1])}</p></section>`).join('');
  const comic=$('jrm-story-comic');
  if(comic) comic.innerHTML=(s.scenes||[]).map((scene,i)=>`<article class="jrm-manga-panel panel-${i%4}"><div class="jrm-manga-panel-heading"><span>SCENE ${String(i+1).padStart(2,'0')}</span><h5>${esc(scene[0])}</h5></div><p class="jrm-manga-caption">${esc(scene[1])}</p><div class="jrm-manga-dialogue">${scene[2].map((line,j)=>`<div class="jrm-speech-bubble ${j%2?'is-response':''}"><strong>${esc(line[0])}</strong><p>${esc(line[1])}</p></div>`).join('')}</div></article>`).join('');
  $('jrm-story-lessons').innerHTML=s.lessons.map(x=>'<li>'+esc(x)+'</li>').join('');
