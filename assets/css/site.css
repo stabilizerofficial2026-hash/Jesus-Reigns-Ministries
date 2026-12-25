@@ -990,11 +990,3 @@ main { flex: 1; padding-top: var(--header-h); }
 .jrm-workbook-footer span,.jrm-workbook-status{font-size:.76rem;color:#64748b}
 .jrm-workbook-status{margin:0}
 @media(max-width:600px){.jrm-workbook-footer button{width:100%}.jrm-workbook-question{padding:.7rem}}
-
-
-/* Bible Stories language selector on its standalone page */
-.jrm-story-language{display:grid;grid-template-columns:1fr minmax(12rem,18rem);align-items:center;gap:.45rem 1rem;margin:0 0 1rem;padding:1rem 1.1rem;border:1px solid rgba(212,175,55,.4);border-radius:.85rem;background:#fff;color:var(--navy)}
-.jrm-story-language label{display:flex;align-items:center;gap:.55rem;font-weight:700}
-.jrm-story-language select{width:100%;min-width:0;padding:.7rem .8rem;border:1px solid #d9cfb9;border-radius:.65rem;background:#fbfaf6;color:var(--navy);font:inherit}
-.jrm-story-translation-note{grid-column:1/-1;margin:0;color:#64748b;font-size:.76rem;line-height:1.5}
-@media(max-width:600px){.jrm-story-language{grid-template-columns:1fr}.jrm-story-language select{grid-column:1}}
