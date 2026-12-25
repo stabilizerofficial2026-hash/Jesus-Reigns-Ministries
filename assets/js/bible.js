@@ -117,7 +117,17 @@
         if (selectedBookId) loadChapters(Number(selectedBookId));
       });
       const bookSearch = $('bible-book-search');
-      if (bookSearch) bookSearch.addEventListener('input', () => renderBookNavigator(false));
+      if (bookSearch) bookSearch.addEventListener('input', () => {
+        renderBookNavigator();
+        const activeBook = String(bookSelect.value || '');
+        if (!activeBook || activeBook !== String(selectedBookId)) {
+          selectedBookId = '';
+          selectedChapterNumber = '';
+          chapters = [];
+          chapterData = null;
+          $('bible-chapters-panel').hidden = true;
+        }
+      });
       const testamentTabs = document.querySelectorAll('[data-bible-testament]');
       testamentTabs.forEach(button => button.addEventListener('click', () => {
         testamentTabs.forEach(tab => {
