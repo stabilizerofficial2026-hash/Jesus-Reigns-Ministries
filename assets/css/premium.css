@@ -1823,3 +1823,36 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 
 .bible-toolbar label:has(#bible-chapter-search){min-width:0}
 #bible-chapter-search{width:100%;min-width:0;padding:.75rem;border:1px solid #cbd5e1;border-radius:.7rem;background:#fff;color:#0f172a;font:inherit}
+
+
+/* Clear, touch-friendly Bible book and chapter picker. */
+.bible-toolbar label:has(#bible-book),
+.bible-toolbar label:has(#bible-chapter) { position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important; }
+.bible-picker-section { margin-top:16px; padding-top:14px; border-top:1px solid rgba(19,47,82,.12); }
+.bible-picker-title { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.bible-picker-title strong { color:var(--navy,#102849); font-size:.96rem; }
+.bible-book-buttons { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.bible-book-button,.bible-chapter-button { min-width:0; min-height:42px; border:1px solid rgba(17,45,78,.16); border-radius:10px; background:#fff; color:#183453; font:inherit; font-weight:650; padding:8px 10px; cursor:pointer; transition:background .16s,border-color .16s,transform .16s; }
+.bible-book-button:hover,.bible-chapter-button:hover { border-color:#c9a53d; background:#fff9e9; }
+.bible-book-button.is-current,.bible-chapter-button.is-current { background:#142e50; border-color:#d5b14e; color:#f6d879; box-shadow:0 2px 9px rgba(13,34,60,.12); }
+.bible-chapter-grid { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:8px; }
+.bible-chapter-button { min-height:44px; padding:8px 4px; }
+.bible-chapters-section[hidden] { display:none!important; }
+.bible-browser-compact .bible-testament-tabs { display:flex; flex-wrap:wrap; gap:8px; }
+.bible-browser-compact .bible-testament-tabs button { flex:1 1 130px; }
+.bible-actions { display:flex; align-items:center; flex-wrap:wrap; gap:9px; }
+.bible-actions .bible-search { flex:1 1 220px; min-width:180px; }
+.bible-actions .btn { min-height:40px; }
+@media(max-width:760px) {
+ .bible-book-buttons { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+ .bible-chapter-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; }
+ .bible-book-button,.bible-chapter-button { min-height:44px; font-size:.88rem; }
+ .bible-picker-title { align-items:flex-start; }
+ .bible-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .bible-actions .bible-search { grid-column:1/-1; min-width:0; }
+ .bible-actions .btn { width:100%; justify-content:center; }
+}
+@media(min-width:761px) {
+ .bible-book-buttons { grid-template-columns:repeat(5,minmax(0,1fr)); }
+ .bible-chapter-grid { grid-template-columns:repeat(10,minmax(0,1fr)); }
+}
