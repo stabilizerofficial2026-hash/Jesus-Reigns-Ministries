@@ -28,6 +28,7 @@
   let aoTranslations = [];
   let selected = null;
   let books = [];
+  let selectedBookId = '';
   let chapters = [];
   let chapterData = null;
   let fontSize = 1.12;
@@ -110,7 +111,10 @@
         selected = entry;
         loadBooks();
       });
-      bookSelect.addEventListener('change', () => loadChapters(Number(bookSelect.value)));
+      bookSelect.addEventListener('change', () => {
+        selectedBookId = String(bookSelect.value || '');
+        if (selectedBookId) loadChapters(Number(selectedBookId));
+      });
       const bookSearch = $('bible-book-search');
       if (bookSearch) bookSearch.addEventListener('input', () => renderBookNavigator(false));
       const testamentTabs = document.querySelectorAll('[data-bible-testament]');
@@ -188,6 +192,7 @@
       const chosen = books.find(b => b.id === String(preferredBook)) || books[0];
       if (!chosen) throw new Error('No books available in this translation.');
       bookSelect.value = chosen.id;
+      selectedBookId = String(chosen.id);
       renderBookNavigator();
       await loadChapters(chosen.id, preferredChapter || 1);
     } catch (error) {
@@ -208,7 +213,7 @@
       const matchesTestament = testament === 'all' || (testament === 'old' ? number <= 39 : number > 39);
       return matchesTestament && book.name.toLocaleLowerCase().includes(query);
     });
-    const current = String(bookSelect.value || '');
+    const current = String(bookSelect.value || selectedBookId || '');
     bookSelect.innerHTML = '';
     if (!visible.length) {
       bookSelect.appendChild(option('No matching books', ''));
@@ -223,6 +228,7 @@
     if (currentVisible) bookSelect.value = current;
     else if (autoSelect) {
       bookSelect.value = String(visible[0].id);
+      selectedBookId = String(visible[0].id);
       loadChapters(bookSelect.value);
     } else bookSelect.value = '';
     host.textContent = 'Showing ' + visible.length + ' book' + (visible.length === 1 ? '' : 's') + (testament === 'old' ? ' in the Old Testament' : testament === 'new' ? ' in the New Testament' : '');
