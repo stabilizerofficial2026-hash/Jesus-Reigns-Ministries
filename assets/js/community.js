@@ -245,7 +245,7 @@
     const mediaInput=$('community-post-media'),mediaFile=mediaInput&&mediaInput.files&&mediaInput.files[0];
     if(body.length<3||body.length>2000)return status('community-post-status','Write between 3 and 2,000 characters.',true);
     if(blocked.test(body))return status('community-post-status','Please share text-only, Christ-centered content. Links, advertisements, promotions, sexual content, scams, harassment, and divisive debates are not allowed.',true);
-    if(mediaFile&&(!/^image\/(jpeg|png|webp)$|^video\/(mp4|webm)$/.test(mediaFile.type)||mediaFile.size>25*1024*1024))return status('community-post-status','Choose a JPG, PNG, WebP, MP4, or WebM file up to 25 MB.',true);
+    if(mediaFile&&(!/^image\/(jpeg|png|webp)$|^video\/(mp4|webm)$/.test(mediaFile.type)||mediaFile.size>20*1024*1024))return status('community-post-status','Choose a JPG, PNG, WebP, MP4, or WebM file up to 20 MB.',true);
     const {data:authData,error:authError}=await sb.auth.getUser();
     const currentUser=authData&&authData.user;
     if(authError||!currentUser||currentUser.id!==session.user.id)return status('community-post-status','Your sign-in session is not valid. Please refresh and sign in again.',true);
