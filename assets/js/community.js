@@ -531,3 +531,48 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('community-profile-view'))$('community-profile-view').hidden=true;});
   document.addEventListener('click',e=>{if(e.target.closest('[data-auth-open]'))setTimeout(()=>sb.auth.getSession().then(({data})=>{if(data.session)refreshAuth(data.session);}),500);});
 })();
+/* Unified members + groups search bar (drives the existing member and group filters). */
+(function () {
+  const form = document.getElementById('jrm-people-search');
+  if (!form) return;
+  const input = document.getElementById('jrm-people-search-input');
+  const clearBtn = document.getElementById('jrm-people-clear');
+  const summary = document.getElementById('jrm-people-summary');
+  const memberSearch = document.getElementById('community-member-search');
+  const groupSearch = document.getElementById('community-group-search');
+
+  function applyQuery(q) {
+    if (memberSearch) { memberSearch.value = q; memberSearch.dispatchEvent(new Event('input')); }
+    if (groupSearch) { groupSearch.value = q; groupSearch.dispatchEvent(new Event('input')); }
+    clearBtn.hidden = !q;
+    window.setTimeout(function () {
+      const members = document.querySelectorAll('#community-members .community-member-card').length;
+      const groups = Array.prototype.filter.call(
+        document.querySelectorAll('#community-groups [data-group-search]'),
+        function (c) { return !c.hidden; }
+      ).length;
+      summary.textContent = q
+        ? members + ' member' + (members === 1 ? '' : 's') + ' and ' + groups + ' group' + (groups === 1 ? '' : 's') + ' match “' + q + '”'
+        : '';
+    }, 350);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const q = input.value.trim();
+    applyQuery(q);
+    const target = document.getElementById(q ? 'community-members-section' : 'community-feed');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  input.addEventListener('input', function () {
+    clearBtn.hidden = !input.value;
+    if (!input.value) applyQuery('');
+  });
+
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    applyQuery('');
+    input.focus();
+  });
+})();

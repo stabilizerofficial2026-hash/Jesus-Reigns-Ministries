@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="assets/css/site.css?v=20261225b">
   <link rel="stylesheet" href="assets/css/forms.css?v=20261224d">
-  <link rel="stylesheet" href="assets/css/premium.css?v=20261226f">
+  <link rel="stylesheet" href="assets/css/premium.css?v=20261227b">
   <link rel="stylesheet" href="assets/css/theme-player.css?v=20261226a">
 
   <style>
@@ -396,10 +396,10 @@
           <p>Our pastoral team reads each request and prays for it. Your name is optional.</p>
           <form class="form" data-form="prayer" novalidate>
             <div class="hp" aria-hidden="true">
-              <label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+              <label>Leave this field empty <input type="text" name="website" tabindex="-1" autocomplete="off" aria-label="website"></label>
             </div>
             <label>Name (optional)
-              <input type="text" name="name" maxlength="120" autocomplete="name">
+              <input type="text" name="name" maxlength="120" autocomplete="name" aria-label="name">
               <span class="field-error" data-error="name"></span>
             </label>
             <label>Your prayer request
@@ -493,7 +493,7 @@
         <div class="bible-card">
           <div class="bible-toolbar">
             <label>Find a Bible version
-              <input id="bible-translation-search" type="search" placeholder="Search English, KJV, Tagalog, Cebuano…" autocomplete="off">
+              <input id="bible-translation-search" type="search" placeholder="Search English, KJV, Tagalog, Cebuano…" autocomplete="off" aria-label="Search English, KJV, Tagalog, Cebuano…">
             </label>
             <label>Language / Translation
               <select id="bible-translation" aria-label="Bible language">
@@ -525,7 +525,7 @@
             <button class="btn btn-navy btn-sm" type="button" id="bible-prev" disabled><i class="fa-solid fa-chevron-left"></i> Previous</button>
             <button class="btn btn-navy btn-sm" type="button" id="bible-next" disabled>Next <i class="fa-solid fa-chevron-right"></i></button>
             <label class="bible-search">Find in chapter
-              <input id="bible-search" type="search" placeholder="Search a word or phrase…" autocomplete="off">
+              <input id="bible-search" type="search" placeholder="Search a word or phrase…" autocomplete="off" aria-label="Search a word or phrase…">
             </label>
             <button class="btn btn-ghost btn-sm" type="button" id="bible-font-down" aria-label="Decrease text size">A−</button>
             <button class="btn btn-ghost btn-sm" type="button" id="bible-font-up" aria-label="Increase text size">A+</button>
@@ -570,10 +570,10 @@
               <h3 id="journal-note-heading">New Devotional Note</h3>
               <form id="journal-note-form" class="journal-form">
                 <input type="hidden" name="id">
-                <label>Note title<input name="title" maxlength="160" placeholder="e.g. Trusting God in Every Season" required></label>
+                <label>Note title<input name="title" maxlength="160" placeholder="e.g. Trusting God in Every Season" required aria-label="e.g. Trusting God in Every Season"></label>
                 <div class="journal-form-row">
-                  <label>Date<input type="date" name="note_date" required></label>
-                  <label>Scripture reference<input name="scripture_ref" maxlength="160" placeholder="e.g. Proverbs 3:5–6"></label>
+                  <label>Date<input type="date" name="note_date" required aria-label="note date"></label>
+                  <label>Scripture reference<input name="scripture_ref" maxlength="160" placeholder="e.g. Proverbs 3:5–6" aria-label="e.g. Proverbs 3:5–6"></label>
                 </div>
                 <label>My reflection<textarea name="reflection" rows="5" maxlength="12000" placeholder="What is God teaching me today?"></textarea></label>
                 <label>My prayer<textarea name="prayer" rows="3" maxlength="6000" placeholder="Write your personal prayer…"></textarea></label>
@@ -586,12 +586,12 @@
               <h3 id="journal-reminder-heading">Church Activity Reminders</h3>
               <p class="journal-hint">Add worship services, prayer meetings, Bible studies, outreaches, and ministry activities.</p>
               <form id="journal-reminder-form" class="journal-form">
-                <label>Activity title<input name="title" maxlength="160" placeholder="e.g. Sunday Worship Service" required></label>
+                <label>Activity title<input name="title" maxlength="160" placeholder="e.g. Sunday Worship Service" required aria-label="e.g. Sunday Worship Service"></label>
                 <div class="journal-form-row">
-                  <label>Date<input type="date" name="activity_date" required></label>
-                  <label>Time<input type="time" name="activity_time" required></label>
+                  <label>Date<input type="date" name="activity_date" required aria-label="activity date"></label>
+                  <label>Time<input type="time" name="activity_time" required aria-label="activity time"></label>
                 </div>
-                <label>Location<input name="location" maxlength="200" placeholder="Church / venue"></label>
+                <label>Location<input name="location" maxlength="200" placeholder="Church / venue" aria-label="Church / venue"></label>
                 <label>Details<textarea name="details" rows="2" maxlength="2000" placeholder="What should I bring or prepare?"></textarea></label>
                 <label>Remind me
                   <select name="remind_minutes">
@@ -753,6 +753,16 @@
             <button type="button" data-community-target="community-feed" class="is-active" aria-current="location">News Feed</button><button type="button" data-community-target="community-profile">My Profile</button><button type="button" data-community-target="community-members-section">Members</button><button type="button" data-community-target="community-groups">Discipleship</button><button type="button" data-community-target="community-activity-hub">Activities</button><button type="button" data-community-target="community-giving-statements">My Giving</button>
           </nav>
           <section class="community-panel profile-panel" id="community-dashboard">
+            <form class="jrm-people-search" id="jrm-people-search" role="search" aria-label="Search members and groups">
+              <label class="sr-only" for="jrm-people-search-input">Search members and groups</label>
+              <div class="jrm-people-search-field">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input id="jrm-people-search-input" type="search" placeholder="Search members or groups by name…" autocomplete="off">
+                <button type="button" class="jrm-people-clear" id="jrm-people-clear" aria-label="Clear search" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+              </div>
+              <button type="submit" class="jrm-people-submit">Search</button>
+              <p class="jrm-people-summary" id="jrm-people-summary" role="status" aria-live="polite"></p>
+            </form>
             <div class="community-section-heading"><div><span class="eyebrow">My Personal Dashboard</span><h3>My Faith Profile</h3></div><span class="community-private-note"><i class="fa-solid fa-shield-halved"></i> Privacy controls included</span></div>
             <div class="community-dashboard-stats">
               <article><small>Profile visibility</small><strong id="community-stat-privacy">Discoverable</strong></article>
@@ -806,13 +816,13 @@
                 <form id="community-profile-edit-form" class="community-form community-profile-card community-profile-edit-form" hidden>
                   <div class="community-profile-edit-heading"><div><span class="eyebrow">PROFILE SETTINGS</span><h4>Edit profile information</h4><p>Update your member details, faith story, and visibility in one place.</p></div><button type="button" class="text-button" id="community-cancel-profile-edit">Cancel</button></div>
                   <div class="community-profile-edit-grid">
-                    <label>Display Name<input name="display_name" maxlength="120" required placeholder="Your name"></label>
-                    <label>Outreach / Church<input name="outreach" maxlength="160" placeholder="Your outreach / location"></label>
-                    <label>Ministry / Serving Team<input name="ministry" maxlength="160" placeholder="Ministry or serving team"></label>
+                    <label>Display Name<input name="display_name" maxlength="120" required placeholder="Your name" aria-label="Your name"></label>
+                    <label>Outreach / Church<input name="outreach" maxlength="160" placeholder="Your outreach / location" aria-label="Your outreach / location"></label>
+                    <label>Ministry / Serving Team<input name="ministry" maxlength="160" placeholder="Ministry or serving team" aria-label="Ministry or serving team"></label>
                     <label class="community-span">Bio<textarea name="bio" rows="3" maxlength="1200" placeholder="Share a little about your walk with Christ"></textarea></label>
-                    <label class="community-span">Life Verse<input name="life_verse" maxlength="300" placeholder="e.g. Philippians 4:13"></label>
+                    <label class="community-span">Life Verse<input name="life_verse" maxlength="300" placeholder="e.g. Philippians 4:13" aria-label="e.g. Philippians 4:13"></label>
                   </div>
-                  <label class="community-check community-profile-visibility"><input type="checkbox" name="profile_public" checked> Allow other JRM members to discover my profile</label>
+                  <label class="community-check community-profile-visibility"><input type="checkbox" name="profile_public" checked aria-label="profile public"> Allow other JRM members to discover my profile</label>
                   <div class="community-profile-save-row"><p id="community-profile-edit-status" class="community-status" role="status" aria-live="polite"></p><button class="btn btn-gold" type="submit">Save changes</button></div>
                 </form>
               </div>
@@ -853,19 +863,19 @@
           </section>
           <section class="community-panel" id="community-members-section">
             <div class="community-section-heading"><div><span class="eyebrow">Meet the Community</span><h3>Member Directory</h3></div></div>
-            <label class="community-directory-search">Find a member<input id="community-member-search" type="search" placeholder="Search name, outreach, or ministry"></label>
+            <label class="community-directory-search">Find a member<input id="community-member-search" type="search" placeholder="Search name, outreach, or ministry" aria-label="Search name, outreach, or ministry"></label>
             <div id="community-members" class="community-member-grid"><p class="community-muted">Loading member profiles…</p></div>
           </section>
           <section class="community-panel" id="community-groups">
             <div class="community-section-heading"><div><span class="eyebrow">Find Your People</span><h3>Prayer &amp; Discipleship Groups</h3></div></div>
             <form id="community-group-form" class="community-form group-create-form">
-              <label>Group Name<input name="name" maxlength="100" required placeholder="e.g. Morning Prayer Circle"></label>
+              <label>Group Name<input name="name" maxlength="100" required placeholder="e.g. Morning Prayer Circle" aria-label="e.g. Morning Prayer Circle"></label>
               <label>Group Type<select name="group_type"><option value="prayer">Prayer</option><option value="discipleship">Discipleship</option><option value="counseling">Counseling &amp; Care</option><option value="devotional">Daily Devotional</option><option value="other">Other</option></select></label>
               <label class="community-span">Description<textarea name="description" rows="2" maxlength="1000" placeholder="Purpose, schedule, and who the group welcomes"></textarea></label>
               <button class="btn btn-navy community-span" type="submit">Create My Group</button>
               <p id="community-group-status" class="community-status community-span" role="status"></p>
             </form>
-            <label class="community-directory-search jrm-group-search">Find a group<input id="community-group-search" type="search" placeholder="Search group name, type, or description"></label>
+            <label class="community-directory-search jrm-group-search">Find a group<input id="community-group-search" type="search" placeholder="Search group name, type, or description" aria-label="Search group name, type, or description"></label>
             <div id="community-groups-list" class="community-group-grid"><p class="community-muted">Loading groups…</p></div>
           </section>
           <section class="community-panel" id="community-activity-hub">
@@ -881,7 +891,7 @@
               </div>
               <input id="community-post-type" name="post_type" type="hidden" value="devotion">
               <div class="jrm-post-visibility-row"><label for="community-post-visibility"><i class="fa-solid fa-earth-asia"></i> Post audience</label><select id="community-post-visibility" name="visibility"><option value="public">Public — visible to JRM members</option><option value="private">Private — only you can see it</option></select></div>
-              <div class="jrm-checkin-field" id="community-checkin-field" hidden><i class="fa-solid fa-location-dot" aria-hidden="true"></i><input id="community-checkin-location" type="text" maxlength="120" placeholder="Where are you checking in?"></div>
+              <div class="jrm-checkin-field" id="community-checkin-field" hidden><i class="fa-solid fa-location-dot" aria-hidden="true"></i><input id="community-checkin-location" type="text" maxlength="120" placeholder="Where are you checking in?" aria-label="Where are you checking in?"></div>
               <div class="jrm-composer-actions">
                 <button type="button" data-compose-action="status" class="is-active"><i class="fa-solid fa-pen-to-square"></i><span>Status</span></button>
                 <button type="button" data-compose-action="photo"><i class="fa-solid fa-camera"></i><span>Photo</span></button>
@@ -949,7 +959,7 @@
             <div class="giving-form-intro"><span class="giving-form-step">YOUR GIFT • YOUR PURPOSE</span><h4>Every gift helps move the mission forward.</h4><p>Complete the details below, then choose your payment method when you're ready.</p></div>
             <div class="giving-form-grid">
               <label class="auth-field giving-field giving-field-wide"><span class="lbl"><i class="fa-solid fa-church"></i> Which church or outreach should this support? <em class="opt">(Optional)</em></span>
-                <input type="text" name="outreach_destination" id="giving-outreach-destination" maxlength="120" placeholder="Enter church or outreach name (optional)" autocomplete="organization">
+                <input type="text" name="outreach_destination" id="giving-outreach-destination" maxlength="120" placeholder="Enter church or outreach name (optional)" autocomplete="organization" aria-label="Enter church or outreach name (optional)">
                 <small class="giving-routing-note"><i class="fa-solid fa-circle-info"></i> Your designation will be recorded for the ministry team and reviewed for the appropriate church or outreach treasurer. The payment itself is still sent to the account or QR you select above; this form does not automatically transfer or split funds.</small>
               </label>
               <label class="auth-field giving-field giving-field-wide"><span class="lbl"><i class="fa-solid fa-heart"></i> What is your giving for? <em class="opt">Required</em></span>
@@ -965,14 +975,14 @@
                   <option value="Other">Other / Special Purpose</option>
                 </select>
               </label>
-              <label class="auth-field giving-field giving-field-wide" id="giving-purpose-other-wrap" hidden><span class="lbl">Please specify your purpose</span><span class="auth-input"><input name="giving_purpose_other" maxlength="120" placeholder="Describe your special giving purpose"></span></label>
-              <label class="auth-field giving-field"><span class="lbl"><i class="fa-solid fa-peso-sign"></i> Amount (PHP)</span><span class="auth-input"><input name="amount" type="number" min="1" max="10000000" step="0.01" inputmode="decimal" placeholder="e.g. 500.00" required></span></label>
+              <label class="auth-field giving-field giving-field-wide" id="giving-purpose-other-wrap" hidden><span class="lbl">Please specify your purpose</span><span class="auth-input"><input name="giving_purpose_other" maxlength="120" placeholder="Describe your special giving purpose" aria-label="Describe your special giving purpose"></span></label>
+              <label class="auth-field giving-field"><span class="lbl"><i class="fa-solid fa-peso-sign"></i> Amount (PHP)</span><span class="auth-input"><input name="amount" type="number" min="1" max="10000000" step="0.01" inputmode="decimal" placeholder="e.g. 500.00" required aria-label="e.g. 500.00"></span></label>
               <label class="auth-field giving-field"><span class="lbl"><i class="fa-solid fa-user"></i> Donor information</span><select name="donor_mode"><option value="anonymous">Give anonymously</option><option value="named">Include my name (optional)</option><option value="none">No donor / sender name</option></select></label>
               <div id="donor-details" class="giving-field giving-field-wide" hidden>
-                <label class="auth-field"><span class="lbl">Name (optional)</span><span class="auth-input"><input name="donor_name" maxlength="120" placeholder="Donor name"></span></label>
-                <label class="auth-field"><span class="lbl">Email (optional)</span><span class="auth-input"><input name="donor_email" type="email" maxlength="254" placeholder="Email for your reference"></span></label>
+                <label class="auth-field"><span class="lbl">Name (optional)</span><span class="auth-input"><input name="donor_name" maxlength="120" placeholder="Donor name" aria-label="Donor name"></span></label>
+                <label class="auth-field"><span class="lbl">Email (optional)</span><span class="auth-input"><input name="donor_email" type="email" maxlength="254" placeholder="Email for your reference" aria-label="Email for your reference"></span></label>
               </div>
-              <label class="auth-field giving-field giving-field-wide"><span class="lbl"><i class="fa-solid fa-receipt"></i> Transaction / receipt reference <em class="opt">(optional)</em></span><span class="auth-input"><input name="receipt_reference" maxlength="120" placeholder="Enter reference number if available"></span></label>
+              <label class="auth-field giving-field giving-field-wide"><span class="lbl"><i class="fa-solid fa-receipt"></i> Transaction / receipt reference <em class="opt">(optional)</em></span><span class="auth-input"><input name="receipt_reference" maxlength="120" placeholder="Enter reference number if available" aria-label="Enter reference number if available"></span></label>
             </div>
             <input type="hidden" name="payment_method" id="donation-payment-method" value="">
             <div class="giving-form-footnote"><i class="fa-solid fa-shield-heart"></i><span>Your details are used to record this giving submission. Bank or e-wallet payments are not processed or automatically verified by this form. Donor name and transaction reference are optional.</span></div>
@@ -1097,15 +1107,15 @@
             <input type="hidden" name="product_key">
             <div class="store-selected-product"><strong id="store-selected-name"></strong><span id="store-selected-price"></span></div>
             <div class="giving-form-grid">
-              <label class="auth-field giving-field"><span class="lbl">Quantity</span><span class="auth-input"><input name="quantity" type="number" min="1" max="20" value="1" required></span></label>
+              <label class="auth-field giving-field"><span class="lbl">Quantity</span><span class="auth-input"><input name="quantity" type="number" min="1" max="20" value="1" required aria-label="quantity"></span></label>
               <label class="auth-field giving-field store-shirt-only" hidden><span class="lbl">Fit</span><select name="fit"><option value="Men">Men's fit</option><option value="Women">Women's fit</option></select></label>
               <label class="auth-field giving-field store-shirt-only" hidden><span class="lbl">Size</span><select name="size"><option value="XS">XS</option><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option><option value="2XL">2XL</option><option value="3XL">3XL</option></select></label>
-              <label class="auth-field giving-field"><span class="lbl">Full name</span><span class="auth-input"><input name="buyer_name" maxlength="120" autocomplete="name" required></span></label>
-              <label class="auth-field giving-field"><span class="lbl">Mobile number</span><span class="auth-input"><input name="buyer_phone" type="tel" maxlength="30" autocomplete="tel" required placeholder="09XX XXX XXXX"></span></label>
-              <label class="auth-field giving-field giving-field-wide"><span class="lbl">Email <em class="opt">(Optional)</em></span><span class="auth-input"><input name="buyer_email" type="email" maxlength="254" autocomplete="email"></span></label>
+              <label class="auth-field giving-field"><span class="lbl">Full name</span><span class="auth-input"><input name="buyer_name" maxlength="120" autocomplete="name" required aria-label="buyer name"></span></label>
+              <label class="auth-field giving-field"><span class="lbl">Mobile number</span><span class="auth-input"><input name="buyer_phone" type="tel" maxlength="30" autocomplete="tel" required placeholder="09XX XXX XXXX" aria-label="09XX XXX XXXX"></span></label>
+              <label class="auth-field giving-field giving-field-wide"><span class="lbl">Email <em class="opt">(Optional)</em></span><span class="auth-input"><input name="buyer_email" type="email" maxlength="254" autocomplete="email" aria-label="buyer email"></span></label>
               <label class="auth-field giving-field giving-field-wide"><span class="lbl">Complete delivery address</span><span class="auth-input"><textarea name="shipping_address" rows="3" maxlength="500" required placeholder="House/Unit, Street, Barangay, City, Province, ZIP code"></textarea></span></label>
               <label class="auth-field giving-field"><span class="lbl">Payment method</span><select name="payment_method" required><option value="">Choose payment method</option><option value="instapay">InstaPay QR (GCash / Maya / Banks)</option><option value="bdo">BDO Bank Transfer</option></select></label>
-              <label class="auth-field giving-field"><span class="lbl">Transaction reference <em class="opt">(Optional)</em></span><span class="auth-input"><input name="receipt_reference" maxlength="120" placeholder="Enter after payment if available"></span></label>
+              <label class="auth-field giving-field"><span class="lbl">Transaction reference <em class="opt">(Optional)</em></span><span class="auth-input"><input name="receipt_reference" maxlength="120" placeholder="Enter after payment if available" aria-label="Enter after payment if available"></span></label>
             </div>
             <div class="store-total-line"><span>Order total</span><strong id="store-order-total">₱380.00</strong></div>
             <p class="giving-form-footnote"><i class="fa-solid fa-circle-info"></i><span>Shipping or delivery charges, if applicable, will be confirmed by the ministry team before dispatch. Submitting an order does not confirm payment or guarantee stock availability.</span></p>
@@ -1267,22 +1277,22 @@
 
         <form class="auth-form" id="account-form" novalidate>
           <label class="auth-field" data-only="signup"><span class="lbl">Name</span>
-            <span class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input type="text" name="full_name" maxlength="120" placeholder="Full Name" autocomplete="name"></span>
+            <span class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input type="text" name="full_name" maxlength="120" placeholder="Full Name" autocomplete="name" aria-label="Full Name"></span>
           </label>
           <label class="auth-field" data-only="signup"><span class="lbl">Address</span>
-            <span class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><input type="text" name="address" maxlength="300" placeholder="Home Address / City" autocomplete="street-address"></span>
+            <span class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><input type="text" name="address" maxlength="300" placeholder="Home Address / City" autocomplete="street-address" aria-label="Home Address / City"></span>
           </label>
           <label class="auth-field" data-only="signup"><span class="lbl">Outreach / Church <em class="opt">(optional)</em></span>
-            <span class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M10 5h4M6 21V11l6-4 6 4v10M10 21v-5h4v5"/></svg><input type="text" name="outreach" maxlength="120" placeholder="JRM Chapter or Outreach"></span>
+            <span class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M10 5h4M6 21V11l6-4 6 4v10M10 21v-5h4v5"/></svg><input type="text" name="outreach" maxlength="120" placeholder="JRM Chapter or Outreach" aria-label="JRM Chapter or Outreach"></span>
           </label>
           <label class="auth-field"><span class="lbl">Email Address</span>
-            <span class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input type="email" name="email" maxlength="254" placeholder="Enter your email" autocomplete="email"></span>
+            <span class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input type="email" name="email" maxlength="254" placeholder="Enter your email" autocomplete="email" aria-label="Enter your email"></span>
           </label>
           <label class="auth-field" data-only="signup"><span class="lbl">Phone Number</span>
-            <span class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span class="pre">+63</span><input type="tel" name="phone" maxlength="12" placeholder="Mobile Number" inputmode="numeric" autocomplete="tel-national"></span>
+            <span class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span class="pre">+63</span><input type="tel" name="phone" maxlength="12" placeholder="Mobile Number" inputmode="numeric" autocomplete="tel-national" aria-label="Mobile Number"></span>
           </label>
           <label class="auth-field"><span class="lbl">Password</span>
-            <span class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input type="password" name="password" maxlength="72" placeholder="Enter your password" autocomplete="current-password"><button class="auth-eye" type="button" data-eye aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
+            <span class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input type="password" name="password" maxlength="72" placeholder="Enter your password" autocomplete="current-password" aria-label="Enter your password"><button class="auth-eye" type="button" data-eye aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
           </label>
 
           <div class="auth-row-right" data-only="signin"><button type="button" class="auth-link" id="auth-forgot">Forgot Password?</button></div>
@@ -1315,10 +1325,10 @@
   <script src="assets/js/journal.js?v=20261224b" defer></script>
   <script src="assets/js/account.js?v=20261224g" defer></script>
   <script src="assets/js/site.js?v=20261224l" defer></script>
-  <script src="assets/js/theme-player.js?v=20261226a" defer></script>
+  <script src="assets/js/theme-player.js?v=20261227a" defer></script>
   <script src="assets/js/donations.js?v=20261224d" defer></script>
   <script src="assets/js/store.js?v=20261224d" defer></script>
-  <script src="assets/js/community.js?v=20261226f" defer></script>
+  <script src="assets/js/community.js?v=20261227b" defer></script>
   <script src="assets/js/community-social.js?v=20261225b" defer></script>
 <script src="assets/js/giving-statements.js?v=20261225c" defer></script>
 </body>
