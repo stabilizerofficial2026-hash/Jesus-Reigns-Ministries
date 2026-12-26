@@ -826,29 +826,34 @@
                 <p id="community-profile-status" class="community-status" role="status"></p>
               </div>
               <div class="community-profile-sections">
-                <form id="community-profile-basic-form" class="community-form community-profile-card">
-                  <h4>Basic Information</h4>
-                  <label>Display Name<input name="display_name" maxlength="120" required placeholder="Your name"></label>
-                  <label>Outreach<input name="outreach" maxlength="160" placeholder="Your outreach / location"></label>
-                  <label>Ministry (optional)<input name="ministry" maxlength="160" placeholder="Ministry or serving team"></label>
-                  <button class="btn btn-gold community-span" type="submit">Save Basic Information</button>
-                  <p id="community-profile-basic-status" class="community-status community-span" role="status"></p>
-                </form>
-                <form id="community-profile-story-form" class="community-form community-profile-card">
-                  <h4>My Faith Story</h4>
-                  <label class="community-span">Bio<textarea name="bio" rows="3" maxlength="1200" placeholder="Share a little about your walk with Christ"></textarea></label>
-                  <label class="community-span">Life Verse<input name="life_verse" maxlength="300" placeholder="e.g. Philippians 4:13"></label>
-                  <button class="btn btn-gold community-span" type="submit">Save Faith Story</button>
-                  <p id="community-profile-story-status" class="community-status community-span" role="status"></p>
-                </form>
-                <form id="community-profile-privacy-form" class="community-form community-profile-card">
-                  <h4>Profile Privacy</h4>
-                  <label class="community-check community-span"><input type="checkbox" name="profile_public" checked> Allow other JRM members to discover my profile</label>
-                  <button class="btn btn-navy community-span" type="submit">Save Privacy Settings</button>
-                  <p id="community-profile-privacy-status" class="community-status community-span" role="status"></p>
+                <form id="community-profile-edit-form" class="community-form community-profile-card community-profile-edit-form">
+                  <div class="community-profile-edit-heading"><div><span class="eyebrow">Profile settings</span><h4>Edit profile information</h4><p>Update your member details, faith story, and visibility in one place.</p></div></div>
+                  <div class="community-profile-edit-grid">
+                    <label>Display Name<input name="display_name" maxlength="120" required placeholder="Your name"></label>
+                    <label>Outreach / Church<input name="outreach" maxlength="160" placeholder="Your outreach / location"></label>
+                    <label>Ministry / Serving Team<input name="ministry" maxlength="160" placeholder="Ministry or serving team"></label>
+                    <label class="community-span">Bio<textarea name="bio" rows="3" maxlength="1200" placeholder="Share a little about your walk with Christ"></textarea></label>
+                    <label class="community-span">Life Verse<input name="life_verse" maxlength="300" placeholder="e.g. Philippians 4:13"></label>
+                  </div>
+                  <label class="community-check community-profile-visibility"><input type="checkbox" name="profile_public" checked> Allow other JRM members to discover my profile</label>
+                  <div class="community-profile-save-row"><p id="community-profile-edit-status" class="community-status" role="status" aria-live="polite"></p><button class="btn btn-gold" type="submit">Save all changes</button></div>
                 </form>
               </div>
             </div>
+         <section class="community-panel" id="community-feed">
+            <div class="community-section-heading"><div><span class="eyebrow">Faith-Focused Sharing</span><h3>Community News Feed &amp; Discipleship Timeline</h3></div></div>
+            <form id="community-post-form" class="community-post-form">
+              <label for="community-post-type">Share type</label>
+              <select id="community-post-type" name="post_type"><option value="devotion">Devotion</option><option value="scripture">Bible Verse</option><option value="testimony">Testimony</option><option value="prayer">Prayer &amp; Encouragement</option></select>
+              <label class="sr-only" for="community-post-body">Your faith-centered post</label>
+              <textarea id="community-post-body" name="body" rows="4" maxlength="2000" placeholder="What would you like to share with the JRM community today? Add a Bible verse, testimony, prayer, photo or video…"></textarea>
+              <div class="community-post-footer"><small>Share Scripture, devotions, testimonies, prayer, photos, or short videos. Keep every post Christ-centered, respectful, and safe. Each member may publish up to 3 posts per day.</small><button class="btn btn-gold" type="submit">Publish Post</button></div>
+              <p id="community-post-status" class="community-status" role="status"></p>
+            </form>
+            <div id="community-posts" class="community-post-list"><p class="community-muted">Loading community posts…</p></div>
+          </section>
+ 
+
             <section class="community-giving-statements" id="community-giving-statements" aria-labelledby="community-giving-title">
               <div class="community-giving-heading">
                 <div><span class="eyebrow">Private • Only visible to you</span><h3 id="community-giving-title">My Giving Statements</h3><p>Review your confirmed tithes, offerings and other donations. Choose a statement period and download your records.</p></div>
@@ -884,19 +889,6 @@
               <p class="community-giving-footnote">Only payments that JRM has marked <strong>confirmed</strong> are included. Pending or unverified submissions, and guest gifts not linked to your signed-in account, will not appear. This is a personal giving summary, not an official tax receipt. Contact the ministry office if a record needs correction.</p>
             </section>
           </section>
-         <section class="community-panel" id="community-feed">
-            <div class="community-section-heading"><div><span class="eyebrow">Faith-Focused Sharing</span><h3>Community News Feed &amp; Discipleship Timeline</h3></div></div>
-            <form id="community-post-form" class="community-post-form">
-              <label for="community-post-type">Share type</label>
-              <select id="community-post-type" name="post_type"><option value="devotion">Devotion</option><option value="scripture">Bible Verse</option><option value="testimony">Testimony</option><option value="prayer">Prayer &amp; Encouragement</option></select>
-              <label class="sr-only" for="community-post-body">Your faith-centered post</label>
-              <textarea id="community-post-body" name="body" rows="4" maxlength="2000" placeholder="What would you like to share with the JRM community today? Add a Bible verse, testimony, prayer, photo or video…"></textarea>
-              <div class="community-post-footer"><small>Share Scripture, devotions, testimonies, prayer, photos, or short videos. Keep every post Christ-centered, respectful, and safe. Each member may publish up to 3 posts per day.</small><button class="btn btn-gold" type="submit">Publish Post</button></div>
-              <p id="community-post-status" class="community-status" role="status"></p>
-            </form>
-            <div id="community-posts" class="community-post-list"><p class="community-muted">Loading community posts…</p></div>
-          </section>
- 
           <section class="community-panel" id="community-groups">
             <div class="community-section-heading"><div><span class="eyebrow">Find Your People</span><h3>Prayer &amp; Discipleship Groups</h3></div></div>
             <form id="community-group-form" class="community-form group-create-form">
