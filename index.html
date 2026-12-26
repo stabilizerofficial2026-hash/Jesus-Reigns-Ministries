@@ -22,31 +22,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="assets/css/site.css?v=20261225b">
   <link rel="stylesheet" href="assets/css/forms.css?v=20261224d">
-  <link rel="stylesheet" href="assets/css/premium.css?v=20261226m">
-  <link rel="stylesheet" href="assets/css/theme-player.css?v=20261226a">
+  <link rel="stylesheet" href="assets/css/premium.css?v=20261225j">
 
   <style>
-    .jrm-live-chat{margin:18px 0 14px;text-align:left;color:#0b192c}
-    .jrm-live-chat h3{font-size:1.05rem;margin:0 0 4px;color:inherit}
-    .jrm-live-chat>p{font-size:.82rem;line-height:1.45;color:#64748b;margin:0 0 14px}
-    .jrm-chat-thread{display:flex;flex-direction:column;gap:12px;min-height:210px;max-height:min(46vh,440px);overflow:auto;padding:16px 12px;border:1px solid #e7edf5;border-radius:18px;background:linear-gradient(180deg,#f7f9fc,#f1f5fa);margin:0 0 12px;scroll-behavior:smooth;overscroll-behavior:contain}
-    .jrm-chat-empty{font-size:.88rem;color:#64748b;margin:auto;text-align:center;max-width:230px;line-height:1.55}
-    .jrm-chat-bubble{position:relative;max-width:min(84%,390px);padding:10px 13px;border-radius:18px 18px 18px 5px;background:#fff;color:#1e293b;align-self:flex-start;overflow-wrap:anywhere;box-shadow:0 3px 12px rgba(15,23,42,.07);font-size:.9rem;line-height:1.5}
-    .jrm-chat-bubble.mine{align-self:flex-end;border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,#173b68,#0b192c);color:#fff;box-shadow:0 5px 14px rgba(11,25,44,.16)}
-    .jrm-chat-bubble strong{display:block;font-size:.68rem;font-weight:750;letter-spacing:.01em;opacity:.72;margin-bottom:3px}
-    .jrm-chat-bubble time{display:block;font-size:.65rem;opacity:.58;margin-top:6px;text-align:right}
-    .jrm-chat-bubble img,.jrm-chat-bubble video{display:block;max-width:100%;max-height:220px;border-radius:12px;margin-top:7px}
-    .jrm-chat-bubble a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
-    .jrm-live-chat .auth-form{display:flex;align-items:flex-end;gap:8px;margin:0;padding:8px;border:1px solid #e1e8f0;border-radius:22px;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.06)}
-    .jrm-live-chat .auth-field{display:block;flex:1;min-width:0;margin:0}
-    .jrm-live-chat .auth-field .lbl{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-    #auth-modal .jrm-live-chat .auth-textarea{display:flex;min-height:42px;padding:0;border:0;background:transparent;box-shadow:none}
-    #auth-modal .jrm-live-chat .auth-textarea textarea{display:block;width:100%;min-height:42px;max-height:120px;padding:10px 8px;border:0;background:transparent;color:#0f172a;font:inherit;font-size:.9rem;line-height:1.4;resize:vertical;outline:none}
-    .jrm-live-chat #message-form .auth-submit{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:#0b192c;color:#f5d78d;box-shadow:0 4px 10px rgba(11,25,44,.2)}
-    .jrm-live-chat #message-form .auth-submit .label{font-size:0}
-    .jrm-live-chat #message-form .auth-submit .label:after{content:"➤";font-size:1.15rem}
-    .jrm-live-chat #message-status{flex-basis:100%;margin:0 8px 2px;font-size:.75rem}
-    @media(max-width:480px){.jrm-chat-thread{min-height:180px;padding:12px 9px}.jrm-chat-bubble{max-width:90%;font-size:.86rem}.jrm-live-chat .auth-form{gap:6px;padding:6px}.jrm-live-chat #message-form .auth-submit{width:42px;height:42px;min-height:42px}}
+    .jrm-live-chat{margin:18px 0 14px;text-align:left}.jrm-live-chat h3{font-size:1.05rem;margin:0 0 6px;color:inherit}.jrm-live-chat>p{font-size:.88rem;line-height:1.5;opacity:.8;margin:0 0 12px}.jrm-chat-thread{display:flex;flex-direction:column;gap:9px;max-height:280px;overflow:auto;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:rgba(15,23,42,.04);margin-bottom:12px}.jrm-chat-empty{font-size:.88rem;opacity:.7;margin:0}.jrm-chat-bubble{max-width:88%;padding:9px 12px;border-radius:13px;background:#e2e8f0;color:#0f172a;align-self:flex-start;overflow-wrap:anywhere}.jrm-chat-bubble.mine{align-self:flex-end;background:#0b192c;color:#fff}.jrm-chat-bubble strong{display:block;font-size:.72rem;opacity:.72;margin-bottom:3px}.jrm-chat-bubble time{display:block;font-size:.68rem;opacity:.65;margin-top:5px}.jrm-live-chat .auth-form{margin:0}
       .giving-routing-note{display:block;margin-top:9px;color:#64748b;font-size:.82rem;line-height:1.55}.giving-routing-note i{color:#b38a27;margin-right:5px}
   </style>
 </head>
@@ -70,7 +49,6 @@
         <a href="#mission-vision" data-page="mission-vision">Mission &amp; Vision</a>
         <a href="#devotion" data-page="devotion">Devotion</a>
         <a href="#bible" data-page="bible"><i class="fa-solid fa-book-bible"></i> Holy Bible</a>
-        <a href="#stories" data-page="stories"><i class="fa-solid fa-book-open"></i> Bible Stories</a>
         <a href="#journal" data-page="journal"><i class="fa-solid fa-book-open-reader"></i> My Devotional Journal</a>
         <a href="#store" data-page="store"><i class="fa-solid fa-bag-shopping"></i> JRM Store</a>
         <a href="#community" data-page="community">Community &amp; Discipleship</a>
@@ -125,22 +103,19 @@
         </button>
       </div>
       <div class="menu-links-primary" aria-label="Main destinations">
-        <span class="menu-section-label">Main</span>
         <a href="#home" data-page="home"><span>Home</span></a>
         <a href="#about" data-page="about"><span>About &amp; Leadership</span></a>
         <a href="#mission-vision" data-page="mission-vision"><span>Mission &amp; Vision</span></a>
+        <a href="#devotion" data-page="devotion"><span>Daily Devotion</span></a>
+        <a href="#feeds" data-page="feeds"><span>JRM Feeds &amp; Projects</span></a>
       </div>
-      <a class="btn btn-gold menu-giving-action" href="#giving" data-page="giving"><i class="fa-solid fa-heart" aria-hidden="true"></i> Tithes &amp; Offering</a>
-      <div class="menu-links-secondary" aria-label="Scripture and personal growth">
-        <span class="menu-section-label">Scripture &amp; Growth</span>
-        <a href="#bible" data-page="bible"><i class="fa-solid fa-book-bible" aria-hidden="true"></i><span>Holy Bible</span></a>
-        <a href="#stories" data-page="stories"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Bible Stories</span></a>
-        <a href="#devotion" data-page="devotion"><i class="fa-solid fa-sun" aria-hidden="true"></i><span>Daily Devotion</span></a>
-        <a href="#journal" data-page="journal"><i class="fa-solid fa-book-open-reader" aria-hidden="true"></i><span>My Devotional Journal</span></a>
-        <span class="menu-section-label">Ministry &amp; Community</span>
-        <a href="#feeds" data-page="feeds"><i class="fa-solid fa-newspaper" aria-hidden="true"></i><span>JRM Feeds &amp; Projects</span></a>
-        <a href="#community" data-page="community"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span>Community &amp; Discipleship</span></a>
-        <a href="#store" data-page="store"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>JRM Store</span></a>
+      <a class="btn btn-gold menu-giving-action" href="#giving" data-page="giving">Tithes &amp; Offering</a>
+      <div class="menu-links-secondary" aria-label="More pages and ministry tools">
+        <span class="menu-section-label">More pages</span>
+        <a href="#bible" data-page="bible"><span>Holy Bible</span></a>
+        <a href="#store" data-page="store"><span>JRM Store</span></a>
+        <a href="#community" data-page="community"><span>Community &amp; Discipleship</span></a>
+        <a href="#journal" data-page="journal"><span>Journal &amp; Reminders</span></a>
       </div>
       <div class="menu-account-actions">
         <button class="btn btn-navy" type="button" data-auth-open><i class="fa-solid fa-user" aria-hidden="true"></i> Sign in / Sign up</button>
@@ -153,12 +128,6 @@
     <!-- ==================== PAGE: HOME ==================== -->
     <section id="page-home" class="page active" aria-labelledby="home-title">
       <h1 class="sr-only" id="home-title">Jesus Reigns Ministries: Full Gospel church in Malate, Manila</h1>
-      <div class="jrm-theme-player" id="jrm-theme-player" role="region" aria-label="JRM theme song">
-        <audio id="jrm-theme-audio" preload="none" loop playsinline><source src="assets/audio/jrm-theme-song.mp3" type="audio/mpeg"></audio>
-        <span class="jrm-theme-icon" aria-hidden="true"><i class="fa-solid fa-music"></i></span>
-        <span class="jrm-theme-copy"><strong>JRM Theme Song</strong><small id="jrm-theme-status" aria-live="polite">Welcome — theme music is ready</small></span>
-        <button class="jrm-theme-toggle" id="jrm-theme-toggle" type="button" aria-pressed="false"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Turn music on</span></button>
-      </div>
       <section class="container banner-section jrm-holiday-section" aria-labelledby="jrm-holiday-title">
         <div class="jrm-holiday-message">
           <p class="jrm-holiday-greeting" id="jrm-holiday-title">A blessed Christmas and a wonderful New Year to our JRM family and friends!</p>
@@ -220,12 +189,6 @@
                 <button type="button" class="store-feature-tile" data-store-gallery="anniversary_cap" aria-label="Open anniversary cap photo gallery"><img src="1798099094876.jpg" alt="JRM anniversary cap" loading="lazy"><span><strong>Anniversary Caps</strong><small>View collection <i class="fa-solid fa-arrow-right"></i></small></span></button>
               </div>
             </section>
- 
-          <section class="community-panel" id="community-members-section">
-            <div class="community-section-heading"><div><span class="eyebrow">Meet the Community</span><h3>Member Directory</h3></div></div>
-            <label class="community-directory-search">Find a member<input id="community-member-search" type="search" placeholder="Search name, outreach, or ministry"></label>
-            <div id="community-members" class="community-member-grid"><p class="community-muted">Loading member profiles…</p></div>
-          </section>
             <a class="btn btn-gold home-store-link" href="#store" data-page="store">Explore the JRM Store <i class="fa-solid fa-arrow-right"></i></a>
           </div>
     </section>
@@ -452,80 +415,6 @@
           <h2 id="bible-title">The Holy Bible</h2>
           <p>Read Scripture in English, Tagalog, or Bisaya when an approved translation is available.</p>
         </div>
-        <div class="bible-card">
-          <div class="bible-toolbar">
-            <label>Find a Bible version
-              <input id="bible-translation-search" type="search" placeholder="Search English, KJV, Tagalog, Cebuano…" autocomplete="off">
-            </label>
-            <label>Language / Translation
-              <select id="bible-translation" aria-label="Bible language">
-                <option value="">Loading available translations…</option>
-              </select>
-            </label>
-            <label>Book
-              <select id="bible-book" disabled><option>Select a translation first</option></select>
-            </label>
-            <label>Chapter
-              <select id="bible-chapter" disabled><option>—</option></select>
-            </label>
-          </div>
-          <section class="bible-browser bible-browser-compact" aria-label="Browse Bible books and chapters">
-            <div class="bible-browser-heading">
-              <div><span class="bible-kicker">SCRIPTURE LIBRARY</span><strong>Choose a testament</strong></div>
-              <span class="bible-muted">66 books • 1,189 chapters</span>
-            </div>
-            <div class="bible-testament-tabs" role="group" aria-label="Choose a testament">
-              <button type="button" class="is-active" data-bible-testament="all" aria-pressed="true">All Books</button>
-              <button type="button" data-bible-testament="old" aria-pressed="false">Old Testament</button>
-              <button type="button" data-bible-testament="new" aria-pressed="false">New Testament</button>
-            </div>
-            <label class="bible-book-search bible-book-search-wide"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="bible-book-search" type="search" placeholder="Search a Bible book…" autocomplete="off" aria-label="Search Bible books"></label>
-            <div class="bible-picker-section">
-              <div class="bible-picker-title"><strong>Books</strong><span id="bible-book-grid" class="bible-muted" aria-live="polite">Choose a testament to browse.</span></div>
-              <div id="bible-book-buttons" class="bible-book-buttons" aria-label="Bible books"></div>
-            </div>
-            <div class="bible-picker-section bible-chapters-section" id="bible-chapters-panel" hidden>
-              <div class="bible-picker-title"><strong id="bible-chapters-title">Chapters</strong><span class="bible-muted">Select a chapter to read</span></div>
-              <div id="bible-chapter-grid" class="bible-chapter-grid" aria-label="Bible chapters"></div>
-            </div>
-          </section>
-          <div class="bible-actions">
-            <button class="btn btn-navy btn-sm" type="button" id="bible-prev" disabled><i class="fa-solid fa-chevron-left"></i> Previous</button>
-            <button class="btn btn-navy btn-sm" type="button" id="bible-next" disabled>Next <i class="fa-solid fa-chevron-right"></i></button>
-            <label class="bible-search">Find in chapter
-              <input id="bible-search" type="search" placeholder="Search a word or phrase…" autocomplete="off">
-            </label>
-            <button class="btn btn-ghost btn-sm" type="button" id="bible-font-down" aria-label="Decrease text size">A−</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="bible-font-up" aria-label="Increase text size">A+</button>
-          </div>
-          <p id="bible-status" class="bible-status" role="status" aria-live="polite">Preparing your Bible reader…</p>
-          <article id="bible-reading" class="bible-reading" aria-live="polite">
-            <p class="bible-placeholder">The Word of God will appear here.</p>
-          </article>
-          <p id="bible-attribution" class="bible-attribution"></p>
-          <div class="bible-bottom-actions">
-            <button class="btn btn-ghost btn-sm" type="button" id="bible-bookmark" disabled><i class="fa-regular fa-bookmark"></i> Save reading place</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="bible-copy-chapter" disabled><i class="fa-regular fa-copy"></i> Copy chapter</button>
-          </div>
-          <div class="bible-saved">
-            <strong><i class="fa-regular fa-bookmark"></i> Saved reading places</strong>
-            <div id="bible-bookmarks"><span class="bible-muted">No saved passages yet.</span></div>
-            <strong class="bible-saved-heading"><i class="fa-solid fa-highlighter"></i> My highlighted verses</strong>
-            <div id="bible-highlights"><span class="bible-muted">Sign in to save highlighted verses across devices.</span></div>
-          </div>
-        </div>
-        <p class="bible-disclaimer">Scripture text is provided by the Free Use Bible API. Each translation remains subject to its own license and attribution requirements. Tagalog translations that require separate publisher permission will not be displayed until authorized.</p>
-      </div>
-    </section>
-
-    <!-- ==================== PAGE: STANDALONE BIBLE STORIES ==================== -->
-    <section id="page-stories" class="page" aria-labelledby="stories-page-title">
-      <div class="container bible-wrap jrm-stories-page">
-        <div class="section-head">
-          <span class="eyebrow">Discover • Imagine • Grow in Faith</span>
-          <h2 id="stories-page-title">Bible Stories</h2>
-          <p>Explore Scripture through illustrated, easy-to-follow stories, character conversations, questions, and personal reflection. This is separate from the Holy Bible reader.</p>
-        </div>
         <section class="jrm-stories" aria-labelledby="jrm-stories-title">
           <div class="jrm-stories-heading">
             <div><span class="eyebrow">Discover • Imagine • Grow in Faith</span>
@@ -572,7 +461,6 @@
               </div>
             </div>
             <div class="jrm-story-body" id="jrm-story-body"></div>
-            <section class="jrm-story-comic-wrap" aria-label="Bible story manga scenes"><div class="jrm-story-comic-heading"><span class="eyebrow">READ THE STORY IN SCENES</span><h4>Story Scenes & Character Dialogue</h4><p>Illustrative dialogue helps bring the account to life. Read the cited Scripture for the biblical text.</p></div><div id="jrm-story-comic" class="jrm-story-comic"></div></section>
             <div class="jrm-story-reflection">
               <span class="eyebrow">Take it into your day</span>
               <h4>What can we learn?</h4>
@@ -594,6 +482,63 @@
             </div>
           </article>
         </section>
+        <div class="bible-card">
+          <div class="bible-toolbar">
+            <label>Find a Bible version
+              <input id="bible-translation-search" type="search" placeholder="Search English, KJV, Tagalog, Cebuano…" autocomplete="off">
+            </label>
+            <label>Language / Translation
+              <select id="bible-translation" aria-label="Bible language">
+                <option value="">Loading available translations…</option>
+              </select>
+            </label>
+            <label>Book
+              <select id="bible-book" disabled><option>Select a translation first</option></select>
+            </label>
+            <label>Chapter
+              <select id="bible-chapter" disabled><option>—</option></select>
+            </label>
+          </div>
+          <div class="bible-browser" aria-label="Browse Bible books">
+            <div class="bible-browser-heading">
+              <div><span class="bible-kicker">QUICK NAVIGATION</span><strong>Choose a book of the Bible</strong></div>
+              <label class="bible-book-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="bible-book-search" type="search" placeholder="Find a book…" autocomplete="off" aria-label="Find a Bible book"></label>
+            </div>
+            <div class="bible-testament-tabs" role="group" aria-label="Filter Bible books">
+              <button type="button" class="is-active" data-bible-testament="all" aria-pressed="true">All books <span>66</span></button>
+              <button type="button" data-bible-testament="old" aria-pressed="false">Old Testament <span>39</span></button>
+              <button type="button" data-bible-testament="new" aria-pressed="false">New Testament <span>27</span></button>
+            </div>
+            <div id="bible-book-grid" class="bible-book-grid" aria-live="polite">
+              <span class="bible-muted">Book list will appear when a translation loads.</span>
+            </div>
+          </div>
+          <div class="bible-actions">
+            <button class="btn btn-navy btn-sm" type="button" id="bible-prev" disabled><i class="fa-solid fa-chevron-left"></i> Previous</button>
+            <button class="btn btn-navy btn-sm" type="button" id="bible-next" disabled>Next <i class="fa-solid fa-chevron-right"></i></button>
+            <label class="bible-search">Find in chapter
+              <input id="bible-search" type="search" placeholder="Search a word or phrase…" autocomplete="off">
+            </label>
+            <button class="btn btn-ghost btn-sm" type="button" id="bible-font-down" aria-label="Decrease text size">A−</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="bible-font-up" aria-label="Increase text size">A+</button>
+          </div>
+          <p id="bible-status" class="bible-status" role="status" aria-live="polite">Preparing your Bible reader…</p>
+          <article id="bible-reading" class="bible-reading" aria-live="polite">
+            <p class="bible-placeholder">The Word of God will appear here.</p>
+          </article>
+          <p id="bible-attribution" class="bible-attribution"></p>
+          <div class="bible-bottom-actions">
+            <button class="btn btn-ghost btn-sm" type="button" id="bible-bookmark" disabled><i class="fa-regular fa-bookmark"></i> Save reading place</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="bible-copy-chapter" disabled><i class="fa-regular fa-copy"></i> Copy chapter</button>
+          </div>
+          <div class="bible-saved">
+            <strong><i class="fa-regular fa-bookmark"></i> Saved reading places</strong>
+            <div id="bible-bookmarks"><span class="bible-muted">No saved passages yet.</span></div>
+            <strong class="bible-saved-heading"><i class="fa-solid fa-highlighter"></i> My highlighted verses</strong>
+            <div id="bible-highlights"><span class="bible-muted">Sign in to save highlighted verses across devices.</span></div>
+          </div>
+        </div>
+        <p class="bible-disclaimer">Scripture text is provided by the Free Use Bible API. Each translation remains subject to its own license and attribution requirements. Tagalog translations that require separate publisher permission will not be displayed until authorized.</p>
       </div>
     </section>
 
@@ -796,14 +741,8 @@
           <button class="btn btn-gold" type="button" data-auth-open>Sign in / Create account</button>
         </div>
         <div id="community-app" hidden>
-          <nav class="community-subnav" id="community-subnav" aria-label="Community navigation">
-            <button type="button" data-community-target="community-dashboard"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Overview</span></button>
-            <button type="button" data-community-target="community-profile"><i class="fa-solid fa-user" aria-hidden="true"></i><span>My Profile</span></button>
-            <button type="button" data-community-target="community-feed"><i class="fa-solid fa-newspaper" aria-hidden="true"></i><span>News Feed</span></button>
-            <button type="button" data-community-target="community-members-section"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Members</span></button>
-            <button type="button" data-community-target="community-groups"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span>Groups</span></button>
-            <button type="button" data-community-target="community-activity-hub"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span>Activities</span></button>
-            <button type="button" data-community-target="community-giving-statements"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i><span>My Giving</span></button>
+          <nav class="community-subnav" id="community-subnav" aria-label="Community dashboard sections">
+            <button type="button" data-community-target="community-dashboard">Dashboard</button><button type="button" data-community-target="community-profile">My Profile</button><button type="button" data-community-target="community-members-section">Members</button><button type="button" data-community-target="community-groups">Groups</button><button type="button" data-community-target="community-activity-hub">Activities</button><button type="button" data-community-target="community-giving-statements">My Giving</button><button type="button" data-community-target="community-feed">News Feed</button>
           </nav>
           <section class="community-panel profile-panel" id="community-dashboard">
             <div class="community-section-heading"><div><span class="eyebrow">My Personal Dashboard</span><h3>My Faith Profile</h3></div><span class="community-private-note"><i class="fa-solid fa-shield-halved"></i> Privacy controls included</span></div>
@@ -814,59 +753,36 @@
               <article><small>My posts</small><strong id="community-stat-posts">0</strong></article>
             </div>
             <div class="profile-editor" id="community-profile">
-            <div class="jrm-profile-cover-editor">
-              <div class="jrm-profile-cover" id="community-cover-preview" role="img" aria-label="Your profile cover photo"><span>JRM COMMUNITY</span></div>
-              <label class="jrm-cover-upload" for="community-cover" aria-label="Upload cover photo" title="Upload cover photo"><i class="fa-solid fa-camera" aria-hidden="true"></i><span class="sr-only">Upload cover photo</span></label>
-              <input id="community-cover" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-            </div>
               <div class="profile-avatar-column">
                 <img id="community-avatar-preview" src="assets/brand/jrm-logo.png" alt="Your profile picture">
-                <label class="jrm-avatar-upload" for="community-avatar" aria-label="Upload profile photo" title="Upload profile photo"><i class="fa-solid fa-camera" aria-hidden="true"></i><span class="sr-only">Upload profile photo</span></label>
+                <label class="btn btn-navy btn-sm" for="community-avatar">Upload profile photo</label>
                 <input id="community-avatar" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-                <p id="community-profile-status" class="community-status" role="status"></p>
+                <small>JPG, PNG or WebP • max 5 MB</small><p id="community-profile-status" class="community-status" role="status"></p>
               </div>
-              <section class="jrm-member-profile-summary" aria-label="Your member profile">
-                <div class="jrm-member-profile-heading">
-                  <div><span class="eyebrow">JRM MEMBER PROFILE</span><h4 id="community-profile-display-name">Your name</h4><p id="community-profile-display-outreach">Your church / outreach</p></div>
-                  <button class="btn btn-navy btn-sm" type="button" id="community-edit-profile-toggle"><i class="fa-solid fa-pen"></i> Edit profile</button>
-                </div>
-                <div class="jrm-member-profile-facts">
-                  <article><small>Ministry / Serving Team</small><strong id="community-profile-display-ministry">Not added yet</strong></article>
-                  <article><small>Life Verse</small><strong id="community-profile-display-verse">Not added yet</strong></article>
-                </div>
-                <p id="community-profile-display-bio" class="jrm-member-profile-bio">Share a little about your walk with Christ.</p>
-              </section>
               <div class="community-profile-sections">
-                <form id="community-profile-edit-form" class="community-form community-profile-card community-profile-edit-form" hidden>
-                  <div class="community-profile-edit-heading"><div><span class="eyebrow">PROFILE SETTINGS</span><h4>Edit profile information</h4><p>Update your member details, faith story, and visibility in one place.</p></div><button type="button" class="text-button" id="community-cancel-profile-edit">Cancel</button></div>
-                  <div class="community-profile-edit-grid">
-                    <label>Display Name<input name="display_name" maxlength="120" required placeholder="Your name"></label>
-                    <label>Outreach / Church<input name="outreach" maxlength="160" placeholder="Your outreach / location"></label>
-                    <label>Ministry / Serving Team<input name="ministry" maxlength="160" placeholder="Ministry or serving team"></label>
-                    <label class="community-span">Bio<textarea name="bio" rows="3" maxlength="1200" placeholder="Share a little about your walk with Christ"></textarea></label>
-                    <label class="community-span">Life Verse<input name="life_verse" maxlength="300" placeholder="e.g. Philippians 4:13"></label>
-                  </div>
-                  <label class="community-check community-profile-visibility"><input type="checkbox" name="profile_public" checked> Allow other JRM members to discover my profile</label>
-                  <div class="community-profile-save-row"><p id="community-profile-edit-status" class="community-status" role="status" aria-live="polite"></p><button class="btn btn-gold" type="submit">Save changes</button></div>
+                <form id="community-profile-basic-form" class="community-form community-profile-card">
+                  <h4>Basic Information</h4>
+                  <label>Display Name<input name="display_name" maxlength="120" required placeholder="Your name"></label>
+                  <label>Outreach<input name="outreach" maxlength="160" placeholder="Your outreach / location"></label>
+                  <label>Ministry (optional)<input name="ministry" maxlength="160" placeholder="Ministry or serving team"></label>
+                  <button class="btn btn-gold community-span" type="submit">Save Basic Information</button>
+                  <p id="community-profile-basic-status" class="community-status community-span" role="status"></p>
+                </form>
+                <form id="community-profile-story-form" class="community-form community-profile-card">
+                  <h4>My Faith Story</h4>
+                  <label class="community-span">Bio<textarea name="bio" rows="3" maxlength="1200" placeholder="Share a little about your walk with Christ"></textarea></label>
+                  <label class="community-span">Life Verse<input name="life_verse" maxlength="300" placeholder="e.g. Philippians 4:13"></label>
+                  <button class="btn btn-gold community-span" type="submit">Save Faith Story</button>
+                  <p id="community-profile-story-status" class="community-status community-span" role="status"></p>
+                </form>
+                <form id="community-profile-privacy-form" class="community-form community-profile-card">
+                  <h4>Profile Privacy</h4>
+                  <label class="community-check community-span"><input type="checkbox" name="profile_public" checked> Allow other JRM members to discover my profile</label>
+                  <button class="btn btn-navy community-span" type="submit">Save Privacy Settings</button>
+                  <p id="community-profile-privacy-status" class="community-status community-span" role="status"></p>
                 </form>
               </div>
             </div>
-          </section>
-         <section class="community-panel" id="community-feed">
-            <div class="community-section-heading"><div><span class="eyebrow">Faith-Focused Sharing</span><h3>Community News Feed &amp; Discipleship Timeline</h3></div></div>
-            <form id="community-post-form" class="community-post-form">
-              <label for="community-post-type">Share type</label>
-              <select id="community-post-type" name="post_type"><option value="devotion">Devotion</option><option value="scripture">Bible Verse</option><option value="testimony">Testimony</option><option value="prayer">Prayer &amp; Encouragement</option></select>
-              <label class="sr-only" for="community-post-body">Your faith-centered post</label>
-              <textarea id="community-post-body" name="body" rows="4" maxlength="2000" placeholder="What would you like to share with the JRM community today? Add a Bible verse, testimony, prayer, photo or video…"></textarea>
-              <div class="jrm-post-media-picker"><label for="community-post-media"><i class="fa-solid fa-image"></i> Photo / video</label><input id="community-post-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden><span id="community-post-media-name">No media selected</span></div>
-              <div class="community-post-footer"><small>Share Scripture, devotions, testimonies, prayer, photos, or short videos. Keep every post Christ-centered, respectful, and safe. Each member may publish up to 3 posts per day.</small><button class="btn btn-gold" type="submit">Publish Post</button></div>
-              <p id="community-post-status" class="community-status" role="status"></p>
-            </form>
-            <div id="community-posts" class="community-post-list"><p class="community-muted">Loading community posts…</p></div>
-          </section>
- 
-
             <section class="community-giving-statements" id="community-giving-statements" aria-labelledby="community-giving-title">
               <div class="community-giving-heading">
                 <div><span class="eyebrow">Private • Only visible to you</span><h3 id="community-giving-title">My Giving Statements</h3><p>Review your confirmed tithes, offerings and other donations. Choose a statement period and download your records.</p></div>
@@ -902,6 +818,11 @@
               <p class="community-giving-footnote">Only payments that JRM has marked <strong>confirmed</strong> are included. Pending or unverified submissions, and guest gifts not linked to your signed-in account, will not appear. This is a personal giving summary, not an official tax receipt. Contact the ministry office if a record needs correction.</p>
             </section>
           </section>
+          <section class="community-panel" id="community-members-section">
+            <div class="community-section-heading"><div><span class="eyebrow">Meet the Community</span><h3>Member Directory</h3></div></div>
+            <label class="community-directory-search">Find a member<input id="community-member-search" type="search" placeholder="Search name, outreach, or ministry"></label>
+            <div id="community-members" class="community-member-grid"><p class="community-muted">Loading member profiles…</p></div>
+          </section>
           <section class="community-panel" id="community-groups">
             <div class="community-section-heading"><div><span class="eyebrow">Find Your People</span><h3>Prayer &amp; Discipleship Groups</h3></div></div>
             <form id="community-group-form" class="community-form group-create-form">
@@ -917,7 +838,19 @@
             <div class="community-section-heading"><div><span class="eyebrow">Stay Connected</span><h3>Upcoming Group Activities</h3></div></div>
             <div id="community-activity-list" class="community-activity-hub-list"><p class="community-muted">Loading group activities…</p></div>
           </section>
-       </div>
+          <section class="community-panel" id="community-feed">
+            <div class="community-section-heading"><div><span class="eyebrow">Faith-Focused Sharing</span><h3>Community News Feed &amp; Discipleship Timeline</h3></div></div>
+            <form id="community-post-form" class="community-post-form">
+              <label for="community-post-type">Share type</label>
+              <select id="community-post-type" name="post_type"><option value="devotion">Devotion</option><option value="scripture">Bible Verse</option><option value="testimony">Testimony</option><option value="prayer">Prayer &amp; Encouragement</option></select>
+              <label class="sr-only" for="community-post-body">Your faith-centered post</label>
+              <textarea id="community-post-body" name="body" rows="4" maxlength="2000" placeholder="What would you like to share with the JRM community today? Add a Bible verse, testimony, prayer, photo or video…"></textarea>
+              <div class="community-post-footer"><small>Share Scripture, devotions, testimonies, prayer, photos, or short videos. Keep every post Christ-centered, respectful, and safe. Each member may publish up to 3 posts per day.</small><button class="btn btn-gold" type="submit">Publish Post</button></div>
+              <p id="community-post-status" class="community-status" role="status"></p>
+            </form>
+            <div id="community-posts" class="community-post-list"><p class="community-muted">Loading community posts…</p></div>
+          </section>
+        </div>
       </div>
       <div id="community-profile-view" class="community-profile-view" hidden role="dialog" aria-modal="true" aria-label="Member profile"><button type="button" class="community-profile-close" aria-label="Close profile">×</button></div>
     </section>
@@ -1263,7 +1196,8 @@
         <h2 class="auth-title">Your account</h2>
         <p class="auth-sub">Signed in as <strong id="auth-email"></strong></p>
         <section class="jrm-live-chat" aria-labelledby="member-chat-title">
-          <div class="jrm-chat-heading"><span class="jrm-chat-avatar"><img src="assets/brand/jrm-logo.png" alt=""></span><span><h3 id="member-chat-title">JRM Messenger</h3><p>Chat with an authorized ministry facilitator</p></span><span class="jrm-chat-secure"><i class="fa-solid fa-lock"></i> Private</span></div>
+          <h3 id="member-chat-title">Live Chat with a Ministry Facilitator</h3>
+          <p>Speak directly with an authorized Jesus Reigns Ministries facilitator. Replies are live when a facilitator is online.</p>
           <div id="member-chat-thread" class="jrm-chat-thread" role="log" aria-live="polite" aria-label="Your conversation">
             <p class="jrm-chat-empty">Your conversation will appear here.</p>
           </div>
@@ -1271,7 +1205,7 @@
             <label class="auth-field"><span class="lbl">Your message</span>
               <span class="auth-input auth-textarea"><textarea name="body" rows="3" maxlength="2000" placeholder="Write your message to the ministry facilitator" required></textarea></span>
             </label>
-            <button class="auth-submit" type="submit" aria-label="Send message" title="Send message"><span class="label">Send message</span></button>
+            <button class="auth-submit" type="submit"><span class="label">Send message</span></button>
             <p class="form-status" id="message-status" role="status" aria-live="polite"></p>
           </form>
         </section>
@@ -1331,17 +1265,16 @@
   <script src="assets/js/config.js?v=20261224d" defer></script>
   <script src="assets/js/backend.js?v=20261224d" defer></script>
   <script src="assets/js/devotions.js?v=20261224d" defer></script>
-  <script src="assets/js/bible.js?v=20261225g" defer></script>
-  <script src="assets/js/bible-stories.js?v=20261225f" defer></script>
+  <script src="assets/js/bible.js?v=20261225c" defer></script>
+  <script src="assets/js/bible-stories.js?v=20261225b" defer></script>
   <script src="assets/js/forms.js?v=20261224d" defer></script>
   <script src="assets/js/journal.js?v=20261224b" defer></script>
   <script src="assets/js/account.js?v=20261224g" defer></script>
   <script src="assets/js/site.js?v=20261224l" defer></script>
-  <script src="assets/js/theme-player.js?v=20261226a" defer></script>
   <script src="assets/js/donations.js?v=20261224d" defer></script>
   <script src="assets/js/store.js?v=20261224d" defer></script>
-  <script src="assets/js/community.js?v=20261226k" defer></script>
-  <script src="assets/js/community-social.js?v=20261226k" defer></script>
+  <script src="assets/js/community.js?v=20261225b" defer></script>
+  <script src="assets/js/community-social.js?v=20261225b" defer></script>
 <script src="assets/js/giving-statements.js?v=20261225c" defer></script>
 </body>
 </html>
