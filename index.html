@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="assets/css/site.css?v=20261225b">
   <link rel="stylesheet" href="assets/css/forms.css?v=20261224d">
-  <link rel="stylesheet" href="assets/css/premium.css?v=20261226c">
+  <link rel="stylesheet" href="assets/css/premium.css?v=20261226d">
 
   <style>
     .jrm-live-chat{margin:18px 0 14px;text-align:left}.jrm-live-chat h3{font-size:1.05rem;margin:0 0 6px;color:inherit}.jrm-live-chat>p{font-size:.88rem;line-height:1.5;opacity:.8;margin:0 0 12px}.jrm-chat-thread{display:flex;flex-direction:column;gap:9px;max-height:280px;overflow:auto;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:rgba(15,23,42,.04);margin-bottom:12px}.jrm-chat-empty{font-size:.88rem;opacity:.7;margin:0}.jrm-chat-bubble{max-width:88%;padding:9px 12px;border-radius:13px;background:#e2e8f0;color:#0f172a;align-self:flex-start;overflow-wrap:anywhere}.jrm-chat-bubble.mine{align-self:flex-end;background:#0b192c;color:#fff}.jrm-chat-bubble strong{display:block;font-size:.72rem;opacity:.72;margin-bottom:3px}.jrm-chat-bubble time{display:block;font-size:.68rem;opacity:.65;margin-top:5px}.jrm-live-chat .auth-form{margin:0}
@@ -857,6 +857,7 @@
               <button class="btn btn-navy community-span" type="submit">Create My Group</button>
               <p id="community-group-status" class="community-status community-span" role="status"></p>
             </form>
+            <label class="community-directory-search jrm-group-search">Find a group<input id="community-group-search" type="search" placeholder="Search group name, type, or description"></label>
             <div id="community-groups-list" class="community-group-grid"><p class="community-muted">Loading groups…</p></div>
           </section>
           <section class="community-panel" id="community-activity-hub">
@@ -871,6 +872,7 @@
                 <div class="jrm-composer-input"><label class="sr-only" for="community-post-body">Your faith-centered post</label><textarea id="community-post-body" name="body" rows="3" maxlength="2000" placeholder="What’s on your heart to share?"></textarea></div>
               </div>
               <input id="community-post-type" name="post_type" type="hidden" value="devotion">
+              <div class="jrm-post-visibility-row"><label for="community-post-visibility"><i class="fa-solid fa-earth-asia"></i> Post audience</label><select id="community-post-visibility" name="visibility"><option value="public">Public — visible to JRM members</option><option value="private">Private — only you can see it</option></select></div>
               <div class="jrm-checkin-field" id="community-checkin-field" hidden><i class="fa-solid fa-location-dot" aria-hidden="true"></i><input id="community-checkin-location" type="text" maxlength="120" placeholder="Where are you checking in?"></div>
               <div class="jrm-composer-actions">
                 <button type="button" data-compose-action="status" class="is-active"><i class="fa-solid fa-pen-to-square"></i><span>Status</span></button>
@@ -1307,7 +1309,7 @@
   <script src="assets/js/site.js?v=20261224l" defer></script>
   <script src="assets/js/donations.js?v=20261224d" defer></script>
   <script src="assets/js/store.js?v=20261224d" defer></script>
-  <script src="assets/js/community.js?v=20261226c" defer></script>
+  <script src="assets/js/community.js?v=20261226d" defer></script>
   <script src="assets/js/community-social.js?v=20261225b" defer></script>
 <script src="assets/js/giving-statements.js?v=20261225c" defer></script>
 </body>

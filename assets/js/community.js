@@ -155,6 +155,12 @@
     const target=$(button.dataset.communityTarget);if(target)target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   });
   $('community-member-search').addEventListener('input',renderMembers);
+  $('community-group-search')?.addEventListener('input',e=>{
+    const q=e.target.value.trim().toLowerCase();let visible=0;const root=$('community-groups-list');
+    root?.querySelectorAll('[data-group-search]').forEach(card=>{const show=card.dataset.groupSearch.includes(q);card.hidden=!show;if(show)visible++;});
+    let empty=$('community-group-search-empty');if(!empty&&root){empty=document.createElement('p');empty.id='community-group-search-empty';empty.className='community-muted';root.append(empty);}
+    if(empty){empty.hidden=visible>0||!root?.querySelector('[data-group-search]');empty.textContent='No groups match your search.';}
+  });
   $('community-members').addEventListener('click',async e=>{
     const invite=e.target.closest('[data-invite-member]');if(invite){const {error}=await sb.from('discipleship_group_invitations').insert({group_id:invite.dataset.inviteGroup,inviter_id:session.user.id,invitee_id:invite.dataset.inviteMember,status:'invited'});if(error)status('community-group-status','Could not send invitation: '+error.message,true);else{await sb.from('jrm_notifications').insert({user_id:invite.dataset.inviteMember,actor_id:session.user.id,group_id:invite.dataset.inviteGroup,notification_type:'group_invite',title:'You have a group invitation',body:'A group leader invited you to join a JRM group.'});status('community-group-status','Group invitation sent.',false);}return;}
     const b=e.target.closest('[data-view-profile]');if(!b)return;
@@ -180,12 +186,14 @@
     groupRows=groups||[];
     if(!groupRows.length){root.innerHTML='<p class="community-muted">No groups yet. Create the first prayer or discipleship group.</p>';const activityRoot=$('community-activity-list');if(activityRoot)activityRoot.innerHTML='<p class="community-muted">Join or create a group to see upcoming activities here.</p>';$('community-stat-groups').textContent='0';$('community-stat-activities').textContent='0';return;}
     const ids=groupRows.map(g=>g.id);
-    const [membersRes,profilesRes,actsRes]=await Promise.all([
-      sb.from('discipleship_group_members').select('id,group_id,user_id,status').in('group_id',ids),
-      sb.from('member_profiles').select('user_id,display_name,avatar_path,profile_public').in('user_id',[...new Set([...groupRows.map(g=>g.leader_id),...(membersRes.data||[]).map(m=>m.user_id)])]),
+    const {data:memberRows,error:membersError}=await sb.from('discipleship_group_members').select('id,group_id,user_id,status').in('group_id',ids);
+    if(membersError){root.innerHTML='<p class="community-muted">Group memberships could not be loaded.</p>';return;}
+    const members=memberRows||[];
+    const [profilesRes,actsRes]=await Promise.all([
+      sb.from('member_profiles').select('user_id,display_name,avatar_path,profile_public').in('user_id',[...new Set([...groupRows.map(g=>g.leader_id),...members.map(m=>m.user_id)])]),
       sb.from('discipleship_activities').select('*').in('group_id',ids).order('activity_at',{ascending:true}).limit(100)
     ]);
-    const members=membersRes.data||[],profiles=profilesRes.data||[],activities=actsRes.data||[];
+    const profiles=profilesRes.data||[],activities=actsRes.data||[];
     $('community-stat-groups').textContent=String(groupRows.filter(g=>g.leader_id===session.user.id||members.some(m=>m.group_id===g.id&&m.user_id===session.user.id&&m.status==='approved')).length);
     const activityRoot=$('community-activity-list');
     if(activityRoot){
@@ -210,7 +218,7 @@
       else action='<button class="btn btn-gold btn-sm" data-join="'+g.id+'">Request Again</button>';
       const requestHtml=requests.map(m=>{const requester=profiles.find(p=>p.user_id===m.user_id);return '<div class="community-request"><span>'+escapeHtml(requester&&requester.display_name||'JRM Member')+'</span><button class="btn btn-gold btn-sm" data-approve="'+m.id+'">Approve</button><button class="text-button" data-reject="'+m.id+'">Decline</button></div>';}).join('');
       const leaderTools=isLeader?'<form class="community-assignment-form" data-assignment-form="'+g.id+'"><strong>Send task / Bible Q&amp;A / review to all members</strong><input name="title" maxlength="160" required placeholder="Assignment title"><select name="assignment_type"><option value="task">Task</option><option value="question_answer">Question &amp; Answer</option><option value="essay">Essay</option><option value="bible_reading">Bible reading</option><option value="review">Upcoming review</option></select><textarea name="instructions" rows="3" maxlength="5000" required placeholder="Instructions, questions, or essay prompt"></textarea><input name="due_at" type="datetime-local"><button class="btn btn-gold btn-sm" type="submit">Send to all members</button></form><div class="community-assignment-list" data-assignment-list="'+g.id+'">Loading assignments…</div><form class="community-activity-form" data-activity-form="'+g.id+'"><input name="title" maxlength="120" required placeholder="Daily devotion / prayer activity"><input name="activity_at" type="datetime-local" required><input name="details" maxlength="1000" placeholder="Details or meeting instructions"><button class="btn btn-navy btn-sm" type="submit">Schedule activity</button></form>'+ (requests.length?'<div class="community-requests"><strong>Membership requests</strong>'+requestHtml+'</div>':''):'';
-      return '<article class="community-group-card"><div class="community-group-top"><div><span class="community-type">'+escapeHtml(g.group_type)+'</span><h4>'+escapeHtml(g.name)+'</h4></div><span class="community-member-count">'+countLabel+'</span></div><p>'+escapeHtml(g.description||'A JRM faith community.')+'</p><p class="community-group-leader">Leader: '+escapeHtml(leader&&leader.display_name||'JRM Member')+'</p><div class="community-group-actions">'+action+'</div>'+ (activityHtml?'<div class="community-activities"><strong>Upcoming group activities</strong>'+activityHtml+'</div>':'')+leaderTools+'</article>';
+      return '<article class="community-group-card" data-group-search="'+escapeHtml([g.name,g.group_type,g.description,leader&&leader.display_name||''].join(' ').toLowerCase())+'"><div class="community-group-top"><div><span class="community-type">'+escapeHtml(g.group_type)+'</span><h4>'+escapeHtml(g.name)+'</h4></div><span class="community-member-count">'+countLabel+'</span></div><p>'+escapeHtml(g.description||'A JRM faith community.')+'</p><p class="community-group-leader">Leader: '+escapeHtml(leader&&leader.display_name||'JRM Member')+'</p><div class="community-group-actions">'+action+'</div>'+ (activityHtml?'<div class="community-activities"><strong>Upcoming group activities</strong>'+activityHtml+'</div>':'')+leaderTools+'</article>';
     }).join('');
     renderMembers();
     renderTimelineTaskComposer();
@@ -281,10 +289,11 @@
         const upload=await sb.storage.from('jrm-community-media').upload(media_path,mediaFile,{contentType:mediaFile.type,cacheControl:'3600',upsert:false});
         if(upload.error)throw upload.error;
       }
-      const {error}=await sb.from('community_posts').insert({user_id:currentUser.id,post_type:type,body,status:'published',media_path,media_type});
+      const visibility=f.elements.visibility.value==='private'?'private':'public';
+      const {error}=await sb.from('community_posts').insert({user_id:currentUser.id,post_type:type,body,status:'published',visibility,media_path,media_type});
       if(error)throw error;
       f.reset();const mediaName=$('community-post-media-name');if(mediaName)mediaName.textContent='';const checkinField=$('community-checkin-field');if(checkinField)checkinField.hidden=true;$('community-post-form').querySelectorAll('[data-compose-action]').forEach((b,i)=>b.classList.toggle('is-active',i===0));
-      status('community-post-status','Your post is now live on the JRM News Feed.',false);
+      status('community-post-status',visibility==='private'?'Your private post is saved. Only you can see it.':'Your public post is now visible to JRM members.',false);
       await Promise.all([loadPosts(),updatePostQuota()]);
     }catch(error){console.error('JRM post publish failed:',error);status('community-post-status','Post could not be published: '+error.message,true);}
     finally{publishButton.disabled=false;publishButton.textContent='Publish Post';}
@@ -320,7 +329,7 @@
 
   async function loadPosts(){
     const root=$('community-posts');if(!root||!session)return;
-    const {data:posts,error}=await sb.from('community_posts').select('*').eq('status','published').order('created_at',{ascending:false}).limit(80);
+    const {data:posts,error}=await sb.from('community_posts').select('*').eq('status','published').or('visibility.eq.public,user_id.eq.'+session.user.id).order('created_at',{ascending:false}).limit(80);
     if(error){root.innerHTML='<p class="community-muted">Could not load posts right now. Please refresh and try again.</p>';return;}
     if(!posts||!posts.length){root.innerHTML='<p class="community-muted">No posts yet. Be the first to share a Scripture, testimony, or encouragement.</p>';$('community-stat-posts').textContent='0';return;}
     await Promise.all(posts.map(async p=>{if(p.media_path){const {data}=await sb.storage.from('jrm-community-media').createSignedUrl(p.media_path,3600);p.media_url=data?.signedUrl||'';}}));
@@ -338,13 +347,19 @@
     root.innerHTML=posts.map(p=>{
       const person=map.get(p.user_id)||{},name=person.display_name||'JRM Member',avatar=avatarUrl(person.avatar_path);
       const own=p.user_id===session.user.id,profileAction=person.user_id?'<button type="button" class="text-button" data-view-profile="'+p.user_id+'">View profile</button>':'';
-      const edit=own?'<button type="button" class="text-button" data-pin-post="'+p.id+'">'+(p.pinned_at?'Unpin':'Pin to profile')+'</button><button type="button" class="text-button" data-edit-post="'+p.id+'">Edit</button><button type="button" class="text-button danger" data-delete-post="'+p.id+'">Delete</button>':'';
+      const edit=own?'<button type="button" class="text-button" data-toggle-visibility="'+p.id+'" data-visibility="'+(p.visibility||'public')+'">'+(p.visibility==='private'?'Make Public':'Make Private')+'</button><button type="button" class="text-button" data-pin-post="'+p.id+'">'+(p.pinned_at?'Unpin':'Pin to profile')+'</button><button type="button" class="text-button" data-edit-post="'+p.id+'">Edit</button><button type="button" class="text-button danger" data-delete-post="'+p.id+'">Delete</button>':'';
       const media=p.media_url?(String(p.media_type||'').includes('video')?'<video class="community-post-media" controls playsinline preload="metadata" src="'+escapeHtml(p.media_url)+'"></video>':'<img class="community-post-media" loading="lazy" src="'+escapeHtml(p.media_url)+'" alt="Photo shared by '+escapeHtml(name)+'">'):'';
       return '<article class="community-post-card '+(own?'is-own-post':'')+(p.pinned_at?' is-pinned-post':'')+'" data-post-id="'+p.id+'">'+(p.pinned_at?'<div class="community-pinned-label"><i class="fa-solid fa-thumbtack"></i> Pinned post</div>':'')+'<div class="community-post-author"><img src="'+escapeHtml(avatar)+'" alt=""><div><strong>'+escapeHtml(name)+(own?' <span class="community-you-tag">You</span>':'')+'</strong><small>'+escapeHtml(fmt(p.created_at))+' • '+escapeHtml(p.post_type)+(p.edited_at?' • Edited':'')+'</small></div>'+profileAction+edit+'</div><p class="community-post-body">'+escapeHtml(p.body).replace(/\n/g,'<br>')+'</p>'+media+'<div class="community-post-actions"><button type="button" data-like-post="'+p.id+'" class="'+(myLikes.has(p.id)?'is-liked':'')+'">♥ <span>'+(likeCounts.get(p.id)||0)+'</span> Like</button><button type="button" data-share-post="'+p.id+'">↗ Share</button></div></article>';
     }).join('');
   }
   $('community-posts').addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.toggleVisibility){
+      const next=b.dataset.visibility==='private'?'public':'private';b.disabled=true;
+      const {error}=await sb.from('community_posts').update({visibility:next}).eq('id',b.dataset.toggleVisibility).eq('user_id',session.user.id);
+      if(error){status('community-post-status','Could not change post audience: '+error.message,true);b.disabled=false;}
+      else{status('community-post-status',next==='private'?'Post is now private. Only you can see it.':'Post is now public to JRM members.',false);await loadPosts();}return;
+    }
     if(b.dataset.pinPost){
       const card=b.closest('[data-post-id]'),currentlyPinned=card?.classList.contains('is-pinned-post');
       const {error}=await sb.from('community_posts').update({pinned_at:currentlyPinned?null:new Date().toISOString()}).eq('id',b.dataset.pinPost).eq('user_id',session.user.id);
@@ -448,7 +463,7 @@
     const {data:p,error}=await sb.from('member_profiles').select('user_id,display_name,outreach,ministry,bio,life_verse,avatar_path,cover_path').eq('user_id',userId).maybeSingle();
     if(error||!p){status('community-group-status','This profile could not be opened.',true);return;}
     const [postsRes,groupsRes,mineRes,followersRes,followingRes,myFollowRes]=await Promise.all([
-      sb.from('community_posts').select('id,body,post_type,created_at').eq('user_id',userId).eq('status','published').order('created_at',{ascending:false}).limit(30),
+      sb.from('community_posts').select('id,body,post_type,created_at,visibility,media_path,media_type').eq('user_id',userId).eq('status','published').order('created_at',{ascending:false}).limit(30),
       sb.from('discipleship_groups').select('id,name,group_type,description').eq('leader_id',userId).eq('is_open',true).order('created_at',{ascending:false}),
       sb.from('discipleship_group_members').select('group_id,status').eq('user_id',session.user.id),
       sb.from('community_follows').select('follower_id',{count:'exact',head:true}).eq('followed_user_id',userId),
@@ -466,7 +481,8 @@
       else action='<button type="button" class="btn btn-gold btn-sm" data-profile-join="'+g.id+'">Request again</button>';
       return '<article class="community-profile-group"><div><strong>'+escapeHtml(g.name)+'</strong><small>'+escapeHtml(g.group_type)+'</small><p>'+escapeHtml(g.description||'')+'</p></div>'+action+'</article>';
     }).join('')||'<p class="community-muted">This member does not lead any groups yet.</p>';
-    const postsHtml=posts.map(x=>'<article class="community-profile-post"><small>'+escapeHtml(fmt(x.created_at))+' • '+escapeHtml(x.post_type)+'</small><p>'+escapeHtml(x.body).replace(/\n/g,'<br>')+'</p></article>').join('')||'<p class="community-muted">No posts yet.</p>';
+    await Promise.all(posts.map(async x=>{if(x.media_path){const {data}=await sb.storage.from('jrm-community-media').createSignedUrl(x.media_path,3600);x.media_url=data?.signedUrl||'';}}));
+    const postsHtml=posts.map(x=>'<article class="community-profile-post"><small>'+escapeHtml(fmt(x.created_at))+' • '+escapeHtml(x.post_type)+' • '+(x.visibility==='private'?'🔒 Private':'🌐 Public')+'</small><p>'+escapeHtml(x.body).replace(/\\n/g,'<br>')+'</p>'+(x.media_url?(String(x.media_type||'').includes('video')?'<video class="community-post-media" controls playsinline src="'+escapeHtml(x.media_url)+'"></video>':'<img class="community-post-media" loading="lazy" src="'+escapeHtml(x.media_url)+'" alt="Member post">'):'')+'</article>').join('')||'<p class="community-muted">No posts yet.</p>';
     box.innerHTML='<button type="button" class="community-profile-close" aria-label="Close profile">×</button>'+
       '<div class="community-profile-modal" data-profile-user="'+p.user_id+'"><div class="community-profile-cover" style="background-image:'+(p.cover_path?'url('+JSON.stringify(sb.storage.from('jrm-avatars').getPublicUrl(p.cover_path).data.publicUrl)+')':'none')+'"><span>JRM COMMUNITY</span></div><div class="community-profile-head"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><div class="community-profile-identity"><h3>'+escapeHtml(p.display_name||'JRM Member')+'</h3><small>'+escapeHtml(p.outreach||'JRM Community')+'</small><div class="community-profile-social-stats"><span><strong>'+followerCount+'</strong> Followers</span><span><strong>'+followingCount+'</strong> Following</span><span><strong>'+posts.length+'</strong> Posts</span></div></div></div>'+
       (isMe?'':'<div class="community-profile-actionbar"><button type="button" data-profile-follow data-following="'+String(isFollowing)+'"><i class="fa-solid fa-user-group"></i><span>'+(isFollowing?'Friends':'Follow')+'</span></button><button type="button" disabled title="Direct messages are not available yet"><i class="fa-solid fa-message"></i><span>Message</span></button><button type="button" disabled title="No public phone number is available"><i class="fa-solid fa-phone"></i><span>Call</span></button><button type="button" data-profile-more><i class="fa-solid fa-ellipsis"></i><span>More</span></button></div><div class="community-profile-more-menu" data-profile-more-menu hidden><button type="button" data-profile-tab="groups">View discipleship groups</button><button type="button" data-profile-tab="posts">View posts</button></div>')+
