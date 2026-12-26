@@ -2344,3 +2344,20 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
  #community-subnav button span{font-size:.67rem}
  #community-dashboard .community-profile-edit-form,#community-app .community-panel{padding:12px!important}
 }
+
+
+/* Facebook-inspired JRM member profile and community composer */
+.jrm-member-profile-summary{margin:0 auto 18px;padding:clamp(16px,2.5vw,24px);max-width:100%;border:1px solid #e3e9f0;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(16,35,60,.06)}
+.jrm-member-profile-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.jrm-member-profile-heading h4{margin:4px 0 2px;color:var(--navy);font-size:clamp(1.2rem,3vw,1.55rem);font-weight:800}
+.jrm-member-profile-heading p{margin:0;color:#64748b;font-size:.9rem}
+.jrm-member-profile-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:17px}
+.jrm-member-profile-facts article{min-width:0;padding:12px 14px;border:1px solid #e9edf2;border-radius:12px;background:#f8fafc}
+.jrm-member-profile-facts small{display:block;margin-bottom:4px;color:#64748b;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.jrm-member-profile-facts strong{display:block;color:#1e293b;font-size:.9rem;overflow-wrap:anywhere}
+.jrm-member-profile-bio{margin:14px 0 0;padding-top:13px;border-top:1px solid #edf1f5;color:#475569;line-height:1.65;overflow-wrap:anywhere}
+.community-profile-edit-form[hidden]{display:none!important}
+.jrm-post-media-picker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;padding:10px 12px;border:1px solid #e5eaf0;border-radius:12px;background:#f8fafc}
+.jrm-post-media-picker label{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:9px;background:#eaf2fb;color:#1e4f83;font-size:.82rem;font-weight:750;cursor:pointer}
+.jrm-post-media-picker span{min-width:0;color:#64748b;font-size:.78rem;overflow-wrap:anywhere}
+@media(max-width:640px){.jrm-member-profile-summary{padding:15px;border-radius:12px}.jrm-member-profile-heading{align-items:flex-start;flex-direction:column}.jrm-member-profile-heading .btn{width:100%}.jrm-member-profile-facts{grid-template-columns:1fr}.jrm-post-media-picker{align-items:flex-start;flex-direction:column;gap:7px}}
