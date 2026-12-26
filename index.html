@@ -796,8 +796,14 @@
           <button class="btn btn-gold" type="button" data-auth-open>Sign in / Create account</button>
         </div>
         <div id="community-app" hidden>
-          <nav class="community-subnav" id="community-subnav" aria-label="Community dashboard sections">
-            <button type="button" data-community-target="community-dashboard">Dashboard</button><button type="button" data-community-target="community-profile">My Profile</button><button type="button" data-community-target="community-members-section">Members</button><button type="button" data-community-target="community-groups">Groups</button><button type="button" data-community-target="community-activity-hub">Activities</button><button type="button" data-community-target="community-giving-statements">My Giving</button><button type="button" data-community-target="community-feed">News Feed</button>
+          <nav class="community-subnav" id="community-subnav" aria-label="Community navigation">
+            <button type="button" data-community-target="community-dashboard"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Overview</span></button>
+            <button type="button" data-community-target="community-profile"><i class="fa-solid fa-user" aria-hidden="true"></i><span>My Profile</span></button>
+            <button type="button" data-community-target="community-feed"><i class="fa-solid fa-newspaper" aria-hidden="true"></i><span>News Feed</span></button>
+            <button type="button" data-community-target="community-members-section"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Members</span></button>
+            <button type="button" data-community-target="community-groups"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span>Groups</span></button>
+            <button type="button" data-community-target="community-activity-hub"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span>Activities</span></button>
+            <button type="button" data-community-target="community-giving-statements"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i><span>My Giving</span></button>
           </nav>
           <section class="community-panel profile-panel" id="community-dashboard">
             <div class="community-section-heading"><div><span class="eyebrow">My Personal Dashboard</span><h3>My Faith Profile</h3></div><span class="community-private-note"><i class="fa-solid fa-shield-halved"></i> Privacy controls included</span></div>
@@ -810,15 +816,14 @@
             <div class="profile-editor" id="community-profile">
             <div class="jrm-profile-cover-editor">
               <div class="jrm-profile-cover" id="community-cover-preview" role="img" aria-label="Your profile cover photo"><span>JRM COMMUNITY</span></div>
-              <label class="jrm-cover-upload" for="community-cover"><i class="fa-solid fa-camera"></i> Change cover photo</label>
+              <label class="jrm-cover-upload" for="community-cover" aria-label="Upload cover photo" title="Upload cover photo"><i class="fa-solid fa-camera" aria-hidden="true"></i><span class="sr-only">Upload cover photo</span></label>
               <input id="community-cover" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-              <small>Cover photo • JPG, PNG or WebP • max 5 MB</small>
             </div>
               <div class="profile-avatar-column">
                 <img id="community-avatar-preview" src="assets/brand/jrm-logo.png" alt="Your profile picture">
-                <label class="btn btn-navy btn-sm" for="community-avatar">Upload profile photo</label>
+                <label class="jrm-avatar-upload" for="community-avatar" aria-label="Upload profile photo" title="Upload profile photo"><i class="fa-solid fa-camera" aria-hidden="true"></i><span class="sr-only">Upload profile photo</span></label>
                 <input id="community-avatar" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-                <small>JPG, PNG or WebP • max 5 MB</small><p id="community-profile-status" class="community-status" role="status"></p>
+                <p id="community-profile-status" class="community-status" role="status"></p>
               </div>
               <div class="community-profile-sections">
                 <form id="community-profile-basic-form" class="community-form community-profile-card">
