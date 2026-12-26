@@ -131,14 +131,15 @@
 
   async function loadSocialStats(){
     if(!session)return;
-    const [followers,followingRows]=await Promise.all([
+    const [followers,followingRows,posts]=await Promise.all([
       sb.from('community_follows').select('follower_id',{count:'exact',head:true}).eq('followed_user_id',session.user.id),
-      sb.from('community_follows').select('followed_user_id').eq('follower_id',session.user.id)
+      sb.from('community_follows').select('followed_user_id').eq('follower_id',session.user.id),
+      sb.from('community_posts').select('id',{count:'exact',head:true}).eq('user_id',session.user.id).eq('status','published')
     ]);
-    renderSocialStats(followsMeResCount(followers), (followingRows.data||[]).length);
+    renderSocialStats(followsMeResCount(followers), (followingRows.data||[]).length, followsMeResCount(posts));
   }
   function followsMeResCount(result){return Number(result&&result.count||0);}
-  function renderSocialStats(followers,followingCount){
+  function renderSocialStats(followers,followingCount,postCount){
     const dashboard=$('community-dashboard');if(!dashboard)return;
     let strip=$('jrm-social-profile-stats');
     if(!strip){strip=document.createElement('div');strip.id='jrm-social-profile-stats';strip.className='jrm-social-profile-stats';
@@ -147,7 +148,7 @@
     }
     $('jrm-social-follower-count').textContent=String(followers);
     $('jrm-social-following-count').textContent=String(followingCount);
-    const postStat=$('community-stat-posts');if(postStat)$('jrm-social-post-count').textContent=postStat.textContent;
+    const postStat=$('community-stat-posts');if(postStat)postStat.textContent=String(postCount);$('jrm-social-post-count').textContent=String(postCount);
   }
 
   async function toggleFollow(userId,button){
@@ -159,7 +160,9 @@
       : await sb.from('community_follows').insert({follower_id:session.user.id,followed_user_id:userId});
     if(result.error){say('Could not update Follow: '+result.error.message,true);button.disabled=false;return;}
     if(isFollowing)following.delete(userId);else following.add(userId);
-    await loadFeed();
+    await Promise.all([loadFeed(),loadSocialStats()]);
+    const modal=$('community-profile-view')?.querySelector('.community-profile-modal');
+    if(modal?.dataset.profileUser===userId){const b=modal.querySelector('[data-follow-user]');if(b){b.textContent=following.has(userId)?'Following':'Follow';b.classList.toggle('is-following',following.has(userId));}}
   }
 
   function setupCheckins(){
