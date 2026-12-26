@@ -1,0 +1,109 @@
+name: Sync and validate uploaded JRM project archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-jrm-archive.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-validate-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Preserve audited fixes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/jrm-preserve"
+          cp README.md "$RUNNER_TEMP/jrm-preserve/README.md"
+          cp AUDIT-REPORT.md "$RUNNER_TEMP/jrm-preserve/AUDIT-REPORT.md"
+          cp supabase/migrations/20261226153037_secure_private_community_content_visibility.sql "$RUNNER_TEMP/jrm-preserve/"
+          cp android/app/src/main/java/org/jesusreignsministries/app/MainActivity.java "$RUNNER_TEMP/jrm-preserve/MainActivity.java"
+          cp .github/workflows/prepare-jrm-profile-review.yml "$RUNNER_TEMP/jrm-preserve/"
+          cp .github/workflows/integrate-bible-stories-workbook.yml "$RUNNER_TEMP/jrm-preserve/"
+
+      - name: Validate archive paths and extract project
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s JRM-FINAL-main.zip
+          mkdir -p "$RUNNER_TEMP/jrm-source"
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import PurePosixPath
+          with ZipFile("JRM-FINAL-main.zip") as z:
+              for item in z.infolist():
+                  path = PurePosixPath(item.filename.replace("\\\\", "/"))
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit("Unsafe archive path: " + item.filename)
+              required = {"index.html", "admin.html", "service-worker.js", "assets/js/community.js", "assets/js/theme-player.js"}
+              missing = required - set(z.namelist())
+              if missing:
+                  raise SystemExit("Missing required files: " + ", ".join(sorted(missing)))
+          PY
+          unzip -q JRM-FINAL-main.zip -d "$RUNNER_TEMP/jrm-source"
+          cp -a "$RUNNER_TEMP/jrm-source/." .
+
+      - name: Restore audited fixes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/jrm-preserve/README.md" README.md
+          cp "$RUNNER_TEMP/jrm-preserve/AUDIT-REPORT.md" AUDIT-REPORT.md
+          cp "$RUNNER_TEMP/jrm-preserve/20261226153037_secure_private_community_content_visibility.sql" supabase/migrations/
+          cp "$RUNNER_TEMP/jrm-preserve/MainActivity.java" android/app/src/main/java/org/jesusreignsministries/app/MainActivity.java
+          cp "$RUNNER_TEMP/jrm-preserve/prepare-jrm-profile-review.yml" .github/workflows/
+          cp "$RUNNER_TEMP/jrm-preserve/integrate-bible-stories-workbook.yml" .github/workflows/
+
+      - name: Validate extracted source
+        shell: bash
+        run: |
+          set -euo pipefail
+          find assets/js -type f -name '*.js' -print0 | while IFS= read -r -d '' file; do node --check "$file"; done
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from collections import Counter
+          class Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.ids=[]; self.refs=[]
+              def handle_starttag(self, tag, attrs):
+                  d=dict(attrs)
+                  if "id" in d: self.ids.append(d["id"])
+                  for key in ("src","href"):
+                      value=d.get(key,"")
+                      if value and not value.startswith(("http:","https:","data:","mailto:","tel:","#","javascript:")):
+                          self.refs.append(value.split("?")[0].split("#")[0].lstrip("/"))
+          for name in ("index.html","admin.html"):
+              parser=Audit(); parser.feed(Path(name).read_text())
+              duplicates=[x for x,n in Counter(parser.ids).items() if n>1]
+              missing=[x for x in parser.refs if x and not Path(x).exists()]
+              if duplicates: raise SystemExit(f"{name}: duplicate IDs {duplicates}")
+              if missing: raise SystemExit(f"{name}: missing assets {missing}")
+          print("HTML IDs and local asset references validated.")
+          PY
+          git diff --check
+
+      - name: Commit archive extraction
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Repository already matches the audited archive."
+            exit 0
+          fi
+          git commit -m "Sync audited JRM project archive into source tree"
+          git push origin HEAD:main
