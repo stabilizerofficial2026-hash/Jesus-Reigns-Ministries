@@ -92,11 +92,22 @@
       memberChatThread.innerHTML = '<p class="jrm-chat-empty">Your conversation could not be loaded. Please refresh and try again.</p>';
       return;
     }
-    memberChatThread.innerHTML = (data || []).map(function (m) {
+    const rows = data || [];
+    const signedUrls = await Promise.all(rows.map(async function (m) {
+      if (!m.attachment_path) return '';
+      const result = await sb.storage.from(CHAT_BUCKET).createSignedUrl(m.attachment_path, 3600);
+      return result.data ? result.data.signedUrl : '';
+    }));
+    memberChatThread.innerHTML = rows.map(function (m, index) {
       const mine = m.sender_role !== 'facilitator';
+      const url = signedUrls[index];
+      let attachment = '';
+      if (url && String(m.attachment_type || '').startsWith('image/')) attachment = '<p><a href="' + escapeHtml(url) + '" target="_blank" rel="noopener"><img src="' + escapeHtml(url) + '" alt="' + escapeHtml(m.attachment_name || 'Photo attachment') + '" style="max-width:220px;max-height:220px;object-fit:contain;border-radius:8px"></a></p>';
+      else if (url && String(m.attachment_type || '').startsWith('video/')) attachment = '<video controls playsinline preload="metadata" src="' + escapeHtml(url) + '" style="max-width:240px;max-height:220px"></video>';
+      else if (url) attachment = '<p><a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(m.attachment_name || 'Download attachment') + '</a></p>';
       return '<div class="jrm-chat-bubble' + (mine ? ' mine' : '') + '">' +
         '<strong>' + (mine ? 'You' : 'Authorized Ministry Facilitator') + '</strong>' +
-        '<span>' + escapeHtml(m.body).replace(/\n/g, '<br>') + '</span>' + (m.attachment_path ? '<p><a href="' + escapeHtml(sb.storage.from(CHAT_BUCKET).getPublicUrl(m.attachment_path).data.publicUrl) + '" target="_blank" rel="noopener">' + escapeHtml(m.attachment_name || 'Attachment') + '</a></p>' : '') +
+        '<span>' + escapeHtml(m.body).replace(/\n/g, '<br>') + '</span>' + attachment +
         '<time>' + escapeHtml(formatChatTime(m.created_at)) + '</time></div>';
     }).join('') || '<p class="jrm-chat-empty">Welcome. Send a message to start your conversation with the ministry facilitator.</p>';
     memberChatThread.scrollTop = memberChatThread.scrollHeight;
