@@ -2201,3 +2201,22 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
  #community-subnav{max-width:100%}
  #community-subnav button{min-height:46px}
 }
+
+
+/* Unified Facebook-style member profile editor and pinned posts */
+.community-profile-edit-form{display:block;width:100%;padding:clamp(16px,2.5vw,26px);border:1px solid #e5eaf0;border-radius:18px;background:#fff;box-shadow:0 8px 26px rgba(15,23,42,.06)}
+.community-profile-edit-heading{margin-bottom:18px}
+.community-profile-edit-heading h4{margin:4px 0 5px;color:var(--navy);font-size:1.2rem}
+.community-profile-edit-heading p{margin:0;color:#64748b;font-size:.9rem}
+.community-profile-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.community-profile-edit-grid label{display:grid;gap:6px;min-width:0;font-weight:650;color:#334155;font-size:.88rem}
+.community-profile-edit-grid input,.community-profile-edit-grid textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid #d9e0e8;border-radius:10px;background:#f8fafc;color:#172033;font:inherit}
+.community-profile-edit-grid input:focus,.community-profile-edit-grid textarea:focus{outline:2px solid rgba(30,91,150,.22);border-color:#3976ad;background:#fff}
+.community-profile-edit-grid .community-span{grid-column:1/-1}
+.community-profile-visibility{display:flex;align-items:center;gap:9px;margin:17px 0;color:#475569;font-size:.9rem}
+.community-profile-save-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #edf0f4;padding-top:14px}
+.community-profile-save-row .community-status{margin:0;flex:1}
+.community-profile-save-row button{min-width:170px}
+.community-post-card.is-pinned-post{border:1px solid #d6b76b;box-shadow:0 8px 24px rgba(143,105,27,.09)}
+.community-pinned-label{display:flex;align-items:center;gap:7px;padding:8px 14px;background:#fff8e7;color:#8a6416;font-size:.78rem;font-weight:750}
+@media(max-width:640px){.community-profile-edit-grid{grid-template-columns:minmax(0,1fr)}.community-profile-save-row{align-items:stretch;flex-direction:column}.community-profile-save-row button{width:100%}.community-profile-edit-form{padding:15px}.community-profile-visibility{align-items:flex-start}}
