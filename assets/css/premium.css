@@ -2361,3 +2361,95 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 .jrm-post-media-picker label{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:9px;background:#eaf2fb;color:#1e4f83;font-size:.82rem;font-weight:750;cursor:pointer}
 .jrm-post-media-picker span{min-width:0;color:#64748b;font-size:.78rem;overflow-wrap:anywhere}
 @media(max-width:640px){.jrm-member-profile-summary{padding:15px;border-radius:12px}.jrm-member-profile-heading{align-items:flex-start;flex-direction:column}.jrm-member-profile-heading .btn{width:100%}.jrm-member-profile-facts{grid-template-columns:1fr}.jrm-post-media-picker{align-items:flex-start;flex-direction:column;gap:7px}}
+
+/* Facebook reference recreation — profile cover, action strip and news composer */
+#community-dashboard>.community-section-heading,#community-dashboard>.community-dashboard-stats{display:none!important}
+#community-dashboard{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#community-dashboard .community-giving-statements{margin-top:18px}
+.jrm-profile-page{display:block;min-width:0;overflow:hidden;border:1px solid #e1e6ed;border-radius:14px;background:#fff;box-shadow:0 8px 24px rgba(20,35,55,.07)}
+.jrm-profile-cover-editor{position:relative;margin:0;padding:0;border:0;border-radius:0;background:#fff;overflow:visible}
+.jrm-profile-cover{height:clamp(230px,38vw,390px);position:relative;display:block;padding:0;border-radius:0;background:linear-gradient(135deg,#18385e,#2e628e 54%,#b6c8d3);background-position:center;background-size:cover;overflow:hidden}
+.jrm-profile-cover:after{display:none}
+.jrm-profile-cover-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,18,36,.02) 35%,rgba(4,18,36,.72) 100%)}
+.jrm-profile-cover-identity{position:absolute;left:clamp(14px,3vw,28px);right:20px;bottom:18px;display:flex;align-items:flex-end;gap:16px;z-index:2;min-width:0}
+.jrm-profile-avatar-wrap{position:relative;flex:0 0 auto}
+#community-dashboard #community-avatar-preview{display:block;width:clamp(92px,17vw,142px)!important;height:clamp(92px,17vw,142px)!important;border:4px solid #fff;border-radius:5px;object-fit:cover;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+.jrm-avatar-upload{position:absolute;right:5px;bottom:5px;display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#fff;color:#1e3d62;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
+.jrm-profile-cover-name{min-width:0;padding-bottom:6px;color:#fff}
+.jrm-profile-cover-name h3{margin:0;color:#fff;font-size:clamp(1.55rem,4vw,2.45rem);line-height:1.04;font-weight:500;letter-spacing:-.035em;text-shadow:0 2px 8px rgba(0,0,0,.28);overflow-wrap:anywhere}
+.jrm-profile-cover-name p{margin:7px 0 0;color:rgba(255,255,255,.9);font-size:.9rem}
+.jrm-cover-upload{position:absolute;right:14px;top:14px;z-index:3;display:inline-flex;align-items:center;gap:8px;margin:0;padding:9px 12px;border:1px solid rgba(255,255,255,.7);border-radius:8px;background:rgba(12,29,50,.62);color:#fff;font-size:.8rem;font-weight:700;cursor:pointer}
+.jrm-profile-cover-editor>#community-profile-status{margin:8px 14px;font-size:.8rem}
+.jrm-profile-actionbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:76px;border-bottom:1px solid #e8edf2;background:#fff}
+.jrm-profile-actionbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;border:0;border-right:1px solid #edf0f4;background:#fff;color:#66717f;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.jrm-profile-actionbar button:last-child{border-right:0}
+.jrm-profile-actionbar button i{font-size:1.22rem}
+.jrm-profile-actionbar button:first-child{color:#3478d4}
+.jrm-profile-actionbar button:disabled{opacity:.42;cursor:not-allowed}
+.jrm-profile-more-menu{display:flex;flex-direction:column;align-items:stretch;padding:8px 14px;border-bottom:1px solid #e8edf2;background:#f8fafc}
+.jrm-profile-more-menu[hidden]{display:none!important}
+.jrm-profile-more-menu button{padding:11px 8px;border:0;border-bottom:1px solid #e8edf2;background:transparent;color:#334155;text-align:left;font:inherit;cursor:pointer}
+.jrm-profile-info{padding:20px clamp(15px,3vw,26px) 22px;background:#fff}
+.jrm-profile-info-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.jrm-profile-info-heading h4{margin:3px 0 0;color:#172b45;font-size:1.35rem}
+.jrm-profile-info-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.jrm-profile-info-list>div{display:flex;align-items:flex-start;gap:13px;min-width:0;padding:14px 0;border-bottom:1px solid #edf0f4}
+.jrm-profile-info-list>div>i{flex:0 0 20px;margin-top:3px;color:#738196;text-align:center}
+.jrm-profile-info-list>div span{display:grid;gap:3px;min-width:0}
+.jrm-profile-info-list small{color:#7b8796;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.045em}
+.jrm-profile-info-list strong{color:#27364a;font-size:.91rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+#community-dashboard .community-profile-sections{margin:0;padding:0 18px 18px}
+#community-dashboard .community-profile-edit-form{padding:18px;border:1px solid #e4e9ef;border-radius:12px;background:#fff}
+#community-dashboard .community-profile-edit-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#community-dashboard .community-profile-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.jrm-facebook-composer{display:block!important;padding:0!important;border:1px solid #e2e7ed;border-radius:12px;background:#fff!important;box-shadow:0 5px 18px rgba(20,35,55,.055)}
+.jrm-composer-top{display:flex;align-items:flex-start;gap:12px;padding:15px 16px 12px}
+.jrm-composer-top>img{width:44px;height:44px;flex:0 0 44px;border-radius:50%;object-fit:cover;border:1px solid #e4e9ef}
+.jrm-composer-input{flex:1;min-width:0}
+.jrm-composer-input textarea{display:block;min-height:74px!important;padding:11px 13px!important;border:0!important;border-radius:10px!important;background:#f1f3f6!important;color:#27364a!important;font-size:.98rem!important;resize:vertical}
+.jrm-composer-input textarea:focus{outline:2px solid rgba(52,120,212,.28)}
+.jrm-composer-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;padding:8px 10px;border-top:1px solid #edf0f4;border-bottom:1px solid #edf0f4}
+.jrm-composer-actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:42px;border:0;border-radius:8px;background:transparent;color:#657184;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer}
+.jrm-composer-actions button i{font-size:1rem}
+.jrm-composer-actions button.is-active{background:#edf4fd;color:#2767b2}
+.jrm-composer-file-name{grid-column:1/-1;padding:4px 8px;color:#64748b;font-size:.75rem;overflow-wrap:anywhere}
+.jrm-composer-file-name:empty{display:none}
+.jrm-checkin-field{display:flex;align-items:center;gap:9px;margin:0 14px 10px;padding:10px 12px;border:1px solid #e1e8f0;border-radius:9px;color:#64748b}
+.jrm-checkin-field[hidden]{display:none!important}
+.jrm-checkin-field input{flex:1;min-width:0;border:0!important;outline:0;background:transparent!important;color:#24364c}
+.jrm-facebook-composer .community-post-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px}
+.jrm-facebook-composer .community-post-footer small{max-width:65%;color:#7b8796;font-size:.7rem;line-height:1.45}
+.jrm-facebook-composer .community-post-footer .btn{white-space:nowrap}
+@media(max-width:700px){
+ #page-community .container{padding-inline:10px}
+ #community-app .community-panel{padding:12px}
+ .jrm-profile-page{border-radius:10px}
+ .jrm-profile-cover{height:245px}
+ .jrm-profile-cover-identity{left:12px;right:10px;bottom:13px;gap:11px}
+ #community-dashboard #community-avatar-preview{width:91px!important;height:91px!important;border-width:3px}
+ .jrm-avatar-upload{width:27px;height:27px;font-size:.75rem}
+ .jrm-profile-cover-name h3{font-size:1.55rem}
+ .jrm-profile-cover-name p{font-size:.77rem;line-height:1.3}
+ .jrm-cover-upload{right:9px;top:9px;padding:8px 9px;font-size:.72rem}
+ .jrm-profile-actionbar{min-height:68px}
+ .jrm-profile-actionbar button{font-size:.73rem}
+ .jrm-profile-actionbar button i{font-size:1.08rem}
+ .jrm-profile-info{padding:16px 14px 18px}
+ .jrm-profile-info-list{grid-template-columns:1fr}
+ #community-dashboard .community-profile-sections{padding:0 12px 12px}
+ #community-dashboard .community-profile-edit-grid{grid-template-columns:1fr}
+ .jrm-composer-top{padding:12px;gap:9px}
+ .jrm-composer-top>img{width:38px;height:38px;flex-basis:38px}
+ .jrm-composer-input textarea{min-height:68px!important;font-size:.92rem!important}
+ .jrm-composer-actions{padding:6px}
+ .jrm-composer-actions button{gap:6px;font-size:.76rem}
+ .jrm-facebook-composer .community-post-footer{align-items:stretch;flex-direction:column;padding:11px 12px}
+ .jrm-facebook-composer .community-post-footer small{max-width:100%}
+ .jrm-facebook-composer .community-post-footer .btn{width:100%}
+}
+@media(max-width:360px){
+ .jrm-profile-cover{height:225px}
+ .jrm-profile-cover-name h3{font-size:1.35rem}
+ .jrm-profile-actionbar button{font-size:.68rem}
+ .jrm-composer-actions button{font-size:.7rem}
+}

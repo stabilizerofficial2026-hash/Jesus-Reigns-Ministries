@@ -48,7 +48,9 @@
     const putText=(id,value,fallback)=>{const el=$(id);if(el)el.textContent=value||fallback;};
     putText('community-profile-display-name',displayName,'JRM Member');
     putText('community-profile-display-outreach',data&&data.outreach,'JRM Community Member');
+    putText('community-profile-display-outreach-info',data&&data.outreach,'Not added yet');
     putText('community-profile-display-ministry',data&&data.ministry,'Not added yet');
+    const composerAvatar=$('community-composer-avatar');if(composerAvatar)composerAvatar.src=avatarUrl(data&&data.avatar_path);
     putText('community-profile-display-verse',data&&data.life_verse,'Not added yet');
     putText('community-profile-display-bio',data&&data.bio,'Share a little about your walk with Christ.');
     $('community-avatar-preview').src=avatarUrl(data&&data.avatar_path);
@@ -126,6 +128,27 @@
     const rows=memberDirectory.filter(p=>[p.display_name,p.outreach,p.ministry].join(' ').toLowerCase().includes(q));
     root.innerHTML=rows.map(p=>'<article class="community-member-card"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><div><strong>'+escapeHtml(p.display_name||'JRM Member')+'</strong><small>'+escapeHtml(p.outreach||'JRM Community')+'</small><small>'+escapeHtml(p.ministry||'')+'</small></div><button type="button" class="btn btn-navy btn-sm" data-view-profile="'+p.user_id+'">View profile</button>'+groupRows.filter(g=>g.leader_id===session.user.id).map(g=>'<button type="button" class="text-button" data-invite-member="'+p.user_id+'" data-invite-group="'+g.id+'">Invite to '+escapeHtml(g.name)+'</button>').join('')+'</article>').join('')||'<p class="community-muted">No public profiles match your search yet.</p>';
   }
+  $('community-profile').addEventListener('click',e=>{
+    const action=e.target.closest('[data-profile-action]');if(!action)return;
+    const kind=action.dataset.profileAction;
+    if(kind==='members')$('community-members-section')?.scrollIntoView({behavior:'smooth',block:'start'});
+    if(kind==='posts'){$('community-feed')?.scrollIntoView({behavior:'smooth',block:'start'});$('community-post-body')?.focus({preventScroll:true});}
+    if(kind==='discipleship')$('community-groups')?.scrollIntoView({behavior:'smooth',block:'start'});
+    if(kind==='edit')$('community-edit-profile-toggle')?.click();
+    if(kind==='more'){
+      const menu=$('community-profile-more-menu'),open=menu&&menu.hidden;
+      if(menu)menu.hidden=!open;action.setAttribute('aria-expanded',String(!!open));
+    }
+  });
+  $('community-post-form').addEventListener('click',e=>{
+    const action=e.target.closest('[data-compose-action]');if(!action)return;
+    const mode=action.dataset.composeAction;
+    $('community-post-form').querySelectorAll('[data-compose-action]').forEach(b=>b.classList.toggle('is-active',b===action));
+    const checkin=$('community-checkin-field');if(checkin)checkin.hidden=mode!=='checkin';
+    if(mode==='photo')$('community-post-media')?.click();
+    if(mode==='checkin')$('community-checkin-location')?.focus();
+    if(mode==='status')$('community-post-body')?.focus();
+  });
   $('community-subnav').addEventListener('click',e=>{
     const button=e.target.closest('[data-community-target]');if(!button)return;
     $('community-subnav').querySelectorAll('[data-community-target]').forEach(item=>{item.classList.toggle('is-active',item===button);if(item===button)item.setAttribute('aria-current','location');else item.removeAttribute('aria-current');});
@@ -237,11 +260,11 @@
     const el=$('community-post-quota');if(el)el.textContent=error?'Daily limit: 3 posts':remaining+' of 3 posts remaining today (Philippines time)';
     const submit=$('community-post-form').querySelector('button[type="submit"]');if(submit)submit.disabled=remaining===0;
   }
-  $('community-post-media')?.addEventListener('change',e=>{const file=e.target.files&&e.target.files[0],label=$('community-post-media-name');if(label)label.textContent=file?file.name:'No media selected';});
+  $('community-post-media')?.addEventListener('change',e=>{const file=e.target.files&&e.target.files[0],label=$('community-post-media-name');if(label)label.textContent=file?file.name:'No media selected';if(file){const statusButton=$('community-post-form').querySelector('[data-compose-action="photo"]');$('community-post-form').querySelectorAll('[data-compose-action]').forEach(b=>b.classList.toggle('is-active',b===statusButton));}});
 
   $('community-post-form').addEventListener('submit',async e=>{
     e.preventDefault();if(!session)return;
-    const f=e.currentTarget,body=f.elements.body.value.trim(),type=f.elements.post_type.value;
+    const f=e.currentTarget,checkin=$('community-checkin-location'),place=checkin&&checkin.value.trim(),rawBody=f.elements.body.value.trim(),body=(place?'📍 Checked in at '+place+'\n':'')+rawBody,type=f.elements.post_type.value;
     const mediaInput=$('community-post-media'),mediaFile=mediaInput&&mediaInput.files&&mediaInput.files[0];
     if(body.length<3||body.length>2000)return status('community-post-status','Write between 3 and 2,000 characters.',true);
     if(blocked.test(body))return status('community-post-status','Please share text-only, Christ-centered content. Links, advertisements, promotions, sexual content, scams, harassment, and divisive debates are not allowed.',true);

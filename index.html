@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="assets/css/site.css?v=20261225b">
   <link rel="stylesheet" href="assets/css/forms.css?v=20261224d">
-  <link rel="stylesheet" href="assets/css/premium.css?v=20261226a">
+  <link rel="stylesheet" href="assets/css/premium.css?v=20261226b">
 
   <style>
     .jrm-live-chat{margin:18px 0 14px;text-align:left}.jrm-live-chat h3{font-size:1.05rem;margin:0 0 6px;color:inherit}.jrm-live-chat>p{font-size:.88rem;line-height:1.5;opacity:.8;margin:0 0 12px}.jrm-chat-thread{display:flex;flex-direction:column;gap:9px;max-height:280px;overflow:auto;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:rgba(15,23,42,.04);margin-bottom:12px}.jrm-chat-empty{font-size:.88rem;opacity:.7;margin:0}.jrm-chat-bubble{max-width:88%;padding:9px 12px;border-radius:13px;background:#e2e8f0;color:#0f172a;align-self:flex-start;overflow-wrap:anywhere}.jrm-chat-bubble.mine{align-self:flex-end;background:#0b192c;color:#fff}.jrm-chat-bubble strong{display:block;font-size:.72rem;opacity:.72;margin-bottom:3px}.jrm-chat-bubble time{display:block;font-size:.68rem;opacity:.65;margin-top:5px}.jrm-live-chat .auth-form{margin:0}
@@ -742,7 +742,7 @@
         </div>
         <div id="community-app" hidden>
           <nav class="community-subnav" id="community-subnav" aria-label="Community dashboard sections">
-            <button type="button" data-community-target="community-dashboard">Dashboard</button><button type="button" data-community-target="community-profile">My Profile</button><button type="button" data-community-target="community-members-section">Members</button><button type="button" data-community-target="community-groups">Groups</button><button type="button" data-community-target="community-activity-hub">Activities</button><button type="button" data-community-target="community-giving-statements">My Giving</button><button type="button" data-community-target="community-feed">News Feed</button>
+            <button type="button" data-community-target="community-feed" class="is-active" aria-current="location">News Feed</button><button type="button" data-community-target="community-profile">My Profile</button><button type="button" data-community-target="community-members-section">Members</button><button type="button" data-community-target="community-groups">Discipleship</button><button type="button" data-community-target="community-activity-hub">Activities</button><button type="button" data-community-target="community-giving-statements">My Giving</button>
           </nav>
           <section class="community-panel profile-panel" id="community-dashboard">
             <div class="community-section-heading"><div><span class="eyebrow">My Personal Dashboard</span><h3>My Faith Profile</h3></div><span class="community-private-note"><i class="fa-solid fa-shield-halved"></i> Privacy controls included</span></div>
@@ -752,28 +752,47 @@
               <article><small>Upcoming activities</small><strong id="community-stat-activities">0</strong></article>
               <article><small>My posts</small><strong id="community-stat-posts">0</strong></article>
             </div>
-            <div class="profile-editor" id="community-profile">
+            <section class="jrm-profile-page" id="community-profile" aria-label="Member profile">
               <div class="jrm-profile-cover-editor">
-                <div class="jrm-profile-cover" id="community-cover-preview" role="img" aria-label="Your profile cover photo"><span>JRM COMMUNITY</span></div>
-                <label class="jrm-cover-upload" for="community-cover" aria-label="Upload cover photo" title="Upload cover photo"><i class="fa-solid fa-camera" aria-hidden="true"></i><span class="sr-only">Upload cover photo</span></label>
+                <div class="jrm-profile-cover" id="community-cover-preview" role="img" aria-label="Your profile cover photo">
+                  <div class="jrm-profile-cover-shade"></div>
+                  <div class="jrm-profile-cover-identity">
+                    <div class="jrm-profile-avatar-wrap">
+                      <img id="community-avatar-preview" src="assets/brand/jrm-logo.png" alt="Your profile picture">
+                      <label class="jrm-avatar-upload" for="community-avatar" aria-label="Change profile picture" title="Change profile picture"><i class="fa-solid fa-camera" aria-hidden="true"></i></label>
+                    </div>
+                    <div class="jrm-profile-cover-name">
+                      <h3 id="community-profile-display-name">Your name</h3>
+                      <p id="community-profile-display-outreach">Your church / outreach</p>
+                    </div>
+                  </div>
+                  <label class="jrm-cover-upload" for="community-cover" aria-label="Change cover photo" title="Change cover photo"><i class="fa-solid fa-camera" aria-hidden="true"></i><span> Edit cover photo</span></label>
+                </div>
                 <input id="community-cover" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-              </div>
-              <div class="profile-avatar-column">
-                <img id="community-avatar-preview" src="assets/brand/jrm-logo.png" alt="Your profile picture">
-                <label class="jrm-avatar-upload" for="community-avatar" aria-label="Upload profile photo" title="Upload profile photo"><i class="fa-solid fa-camera" aria-hidden="true"></i><span class="sr-only">Upload profile photo</span></label>
                 <input id="community-avatar" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-                <p id="community-profile-status" class="community-status" role="status"></p>
+                <p id="community-profile-status" class="community-status" role="status" aria-live="polite"></p>
               </div>
-              <section class="jrm-member-profile-summary" aria-label="Your member profile">
-                <div class="jrm-member-profile-heading">
-                  <div><span class="eyebrow">JRM MEMBER PROFILE</span><h4 id="community-profile-display-name">Your name</h4><p id="community-profile-display-outreach">Your church / outreach</p></div>
+              <div class="jrm-profile-actionbar" aria-label="Profile actions">
+                <button type="button" data-profile-action="members"><i class="fa-solid fa-user-group" aria-hidden="true"></i><span>Friends</span></button>
+                <button type="button" data-profile-action="posts"><i class="fa-solid fa-message" aria-hidden="true"></i><span>Message</span></button>
+                <button type="button" disabled title="Add a contact number to enable calling"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>Call</span></button>
+                <button type="button" data-profile-action="more" aria-expanded="false"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i><span>More</span></button>
+              </div>
+              <div class="jrm-profile-more-menu" id="community-profile-more-menu" hidden>
+                <button type="button" data-profile-action="edit"><i class="fa-solid fa-pen"></i> Edit profile information</button>
+                <button type="button" data-profile-action="discipleship"><i class="fa-solid fa-book-open"></i> My discipleship groups</button>
+              </div>
+              <section class="jrm-profile-info" aria-label="Profile information">
+                <div class="jrm-profile-info-heading">
+                  <div><span class="eyebrow">MEMBER PROFILE</span><h4>About</h4></div>
                   <button class="btn btn-navy btn-sm" type="button" id="community-edit-profile-toggle"><i class="fa-solid fa-pen"></i> Edit profile</button>
                 </div>
-                <div class="jrm-member-profile-facts">
-                  <article><small>Ministry / Serving Team</small><strong id="community-profile-display-ministry">Not added yet</strong></article>
-                  <article><small>Life Verse</small><strong id="community-profile-display-verse">Not added yet</strong></article>
+                <div class="jrm-profile-info-list">
+                  <div><i class="fa-solid fa-church" aria-hidden="true"></i><span><small>Church / Outreach</small><strong id="community-profile-display-outreach-info">Not added yet</strong></span></div>
+                  <div><i class="fa-solid fa-people-group" aria-hidden="true"></i><span><small>Ministry / Serving Team</small><strong id="community-profile-display-ministry">Not added yet</strong></span></div>
+                  <div><i class="fa-solid fa-book-bible" aria-hidden="true"></i><span><small>Life Verse</small><strong id="community-profile-display-verse">Not added yet</strong></span></div>
+                  <div><i class="fa-solid fa-heart" aria-hidden="true"></i><span><small>About Me</small><strong id="community-profile-display-bio">Share a little about your walk with Christ.</strong></span></div>
                 </div>
-                <p id="community-profile-display-bio" class="jrm-member-profile-bio">Share a little about your walk with Christ.</p>
               </section>
               <div class="community-profile-sections">
                 <form id="community-profile-edit-form" class="community-form community-profile-card community-profile-edit-form" hidden>
@@ -789,8 +808,7 @@
                   <div class="community-profile-save-row"><p id="community-profile-edit-status" class="community-status" role="status" aria-live="polite"></p><button class="btn btn-gold" type="submit">Save changes</button></div>
                 </form>
               </div>
-            </div>
-            <section class="community-giving-statements" id="community-giving-statements" aria-labelledby="community-giving-title">
+            </section>            <section class="community-giving-statements" id="community-giving-statements" aria-labelledby="community-giving-title">
               <div class="community-giving-heading">
                 <div><span class="eyebrow">Private • Only visible to you</span><h3 id="community-giving-title">My Giving Statements</h3><p>Review your confirmed tithes, offerings and other donations. Choose a statement period and download your records.</p></div>
                 <span class="community-private-note"><i class="fa-solid fa-lock"></i> Private account record</span>
@@ -847,13 +865,21 @@
           </section>
           <section class="community-panel" id="community-feed">
             <div class="community-section-heading"><div><span class="eyebrow">Faith-Focused Sharing</span><h3>Community News Feed &amp; Discipleship Timeline</h3></div></div>
-            <form id="community-post-form" class="community-post-form">
-              <label for="community-post-type">Share type</label>
-              <select id="community-post-type" name="post_type"><option value="devotion">Devotion</option><option value="scripture">Bible Verse</option><option value="testimony">Testimony</option><option value="prayer">Prayer &amp; Encouragement</option></select>
-              <label class="sr-only" for="community-post-body">Your faith-centered post</label>
-              <textarea id="community-post-body" name="body" rows="4" maxlength="2000" placeholder="What would you like to share with the JRM community today? Add a Bible verse, testimony, prayer, photo or video…"></textarea>
-              <div class="jrm-post-media-picker"><label for="community-post-media"><i class="fa-solid fa-image"></i> Photo / video</label><input id="community-post-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden><span id="community-post-media-name">No media selected</span></div>
-              <div class="community-post-footer"><small>Share Scripture, devotions, testimonies, prayer, photos, or short videos. Keep every post Christ-centered, respectful, and safe. Each member may publish up to 3 posts per day.</small><button class="btn btn-gold" type="submit">Publish Post</button></div>
+            <form id="community-post-form" class="community-post-form jrm-facebook-composer">
+              <div class="jrm-composer-top">
+                <img id="community-composer-avatar" src="assets/brand/jrm-logo.png" alt="">
+                <div class="jrm-composer-input"><label class="sr-only" for="community-post-body">Your faith-centered post</label><textarea id="community-post-body" name="body" rows="3" maxlength="2000" placeholder="What’s on your heart to share?"></textarea></div>
+              </div>
+              <input id="community-post-type" name="post_type" type="hidden" value="devotion">
+              <div class="jrm-checkin-field" id="community-checkin-field" hidden><i class="fa-solid fa-location-dot" aria-hidden="true"></i><input id="community-checkin-location" type="text" maxlength="120" placeholder="Where are you checking in?"></div>
+              <div class="jrm-composer-actions">
+                <button type="button" data-compose-action="status" class="is-active"><i class="fa-solid fa-pen-to-square"></i><span>Status</span></button>
+                <button type="button" data-compose-action="photo"><i class="fa-solid fa-camera"></i><span>Photo</span></button>
+                <button type="button" data-compose-action="checkin"><i class="fa-solid fa-location-dot"></i><span>Check In</span></button>
+                <input id="community-post-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
+                <span id="community-post-media-name" class="jrm-composer-file-name"></span>
+              </div>
+              <div class="community-post-footer"><small>Share Scripture, devotions, testimonies, prayer, photos, or short videos. Keep every post Christ-centered, respectful, and safe.</small><button class="btn btn-gold" type="submit">Publish Post</button></div>
               <p id="community-post-status" class="community-status" role="status"></p>
             </form>
             <div id="community-posts" class="community-post-list"><p class="community-muted">Loading community posts…</p></div>
@@ -1281,7 +1307,7 @@
   <script src="assets/js/site.js?v=20261224l" defer></script>
   <script src="assets/js/donations.js?v=20261224d" defer></script>
   <script src="assets/js/store.js?v=20261224d" defer></script>
-  <script src="assets/js/community.js?v=20261226a" defer></script>
+  <script src="assets/js/community.js?v=20261226b" defer></script>
   <script src="assets/js/community-social.js?v=20261225b" defer></script>
 <script src="assets/js/giving-statements.js?v=20261225c" defer></script>
 </body>
