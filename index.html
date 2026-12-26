@@ -753,33 +753,40 @@
               <article><small>My posts</small><strong id="community-stat-posts">0</strong></article>
             </div>
             <div class="profile-editor" id="community-profile">
+              <div class="jrm-profile-cover-editor">
+                <div class="jrm-profile-cover" id="community-cover-preview" role="img" aria-label="Your profile cover photo"><span>JRM COMMUNITY</span></div>
+                <label class="jrm-cover-upload" for="community-cover" aria-label="Upload cover photo" title="Upload cover photo"><i class="fa-solid fa-camera" aria-hidden="true"></i><span class="sr-only">Upload cover photo</span></label>
+                <input id="community-cover" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+              </div>
               <div class="profile-avatar-column">
                 <img id="community-avatar-preview" src="assets/brand/jrm-logo.png" alt="Your profile picture">
-                <label class="btn btn-navy btn-sm" for="community-avatar">Upload profile photo</label>
+                <label class="jrm-avatar-upload" for="community-avatar" aria-label="Upload profile photo" title="Upload profile photo"><i class="fa-solid fa-camera" aria-hidden="true"></i><span class="sr-only">Upload profile photo</span></label>
                 <input id="community-avatar" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-                <small>JPG, PNG or WebP • max 5 MB</small><p id="community-profile-status" class="community-status" role="status"></p>
+                <p id="community-profile-status" class="community-status" role="status"></p>
               </div>
+              <section class="jrm-member-profile-summary" aria-label="Your member profile">
+                <div class="jrm-member-profile-heading">
+                  <div><span class="eyebrow">JRM MEMBER PROFILE</span><h4 id="community-profile-display-name">Your name</h4><p id="community-profile-display-outreach">Your church / outreach</p></div>
+                  <button class="btn btn-navy btn-sm" type="button" id="community-edit-profile-toggle"><i class="fa-solid fa-pen"></i> Edit profile</button>
+                </div>
+                <div class="jrm-member-profile-facts">
+                  <article><small>Ministry / Serving Team</small><strong id="community-profile-display-ministry">Not added yet</strong></article>
+                  <article><small>Life Verse</small><strong id="community-profile-display-verse">Not added yet</strong></article>
+                </div>
+                <p id="community-profile-display-bio" class="jrm-member-profile-bio">Share a little about your walk with Christ.</p>
+              </section>
               <div class="community-profile-sections">
-                <form id="community-profile-basic-form" class="community-form community-profile-card">
-                  <h4>Basic Information</h4>
-                  <label>Display Name<input name="display_name" maxlength="120" required placeholder="Your name"></label>
-                  <label>Outreach<input name="outreach" maxlength="160" placeholder="Your outreach / location"></label>
-                  <label>Ministry (optional)<input name="ministry" maxlength="160" placeholder="Ministry or serving team"></label>
-                  <button class="btn btn-gold community-span" type="submit">Save Basic Information</button>
-                  <p id="community-profile-basic-status" class="community-status community-span" role="status"></p>
-                </form>
-                <form id="community-profile-story-form" class="community-form community-profile-card">
-                  <h4>My Faith Story</h4>
-                  <label class="community-span">Bio<textarea name="bio" rows="3" maxlength="1200" placeholder="Share a little about your walk with Christ"></textarea></label>
-                  <label class="community-span">Life Verse<input name="life_verse" maxlength="300" placeholder="e.g. Philippians 4:13"></label>
-                  <button class="btn btn-gold community-span" type="submit">Save Faith Story</button>
-                  <p id="community-profile-story-status" class="community-status community-span" role="status"></p>
-                </form>
-                <form id="community-profile-privacy-form" class="community-form community-profile-card">
-                  <h4>Profile Privacy</h4>
-                  <label class="community-check community-span"><input type="checkbox" name="profile_public" checked> Allow other JRM members to discover my profile</label>
-                  <button class="btn btn-navy community-span" type="submit">Save Privacy Settings</button>
-                  <p id="community-profile-privacy-status" class="community-status community-span" role="status"></p>
+                <form id="community-profile-edit-form" class="community-form community-profile-card community-profile-edit-form" hidden>
+                  <div class="community-profile-edit-heading"><div><span class="eyebrow">PROFILE SETTINGS</span><h4>Edit profile information</h4><p>Update your member details, faith story, and visibility in one place.</p></div><button type="button" class="text-button" id="community-cancel-profile-edit">Cancel</button></div>
+                  <div class="community-profile-edit-grid">
+                    <label>Display Name<input name="display_name" maxlength="120" required placeholder="Your name"></label>
+                    <label>Outreach / Church<input name="outreach" maxlength="160" placeholder="Your outreach / location"></label>
+                    <label>Ministry / Serving Team<input name="ministry" maxlength="160" placeholder="Ministry or serving team"></label>
+                    <label class="community-span">Bio<textarea name="bio" rows="3" maxlength="1200" placeholder="Share a little about your walk with Christ"></textarea></label>
+                    <label class="community-span">Life Verse<input name="life_verse" maxlength="300" placeholder="e.g. Philippians 4:13"></label>
+                  </div>
+                  <label class="community-check community-profile-visibility"><input type="checkbox" name="profile_public" checked> Allow other JRM members to discover my profile</label>
+                  <div class="community-profile-save-row"><p id="community-profile-edit-status" class="community-status" role="status" aria-live="polite"></p><button class="btn btn-gold" type="submit">Save changes</button></div>
                 </form>
               </div>
             </div>
@@ -845,6 +852,7 @@
               <select id="community-post-type" name="post_type"><option value="devotion">Devotion</option><option value="scripture">Bible Verse</option><option value="testimony">Testimony</option><option value="prayer">Prayer &amp; Encouragement</option></select>
               <label class="sr-only" for="community-post-body">Your faith-centered post</label>
               <textarea id="community-post-body" name="body" rows="4" maxlength="2000" placeholder="What would you like to share with the JRM community today? Add a Bible verse, testimony, prayer, photo or video…"></textarea>
+              <div class="jrm-post-media-picker"><label for="community-post-media"><i class="fa-solid fa-image"></i> Photo / video</label><input id="community-post-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden><span id="community-post-media-name">No media selected</span></div>
               <div class="community-post-footer"><small>Share Scripture, devotions, testimonies, prayer, photos, or short videos. Keep every post Christ-centered, respectful, and safe. Each member may publish up to 3 posts per day.</small><button class="btn btn-gold" type="submit">Publish Post</button></div>
               <p id="community-post-status" class="community-status" role="status"></p>
             </form>
