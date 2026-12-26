@@ -2220,3 +2220,6 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 .community-post-card.is-pinned-post{border:1px solid #d6b76b;box-shadow:0 8px 24px rgba(143,105,27,.09)}
 .community-pinned-label{display:flex;align-items:center;gap:7px;padding:8px 14px;background:#fff8e7;color:#8a6416;font-size:.78rem;font-weight:750}
 @media(max-width:640px){.community-profile-edit-grid{grid-template-columns:minmax(0,1fr)}.community-profile-save-row{align-items:stretch;flex-direction:column}.community-profile-save-row button{width:100%}.community-profile-edit-form{padding:15px}.community-profile-visibility{align-items:flex-start}}
+
+.community-post-media{display:block;width:100%;max-height:620px;object-fit:contain;border-radius:12px;background:#0f172a;margin:10px 0 14px}.community-post-card.is-pinned-post{order:-1}
+@media(max-width:640px){.community-post-media{max-height:420px;border-radius:9px}.community-post-card{min-width:0;overflow:hidden}}
