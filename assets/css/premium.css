@@ -2453,3 +2453,20 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
  .jrm-profile-actionbar button{font-size:.68rem}
  .jrm-composer-actions button{font-size:.7rem}
 }
+
+/* Matching action strip and member detail rows on opened public profiles */
+#community-profile-view .community-profile-actionbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:68px;margin:0 -1px;border-bottom:1px solid #e8edf2;background:#fff}
+#community-profile-view .community-profile-actionbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-right:1px solid #edf0f4;background:#fff;color:#657184;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+#community-profile-view .community-profile-actionbar button:first-child{color:#3478d4}
+#community-profile-view .community-profile-actionbar button:disabled{opacity:.42;cursor:not-allowed}
+#community-profile-view .community-profile-actionbar button i{font-size:1.15rem}
+#community-profile-view .community-profile-more-menu{display:flex;flex-direction:column;padding:7px 14px;background:#f8fafc}
+#community-profile-view .community-profile-more-menu[hidden]{display:none!important}
+#community-profile-view .community-profile-more-menu button{padding:10px;border:0;background:transparent;text-align:left;color:#334155;font:inherit}
+#community-profile-view .community-profile-info-list{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+#community-profile-view .community-profile-info-list p{display:flex;align-items:flex-start;gap:12px;margin:0;padding:13px 0;border-bottom:1px solid #edf0f4}
+#community-profile-view .community-profile-info-list p>i{flex:0 0 18px;margin-top:4px;color:#718096}
+#community-profile-view .community-profile-info-list p span{display:grid;gap:3px}
+#community-profile-view .community-profile-info-list small{color:#7b8796;font-size:.7rem;font-weight:700;text-transform:uppercase}
+#community-profile-view .community-profile-info-list strong{color:#27364a;font-size:.87rem;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:560px){#community-profile-view .community-profile-info-list{grid-template-columns:1fr}#community-profile-view .community-profile-actionbar{min-height:62px}#community-profile-view .community-profile-actionbar button{font-size:.7rem}}

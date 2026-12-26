@@ -266,7 +266,7 @@
     e.preventDefault();if(!session)return;
     const f=e.currentTarget,checkin=$('community-checkin-location'),place=checkin&&checkin.value.trim(),rawBody=f.elements.body.value.trim(),body=(place?'📍 Checked in at '+place+'\n':'')+rawBody,type=f.elements.post_type.value;
     const mediaInput=$('community-post-media'),mediaFile=mediaInput&&mediaInput.files&&mediaInput.files[0];
-    if(body.length<3||body.length>2000)return status('community-post-status','Write between 3 and 2,000 characters.',true);
+    if((body.length<3&&!mediaFile)||body.length>2000)return status('community-post-status','Write at least 3 characters or attach a photo/video (maximum 2,000 characters).',true);
     if(blocked.test(body))return status('community-post-status','Please share text-only, Christ-centered content. Links, advertisements, promotions, sexual content, scams, harassment, and divisive debates are not allowed.',true);
     if(mediaFile&&(!/^image\/(jpeg|png|webp)$|^video\/(mp4|webm)$/.test(mediaFile.type)||mediaFile.size>20*1024*1024))return status('community-post-status','Choose a JPG, PNG, WebP, MP4, or WebM file up to 20 MB.',true);
     const {data:authData,error:authError}=await sb.auth.getUser();
@@ -283,7 +283,7 @@
       }
       const {error}=await sb.from('community_posts').insert({user_id:currentUser.id,post_type:type,body,status:'published',media_path,media_type});
       if(error)throw error;
-      f.reset();const mediaName=$('community-post-media-name');if(mediaName)mediaName.textContent='No media selected';
+      f.reset();const mediaName=$('community-post-media-name');if(mediaName)mediaName.textContent='';const checkinField=$('community-checkin-field');if(checkinField)checkinField.hidden=true;$('community-post-form').querySelectorAll('[data-compose-action]').forEach((b,i)=>b.classList.toggle('is-active',i===0));
       status('community-post-status','Your post is now live on the JRM News Feed.',false);
       await Promise.all([loadPosts(),updatePostQuota()]);
     }catch(error){console.error('JRM post publish failed:',error);status('community-post-status','Post could not be published: '+error.message,true);}
@@ -447,14 +447,15 @@
     const box=$('community-profile-view');if(!box||!session)return;
     const {data:p,error}=await sb.from('member_profiles').select('user_id,display_name,outreach,ministry,bio,life_verse,avatar_path,cover_path').eq('user_id',userId).maybeSingle();
     if(error||!p){status('community-group-status','This profile could not be opened.',true);return;}
-    const [postsRes,groupsRes,mineRes,followersRes,followingRes]=await Promise.all([
+    const [postsRes,groupsRes,mineRes,followersRes,followingRes,myFollowRes]=await Promise.all([
       sb.from('community_posts').select('id,body,post_type,created_at').eq('user_id',userId).eq('status','published').order('created_at',{ascending:false}).limit(30),
       sb.from('discipleship_groups').select('id,name,group_type,description').eq('leader_id',userId).eq('is_open',true).order('created_at',{ascending:false}),
       sb.from('discipleship_group_members').select('group_id,status').eq('user_id',session.user.id),
       sb.from('community_follows').select('follower_id',{count:'exact',head:true}).eq('followed_user_id',userId),
-      sb.from('community_follows').select('followed_user_id',{count:'exact',head:true}).eq('follower_id',userId)
+      sb.from('community_follows').select('followed_user_id',{count:'exact',head:true}).eq('follower_id',userId),
+      sb.from('community_follows').select('followed_user_id').eq('follower_id',session.user.id).eq('followed_user_id',userId).maybeSingle()
     ]);
-    const posts=postsRes.data||[], groups=groupsRes.data||[], mine=mineRes.data||[], isMe=userId===session.user.id, followerCount=Number(followersRes.count||0), followingCount=Number(followingRes.count||0);
+    const posts=postsRes.data||[], groups=groupsRes.data||[], mine=mineRes.data||[], isMe=userId===session.user.id, followerCount=Number(followersRes.count||0), followingCount=Number(followingRes.count||0), isFollowing=!!myFollowRes.data;
     const groupHtml=groups.map(g=>{
       const m=mine.find(x=>x.group_id===g.id);
       let action;
@@ -468,11 +469,12 @@
     const postsHtml=posts.map(x=>'<article class="community-profile-post"><small>'+escapeHtml(fmt(x.created_at))+' • '+escapeHtml(x.post_type)+'</small><p>'+escapeHtml(x.body).replace(/\n/g,'<br>')+'</p></article>').join('')||'<p class="community-muted">No posts yet.</p>';
     box.innerHTML='<button type="button" class="community-profile-close" aria-label="Close profile">×</button>'+
       '<div class="community-profile-modal" data-profile-user="'+p.user_id+'"><div class="community-profile-cover" style="background-image:'+(p.cover_path?'url('+JSON.stringify(sb.storage.from('jrm-avatars').getPublicUrl(p.cover_path).data.publicUrl)+')':'none')+'"><span>JRM COMMUNITY</span></div><div class="community-profile-head"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><div class="community-profile-identity"><h3>'+escapeHtml(p.display_name||'JRM Member')+'</h3><small>'+escapeHtml(p.outreach||'JRM Community')+'</small><div class="community-profile-social-stats"><span><strong>'+followerCount+'</strong> Followers</span><span><strong>'+followingCount+'</strong> Following</span><span><strong>'+posts.length+'</strong> Posts</span></div></div></div>'+
+      (isMe?'':'<div class="community-profile-actionbar"><button type="button" data-profile-follow data-following="'+String(isFollowing)+'"><i class="fa-solid fa-user-group"></i><span>'+(isFollowing?'Friends':'Follow')+'</span></button><button type="button" disabled title="Direct messages are not available yet"><i class="fa-solid fa-message"></i><span>Message</span></button><button type="button" disabled title="No public phone number is available"><i class="fa-solid fa-phone"></i><span>Call</span></button><button type="button" data-profile-more><i class="fa-solid fa-ellipsis"></i><span>More</span></button></div><div class="community-profile-more-menu" data-profile-more-menu hidden><button type="button" data-profile-tab="groups">View discipleship groups</button><button type="button" data-profile-tab="posts">View posts</button></div>')+
       '<nav class="community-profile-tabs" aria-label="Profile sections">'+
         '<button type="button" aria-selected="true" data-profile-tab="info">Info</button>'+
         '<button type="button" aria-selected="false" data-profile-tab="posts">Posts ('+posts.length+')</button>'+
         '<button type="button" aria-selected="false" data-profile-tab="groups">Groups ('+groups.length+')</button></nav>'+
-      '<section data-profile-panel="info"><p><strong>Outreach/Church:</strong> '+escapeHtml(p.outreach||'—')+'</p><p><strong>Ministry/position:</strong> '+escapeHtml(p.ministry||'—')+'</p><p><strong>Bio:</strong> '+escapeHtml(p.bio||'—')+'</p><p><strong>Life verse:</strong> '+escapeHtml(p.life_verse||'—')+'</p></section>'+
+      '<section data-profile-panel="info" class="community-profile-info-list"><p><i class="fa-solid fa-church"></i><span><small>Church / Outreach</small><strong>'+escapeHtml(p.outreach||'—')+'</strong></span></p><p><i class="fa-solid fa-people-group"></i><span><small>Ministry / Serving Team</small><strong>'+escapeHtml(p.ministry||'—')+'</strong></span></p><p><i class="fa-solid fa-heart"></i><span><small>About</small><strong>'+escapeHtml(p.bio||'—')+'</strong></span></p><p><i class="fa-solid fa-book-bible"></i><span><small>Life Verse</small><strong>'+escapeHtml(p.life_verse||'—')+'</strong></span></p></section>'+
       '<section data-profile-panel="posts" hidden>'+postsHtml+'</section>'+
       '<section data-profile-panel="groups" hidden>'+groupHtml+'</section></div>';
     box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'center'});
@@ -487,6 +489,16 @@
       box.querySelectorAll('[data-profile-panel]').forEach(sec=>{sec.hidden=sec.dataset.profilePanel!==tab.dataset.profileTab;});
       return;
     }
+    const follow=e.target.closest('[data-profile-follow]');
+    if(follow){
+      const userId=box.querySelector('[data-profile-user]')?.dataset.profileUser;if(!userId)return;
+      follow.disabled=true;const wasFollowing=follow.dataset.following==='true';
+      const result=wasFollowing?await sb.from('community_follows').delete().eq('follower_id',session.user.id).eq('followed_user_id',userId):await sb.from('community_follows').insert({follower_id:session.user.id,followed_user_id:userId});
+      if(result.error){status('community-group-status','Could not update follow: '+result.error.message,true);follow.disabled=false;}
+      else await openProfile(userId);
+      return;
+    }
+    if(e.target.closest('[data-profile-more]')){const menu=box.querySelector('[data-profile-more-menu]');if(menu)menu.hidden=!menu.hidden;return;}
     const join=e.target.closest('[data-profile-join]');
     if(join&&session){
       join.disabled=true;
