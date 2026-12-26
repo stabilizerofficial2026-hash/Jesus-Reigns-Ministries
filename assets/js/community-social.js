@@ -129,6 +129,14 @@
     finally{loading=false;}
   }
 
+  async function loadSocialStats(){
+    if(!session)return;
+    const [followers,followingRows]=await Promise.all([
+      sb.from('community_follows').select('follower_id',{count:'exact',head:true}).eq('followed_user_id',session.user.id),
+      sb.from('community_follows').select('followed_user_id').eq('follower_id',session.user.id)
+    ]);
+    renderSocialStats(followsMeResCount(followers), (followingRows.data||[]).length);
+  }
   function followsMeResCount(result){return Number(result&&result.count||0);}
   function renderSocialStats(followers,followingCount){
     const dashboard=$('community-dashboard');if(!dashboard)return;
@@ -219,7 +227,7 @@
     if(channel){sb.removeChannel(channel);channel=null;}
     if(!session)return;
     setupComposer();setupCheckins();observeDirectory();
-    loadFeed();updateQuota();loadCheckins();
+    loadFeed();loadSocialStats();updateQuota();loadCheckins();
     channel=sb.channel('jrm-community-social-'+session.user.id)
       .on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>{loadFeed();updateQuota();})
       .on('postgres_changes',{event:'*',schema:'public',table:'community_post_likes'},loadFeed)
