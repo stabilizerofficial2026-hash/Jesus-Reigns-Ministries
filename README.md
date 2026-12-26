@@ -48,3 +48,16 @@ Administrators are users listed in `public.admins`. Create the user in Supabase 
 ## Release checks
 
 Before a public release, test sign-up/sign-in, password reset, mobile navigation, media uploads, group permissions, admin moderation, donation confirmation, CSV/PDF statements, offline behavior, and the Android package on real devices. The current Android workflow creates a debug-signed APK for testing only; configure a protected production signing key before distributing production updates.
+
+
+## Audit and release notes — 26 December 2026
+
+- The project archive `JRM-FINAL-main.zip` is retained in the repository. Its paths were checked for traversal entries before extraction; the archive includes the public site, admin site, Android projects, images, worship audio, and the embedded Bible Stories workbook.
+- Frontend static checks passed for JavaScript syntax, duplicate HTML IDs, local HTML asset references, CSS brace balance, and image decoding.
+- Supabase migration `20261226153037_secure_private_community_content_visibility.sql` aligns private/public post visibility across comments, likes, and community-media reads. The migration is applied to the connected production project.
+- Android WebView navigation is restricted to the HTTPS JRM Pages origin for in-app browsing, and mixed content is blocked.
+- The two archive-related GitHub Actions workflows now validate the outer and nested ZIP packages without overwriting the production website from a stale nested workbook snapshot.
+- Android workflows currently create debug/test APKs. Configure a protected release signing key before distributing a Play Store or production APK.
+- Supabase still reports leaked-password protection disabled and multiple permissive-policy performance warnings. Enable leaked-password protection in Authentication settings if the project plan supports it; review the policy warnings carefully before consolidation.
+- The `member_profile_giving` table has RLS enabled with no policies, so it fails closed. Keep it that way unless a documented feature needs access.
+- Static checks do not replace authenticated end-to-end testing on real Android devices. Verify sign-in, profile edits, public/private posts, group membership, media access, chat attachments/15-day cleanup, admin moderation, giving statements, and worship playback before public release.
