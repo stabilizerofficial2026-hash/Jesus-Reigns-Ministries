@@ -6,12 +6,13 @@ Repository: `stabilizerofficial2026-hash/Jesus-Reigns-Ministries`
 
 ## Important status
 
-The live Supabase migration history contains **40** recorded versions. This repository currently contains only **2** SQL migration files:
+The live Supabase migration history contains **41** recorded versions. This repository currently contains **3** SQL migration files:
 
 - `20261224175502_harden_private_giving_statement_access.sql`
 - `20261224180311_harden_community_post_validation_and_ownership.sql`
+- `20261226153037_secure_private_community_content_visibility.sql`
 
-The two files above are the only migration SQL currently tracked here. The 38 earlier migration definitions have not been recovered into this repository. The inventory below records their names and versions only; it is **not executable SQL** and must not be treated as a replacement for the missing migration files.
+The three files above are the only migration SQL currently tracked here. The 38 earlier migration definitions have not been recovered into this repository. The inventory below records their names and versions only; it is **not executable SQL** and must not be treated as a replacement for the missing migration files.
 
 Do not reset the production database, delete migration-history rows, or replay reconstructed/guessed SQL to make the counts match. The live database contains active application data and policies.
 
@@ -59,6 +60,7 @@ Do not reset the production database, delete migration-history rows, or replay r
 | 20261224170858 | private_member_giving_statements |
 | 20261224175502 | harden_private_giving_statement_access |
 | 20261224180311 | harden_community_post_validation_and_ownership |
+| 20261226153037 | secure_private_community_content_visibility |
 
 ## Safe recovery procedure
 
