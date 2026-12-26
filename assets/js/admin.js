@@ -447,7 +447,7 @@
       const facilitator = m.sender_role === 'facilitator';
       return '<div class="facilitator-bubble' + (facilitator ? ' facilitator' : '') + '">' +
         '<strong>' + (facilitator ? 'Authorized Ministry Facilitator' : esc(member.full_name || 'Member')) + '</strong>' +
-        '<span>' + esc(m.body).replace(/\n/g, '<br>') + '</span>' + (m.attachment_path && signed[i] ? '<p><a href="' + esc(signed[i]) + '" target="_blank" rel="noopener">' + esc(m.attachment_name || 'Attachment') + '</a></p>' : '') +
+        '<span>' + esc(m.body).replace(/\n/g, '<br>') + '</span>' + (m.attachment_path && signed[i] ? (String(m.attachment_type || '').startsWith('image/') ? '<p><a href="' + esc(signed[i]) + '" target="_blank" rel="noopener"><img src="' + esc(signed[i]) + '" alt="' + esc(m.attachment_name || 'Photo') + '"></a></p>' : String(m.attachment_type || '').startsWith('video/') ? '<video controls playsinline preload="metadata" src="' + esc(signed[i]) + '"></video>' : '<p><a href="' + esc(signed[i]) + '" target="_blank" rel="noopener">' + esc(m.attachment_name || 'Attachment') + '</a></p>') : '') +
         '<time>' + esc(fmtDate(m.created_at)) + '</time></div>';
     }).join('') || '<p class="muted">No messages in this conversation yet.</p>';
     thread.scrollTop = thread.scrollHeight;
