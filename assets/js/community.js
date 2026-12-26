@@ -34,48 +34,42 @@
     if(error){console.error(error);return;}
     profile=data;
     const meta=session.user.user_metadata||{};
-    const basic=$('community-profile-basic-form'), story=$('community-profile-story-form'), privacy=$('community-profile-privacy-form');
-    basic.elements.display_name.value=(data&&data.display_name)||meta.full_name||'';
-    basic.elements.outreach.value=data&&data.outreach||'';
-    basic.elements.ministry.value=data&&data.ministry||'';
-    story.elements.bio.value=data&&data.bio||'';
-    story.elements.life_verse.value=data&&data.life_verse||'';
-    privacy.elements.profile_public.checked=data?data.profile_public!==false:true;
+    const form=$('community-profile-edit-form');
+    if(form){
+      form.elements.display_name.value=(data&&data.display_name)||meta.full_name||'';
+      form.elements.outreach.value=data&&data.outreach||'';
+      form.elements.ministry.value=data&&data.ministry||'';
+      form.elements.bio.value=data&&data.bio||'';
+      form.elements.life_verse.value=data&&data.life_verse||'';
+      form.elements.profile_public.checked=data?data.profile_public!==false:true;
+    }
     $('community-stat-privacy').textContent=data&&data.profile_public===false?'Private':'Discoverable';
     $('community-avatar-preview').src=avatarUrl(data&&data.avatar_path);
     const cover=$('community-cover-preview');if(cover){const path=data&&data.cover_path;cover.style.backgroundImage=path?'url('+JSON.stringify(sb.storage.from('jrm-avatars').getPublicUrl(path).data.publicUrl)+')':'';cover.classList.toggle('has-cover',!!path);}
   }
 
-  async function saveProfileSection(form, fields, statusId, validate) {
-    if(!session)return;
-    const row={user_id:session.user.id,updated_at:new Date().toISOString()};
-    for(const key of fields){
-      const control=form.elements[key];
-      if(key==='profile_public')row[key]=control.checked;
-      else row[key]=control.value.trim()||null;
-    }
-    if(validate&&!validate(row))return;
-    const button=form.querySelector('button[type="submit"]');
-    if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Saving…';}
-    let result;
-    try {
-      {
-        result=profile
-          ? await sb.from('member_profiles').update(row).eq('user_id',session.user.id)
-          : await sb.from('member_profiles').insert({...row,display_name:session.user.user_metadata?.full_name||'JRM Member'});
-      }
-    } catch(error) {
-      result={error};
-    } finally {
-      if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Save changes';}
-    }
-    const error=result&&result.error;
-    status(statusId,error?'Could not save changes: '+error.message:'Saved successfully. Your other profile sections were left unchanged.',!!error);
-    if(!error){await loadProfile();await loadMembers();await loadPosts();}
-  }
-  $('community-profile-basic-form').addEventListener('submit',e=>{e.preventDefault();saveProfileSection(e.currentTarget,['display_name','outreach','ministry'],'community-profile-basic-status',row=>{if(!row.display_name)return status('community-profile-basic-status','Please enter your display name.',true);return true;});});
-  $('community-profile-story-form').addEventListener('submit',e=>{e.preventDefault();saveProfileSection(e.currentTarget,['bio','life_verse'],'community-profile-story-status');});
-  $('community-profile-privacy-form').addEventListener('submit',e=>{e.preventDefault();saveProfileSection(e.currentTarget,['profile_public'],'community-profile-privacy-status');});
+  $('community-profile-edit-form').addEventListener('submit',async e=>{
+    e.preventDefault();if(!session)return;
+    const form=e.currentTarget,row={user_id:session.user.id,updated_at:new Date().toISOString(),
+      display_name:form.elements.display_name.value.trim(),
+      outreach:form.elements.outreach.value.trim()||null,
+      ministry:form.elements.ministry.value.trim()||null,
+      bio:form.elements.bio.value.trim()||null,
+      life_verse:form.elements.life_verse.value.trim()||null,
+      profile_public:form.elements.profile_public.checked
+    };
+    if(!row.display_name){status('community-profile-edit-status','Please enter your display name.',true);form.elements.display_name.focus();return;}
+    const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Saving…';
+    try{
+      const result=profile
+        ? await sb.from('member_profiles').update(row).eq('user_id',session.user.id)
+        : await sb.from('member_profiles').insert({...row});
+      if(result.error)throw result.error;
+      status('community-profile-edit-status','Your profile information has been saved.',false);
+      await loadProfile();await Promise.all([loadMembers(),loadPosts()]);
+    }catch(error){status('community-profile-edit-status','Could not save profile: '+error.message,true);}
+    finally{button.disabled=false;button.textContent='Save all changes';}
+  });
 
   $('community-avatar').addEventListener('change',async e=>{
     const file=e.target.files&&e.target.files[0]; if(!file||!session)return;
@@ -277,6 +271,7 @@
     const {data:posts,error}=await sb.from('community_posts').select('*').eq('status','published').order('created_at',{ascending:false}).limit(80);
     if(error){root.innerHTML='<p class="community-muted">Could not load posts right now. Please refresh and try again.</p>';return;}
     if(!posts||!posts.length){root.innerHTML='<p class="community-muted">No posts yet. Be the first to share a Scripture, testimony, or encouragement.</p>';$('community-stat-posts').textContent='0';return;}
+    posts.sort((a,b)=>{const ap=a.pinned_at?1:0,bp=b.pinned_at?1:0;return bp-ap||new Date(b.created_at)-new Date(a.created_at);});
     $('community-stat-posts').textContent=String(posts.filter(p=>p.user_id===session.user.id).length);
     const userIds=[...new Set(posts.map(p=>p.user_id))],postIds=posts.map(p=>p.id);
     const [profilesRes,likesRes,myLikesRes]=await Promise.all([
@@ -290,12 +285,18 @@
     root.innerHTML=posts.map(p=>{
       const person=map.get(p.user_id)||{},name=person.display_name||'JRM Member',avatar=avatarUrl(person.avatar_path);
       const own=p.user_id===session.user.id,profileAction=person.user_id?'<button type="button" class="text-button" data-view-profile="'+p.user_id+'">View profile</button>':'';
-      const edit=own?'<button type="button" class="text-button" data-edit-post="'+p.id+'">Edit</button><button type="button" class="text-button danger" data-delete-post="'+p.id+'">Delete</button>':'';
-      return '<article class="community-post-card '+(own?'is-own-post':'')+'" data-post-id="'+p.id+'"><div class="community-post-author"><img src="'+escapeHtml(avatar)+'" alt=""><div><strong>'+escapeHtml(name)+(own?' <span class="community-you-tag">You</span>':'')+'</strong><small>'+escapeHtml(fmt(p.created_at))+' • '+escapeHtml(p.post_type)+(p.edited_at?' • Edited':'')+'</small></div>'+profileAction+edit+'</div><p class="community-post-body">'+escapeHtml(p.body).replace(/\n/g,'<br>')+'</p><div class="community-post-actions"><button type="button" data-like-post="'+p.id+'" class="'+(myLikes.has(p.id)?'is-liked':'')+'">♥ <span>'+(likeCounts.get(p.id)||0)+'</span> Like</button><button type="button" data-share-post="'+p.id+'">↗ Share</button></div></article>';
+      const edit=own?'<button type="button" class="text-button" data-pin-post="'+p.id+'">'+(p.pinned_at?'Unpin':'Pin to profile')+'</button><button type="button" class="text-button" data-edit-post="'+p.id+'">Edit</button><button type="button" class="text-button danger" data-delete-post="'+p.id+'">Delete</button>':'';
+      return '<article class="community-post-card '+(own?'is-own-post':'')+(p.pinned_at?' is-pinned-post':'')+'" data-post-id="'+p.id+'">'+(p.pinned_at?'<div class="community-pinned-label"><i class="fa-solid fa-thumbtack"></i> Pinned post</div>':'')+'<div class="community-post-author"><img src="'+escapeHtml(avatar)+'" alt=""><div><strong>'+escapeHtml(name)+(own?' <span class="community-you-tag">You</span>':'')+'</strong><small>'+escapeHtml(fmt(p.created_at))+' • '+escapeHtml(p.post_type)+(p.edited_at?' • Edited':'')+'</small></div>'+profileAction+edit+'</div><p class="community-post-body">'+escapeHtml(p.body).replace(/\n/g,'<br>')+'</p><div class="community-post-actions"><button type="button" data-like-post="'+p.id+'" class="'+(myLikes.has(p.id)?'is-liked':'')+'">♥ <span>'+(likeCounts.get(p.id)||0)+'</span> Like</button><button type="button" data-share-post="'+p.id+'">↗ Share</button></div></article>';
     }).join('');
   }
   $('community-posts').addEventListener('click',async e=>{
     const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.pinPost){
+      const card=b.closest('[data-post-id]'),currentlyPinned=card?.classList.contains('is-pinned-post');
+      const {error}=await sb.from('community_posts').update({pinned_at:currentlyPinned?null:new Date().toISOString()}).eq('id',b.dataset.pinPost).eq('user_id',session.user.id);
+      if(error)status('community-post-status','Could not update pinned post: '+error.message,true);else{status('community-post-status',currentlyPinned?'Post unpinned.':'Post pinned to the top of your profile feed.',false);await loadPosts();}
+      return;
+    }
     if(b.dataset.likePost){
       const postId=b.dataset.likePost,liked=b.classList.contains('is-liked');
       const result=liked?await sb.from('community_post_likes').delete().eq('post_id',postId).eq('user_id',session.user.id):await sb.from('community_post_likes').insert({post_id:postId,user_id:session.user.id});
