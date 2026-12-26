@@ -1873,3 +1873,12 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
  .mobile-menu { width:calc(100vw - 24px); left:12px; right:12px; }
  .mobile-menu a:not(.btn) { min-height:44px; }
 }
+
+/* Messenger-style JRM chat */
+.jrm-chat-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.jrm-chat-avatar{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;background:#0b192c;border:2px solid #e5c568;overflow:hidden}
+.jrm-chat-avatar img{width:100%;height:100%;object-fit:cover}
+.jrm-chat-heading h3{margin:0!important;font-size:1rem!important;color:#0b192c}
+.jrm-chat-heading p{margin:2px 0 0!important;font-size:.76rem!important;color:#64748b!important;opacity:1!important}
+.jrm-chat-secure{margin-left:auto;font-size:.68rem;color:#64748b;white-space:nowrap}
+.jrm-chat-secure i{color:#b38a27}
