@@ -82,10 +82,11 @@
   function formatChatTime(value) {
     return new Date(value).toLocaleString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'short', timeStyle: 'short' });
   }
+  const CHAT_BUCKET = 'jrm-chat-attachments';
   async function loadMemberChat() {
     if (!session || !memberChatThread) return;
     const { data, error } = await sb.from('messages')
-      .select('id,user_id,body,sender_role,is_read,created_at')
+      .select('id,user_id,body,sender_role,is_read,created_at,attachment_path,attachment_type,attachment_name')
       .eq('user_id', session.user.id).order('created_at', { ascending: true }).limit(300);
     if (error) {
       memberChatThread.innerHTML = '<p class="jrm-chat-empty">Your conversation could not be loaded. Please refresh and try again.</p>';
@@ -95,7 +96,7 @@
       const mine = m.sender_role !== 'facilitator';
       return '<div class="jrm-chat-bubble' + (mine ? ' mine' : '') + '">' +
         '<strong>' + (mine ? 'You' : 'Authorized Ministry Facilitator') + '</strong>' +
-        '<span>' + escapeHtml(m.body).replace(/\n/g, '<br>') + '</span>' +
+        '<span>' + escapeHtml(m.body).replace(/\n/g, '<br>') + '</span>' + (m.attachment_path ? '<p><a href="' + escapeHtml(sb.storage.from(CHAT_BUCKET).getPublicUrl(m.attachment_path).data.publicUrl) + '" target="_blank" rel="noopener">' + escapeHtml(m.attachment_name || 'Attachment') + '</a></p>' : '') +
         '<time>' + escapeHtml(formatChatTime(m.created_at)) + '</time></div>';
     }).join('') || '<p class="jrm-chat-empty">Welcome. Send a message to start your conversation with the ministry facilitator.</p>';
     memberChatThread.scrollTop = memberChatThread.scrollHeight;
