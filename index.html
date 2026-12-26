@@ -802,6 +802,12 @@
               <article><small>My posts</small><strong id="community-stat-posts">0</strong></article>
             </div>
             <div class="profile-editor" id="community-profile">
+            <div class="jrm-profile-cover-editor">
+              <div class="jrm-profile-cover" id="community-cover-preview" role="img" aria-label="Your profile cover photo"><span>JRM COMMUNITY</span></div>
+              <label class="jrm-cover-upload" for="community-cover"><i class="fa-solid fa-camera"></i> Change cover photo</label>
+              <input id="community-cover" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+              <small>Cover photo • JPG, PNG or WebP • max 5 MB</small>
+            </div>
               <div class="profile-avatar-column">
                 <img id="community-avatar-preview" src="assets/brand/jrm-logo.png" alt="Your profile picture">
                 <label class="btn btn-navy btn-sm" for="community-avatar">Upload profile photo</label>
@@ -872,6 +878,19 @@
             <label class="community-directory-search">Find a member<input id="community-member-search" type="search" placeholder="Search name, outreach, or ministry"></label>
             <div id="community-members" class="community-member-grid"><p class="community-muted">Loading member profiles…</p></div>
           </section>
+          <section class="community-panel" id="community-feed">
+            <div class="community-section-heading"><div><span class="eyebrow">Faith-Focused Sharing</span><h3>Community News Feed &amp; Discipleship Timeline</h3></div></div>
+            <form id="community-post-form" class="community-post-form">
+              <label for="community-post-type">Share type</label>
+              <select id="community-post-type" name="post_type"><option value="devotion">Devotion</option><option value="scripture">Bible Verse</option><option value="testimony">Testimony</option><option value="prayer">Prayer &amp; Encouragement</option></select>
+              <label class="sr-only" for="community-post-body">Your faith-centered post</label>
+              <textarea id="community-post-body" name="body" rows="4" maxlength="2000" placeholder="What would you like to share with the JRM community today? Add a Bible verse, testimony, prayer, photo or video…"></textarea>
+              <div class="community-post-footer"><small>Share Scripture, devotions, testimonies, prayer, photos, or short videos. Keep every post Christ-centered, respectful, and safe. Each member may publish up to 3 posts per day.</small><button class="btn btn-gold" type="submit">Publish Post</button></div>
+              <p id="community-post-status" class="community-status" role="status"></p>
+            </form>
+            <div id="community-posts" class="community-post-list"><p class="community-muted">Loading community posts…</p></div>
+          </section>
+ 
           <section class="community-panel" id="community-groups">
             <div class="community-section-heading"><div><span class="eyebrow">Find Your People</span><h3>Prayer &amp; Discipleship Groups</h3></div></div>
             <form id="community-group-form" class="community-form group-create-form">
@@ -887,19 +906,7 @@
             <div class="community-section-heading"><div><span class="eyebrow">Stay Connected</span><h3>Upcoming Group Activities</h3></div></div>
             <div id="community-activity-list" class="community-activity-hub-list"><p class="community-muted">Loading group activities…</p></div>
           </section>
-          <section class="community-panel" id="community-feed">
-            <div class="community-section-heading"><div><span class="eyebrow">Faith-Focused Sharing</span><h3>Community News Feed &amp; Discipleship Timeline</h3></div></div>
-            <form id="community-post-form" class="community-post-form">
-              <label for="community-post-type">Share type</label>
-              <select id="community-post-type" name="post_type"><option value="devotion">Devotion</option><option value="scripture">Bible Verse</option><option value="testimony">Testimony</option><option value="prayer">Prayer &amp; Encouragement</option></select>
-              <label class="sr-only" for="community-post-body">Your faith-centered post</label>
-              <textarea id="community-post-body" name="body" rows="4" maxlength="2000" placeholder="What would you like to share with the JRM community today? Add a Bible verse, testimony, prayer, photo or video…"></textarea>
-              <div class="community-post-footer"><small>Share Scripture, devotions, testimonies, prayer, photos, or short videos. Keep every post Christ-centered, respectful, and safe. Each member may publish up to 3 posts per day.</small><button class="btn btn-gold" type="submit">Publish Post</button></div>
-              <p id="community-post-status" class="community-status" role="status"></p>
-            </form>
-            <div id="community-posts" class="community-post-list"><p class="community-muted">Loading community posts…</p></div>
-          </section>
-        </div>
+       </div>
       </div>
       <div id="community-profile-view" class="community-profile-view" hidden role="dialog" aria-modal="true" aria-label="Member profile"><button type="button" class="community-profile-close" aria-label="Close profile">×</button></div>
     </section>
