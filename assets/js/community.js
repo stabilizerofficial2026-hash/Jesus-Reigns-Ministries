@@ -68,7 +68,7 @@
       status('community-profile-edit-status','Your profile information has been saved.',false);
       await loadProfile();await Promise.all([loadMembers(),loadPosts()]);
     }catch(error){status('community-profile-edit-status','Could not save profile: '+error.message,true);}
-    finally{button.disabled=false;button.textContent='Save all changes';}
+    finally{button.disabled=false;button.textContent='Edit profile';}
   });
 
   $('community-avatar').addEventListener('change',async e=>{
