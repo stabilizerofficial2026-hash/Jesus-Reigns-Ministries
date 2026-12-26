@@ -2012,3 +2012,22 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
  #community-profile-view .community-profile-social-stats{gap:9px}
  #community-profile-view .jrm-follow-button{width:100%;margin-top:3px}
 }
+
+/* Facebook-style JRM profile and page sequence */
+.jrm-profile-cover-editor{margin:0 0 20px;padding:0 0 14px;border:1px solid rgba(255,255,255,.2);border-radius:18px;background:rgba(255,255,255,.07);overflow:hidden}
+.jrm-profile-cover{height:190px;position:relative;display:flex;align-items:flex-end;padding:15px 18px;background:linear-gradient(120deg,#102849,#245b91 62%,#d4b454);background-position:center;background-size:cover}
+.jrm-profile-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,18,38,.48),transparent 65%)}
+.jrm-profile-cover span{position:relative;z-index:1;color:#fff;font-size:.75rem;font-weight:900;letter-spacing:.2em}
+.jrm-profile-cover.has-cover span{opacity:0}
+.jrm-cover-upload{display:inline-flex;align-items:center;gap:8px;margin:12px 14px 5px;padding:9px 13px;border:1px solid rgba(229,196,104,.55);border-radius:20px;color:#f5d879;cursor:pointer;font-weight:750;font-size:.82rem}
+.jrm-profile-cover-editor>small{display:block;margin:0 14px;color:#d8e7fb;font-size:.72rem}
+#community-dashboard .profile-editor{display:block}
+#community-dashboard .profile-avatar-column{align-items:flex-start;position:relative;margin-top:-56px;margin-left:18px;z-index:2;width:max-content;max-width:100%}
+#community-dashboard #community-avatar-preview{width:116px!important;height:116px!important}
+#community-dashboard .profile-avatar-column .btn{background:#fff;color:#102849;border:1px solid #dce5f2}
+#community-dashboard .community-profile-sections{margin-top:18px}
+#community-profile-view .community-profile-cover{height:160px;margin:-1px -1px 0;border-radius:17px 17px 0 0;background:linear-gradient(120deg,#102849,#245b91 62%,#d4b454);background-position:center;background-size:cover}
+#community-profile-view .community-profile-cover span{display:block;padding:118px 14px 10px;color:#fff;font-size:.7rem;font-weight:900;letter-spacing:.15em}
+#community-profile-view .community-profile-head{margin-top:-24px;position:relative;z-index:1}
+#community-members .jrm-follow-button,.jrm-social-post .jrm-follow-button{display:none!important}
+@media(max-width:600px){.jrm-profile-cover{height:150px}#community-dashboard .profile-avatar-column{margin-top:-52px;margin-left:13px}#community-dashboard #community-avatar-preview{width:100px!important;height:100px!important}.jrm-profile-cover-editor{margin-bottom:14px}}
