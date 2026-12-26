@@ -2031,3 +2031,31 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 #community-profile-view .community-profile-head{margin-top:-24px;position:relative;z-index:1}
 #community-members .jrm-follow-button,.jrm-social-post .jrm-follow-button{display:none!important}
 @media(max-width:600px){.jrm-profile-cover{height:150px}#community-dashboard .profile-avatar-column{margin-top:-52px;margin-left:13px}#community-dashboard #community-avatar-preview{width:100px!important;height:100px!important}.jrm-profile-cover-editor{margin-bottom:14px}}
+
+
+/* JRM profile-first layout: remove the redundant dashboard summary and enlarge the cover */
+#community-dashboard>.community-section-heading,
+#community-dashboard>.community-dashboard-stats{display:none!important}
+#community-dashboard{padding-top:0!important;overflow:hidden}
+#community-dashboard .profile-editor{padding-top:0!important;margin-top:0;border-top:0!important}
+#community-dashboard .jrm-profile-cover-editor{margin:-1px -1px 0!important;padding:0 0 12px!important;border:0!important;border-radius:18px 18px 0 0!important;background:transparent!important;overflow:visible}
+#community-dashboard .jrm-profile-cover{height:clamp(230px,42vw,360px)!important;min-height:230px;width:calc(100% + 2px);margin:0 -1px;padding:18px 22px;background-position:center 42%;border-radius:17px 17px 0 0}
+#community-dashboard .jrm-profile-cover:after{border-radius:inherit}
+#community-dashboard .jrm-cover-upload{margin:12px 18px 5px!important;background:#102849;color:#f5d879}
+#community-dashboard .jrm-profile-cover-editor>small{color:#64748b;margin:0 18px}
+#community-dashboard .profile-avatar-column{margin-top:-76px!important;margin-left:22px!important;align-items:flex-start!important}
+#community-dashboard #community-avatar-preview{width:132px!important;height:132px!important;border:5px solid #fff!important;box-shadow:0 5px 22px rgba(15,35,60,.2)!important}
+#community-dashboard .profile-avatar-column .btn{background:#102849!important;color:#fff!important;border:0!important}
+#community-dashboard .profile-avatar-column small,#community-dashboard .profile-avatar-column p{color:#64748b!important}
+#community-dashboard .jrm-social-profile-stats{margin:12px 18px 22px!important;gap:9px}
+#community-dashboard .jrm-social-profile-stats button{background:#f5f7fb!important;border:1px solid #e1e7f0!important;color:#172b46!important;min-width:0;flex:1;justify-content:center}
+#community-dashboard .jrm-social-profile-stats span{color:#64748b!important}
+#community-dashboard .jrm-social-profile-stats strong{color:#b28a3b!important}
+#community-dashboard .community-profile-sections{margin:12px 0 0!important}
+@media(max-width:640px){
+ #community-dashboard .jrm-profile-cover{height:245px!important;min-height:245px}
+ #community-dashboard .profile-avatar-column{margin-top:-70px!important;margin-left:16px!important}
+ #community-dashboard #community-avatar-preview{width:116px!important;height:116px!important}
+ #community-dashboard .jrm-social-profile-stats{margin:10px 10px 18px!important}
+ #community-dashboard .jrm-social-profile-stats button{padding:10px 7px;gap:5px}
+}
