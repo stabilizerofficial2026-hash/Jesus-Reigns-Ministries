@@ -1,68 +1,57 @@
-name: Prepare JRM profile rebuild review
+name: Validate JRM project archive
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/prepare-jrm-profile-review.yml"
+  workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
-  prepare-review:
+  validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out main
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
 
-      - name: Validate uploaded ZIP and patch
+      - name: Validate uploaded project archive
         shell: bash
         run: |
-          test -f jrm-profile-rebuild.zip
-          test -f jrm-profile-rebuild.patch
-          python - <<'PY'
+          set -euo pipefail
+          test -s JRM-FINAL-main.zip
+          python3 - <<'PY'
           from zipfile import ZipFile
           from pathlib import PurePosixPath
-          archive = "jrm-profile-rebuild.zip"
+          archive = "JRM-FINAL-main.zip"
           with ZipFile(archive) as z:
               bad = []
               for item in z.infolist():
-                  name = item.filename.replace("\\\\", "/")
-                  path = PurePosixPath(name)
+                  path = PurePosixPath(item.filename.replace("\\\\", "/"))
                   if path.is_absolute() or ".." in path.parts:
                       bad.append(item.filename)
               if bad:
-                  raise SystemExit("Unsafe ZIP paths: " + ", ".join(bad))
-              print("ZIP entries:", len(z.infolist()))
-              print("ZIP size:", sum(i.file_size for i in z.infolist()), "bytes")
-              print("Root index.html:", any(i.filename.lstrip("./") == "index.html" for i in z.infolist()))
+                  raise SystemExit("Unsafe archive paths: " + ", ".join(bad))
+              names = set(z.namelist())
+              required = [
+                  "index.html",
+                  "admin.html",
+                  "service-worker.js",
+                  "assets/js/community.js",
+                  "assets/js/theme-player.js",
+                  "assets/audio/jrm-theme-song.mp3",
+              ]
+              missing = [name for name in required if name not in names]
+              if missing:
+                  raise SystemExit("Missing required project files: " + ", ".join(missing))
+              print(f"Archive valid: {len(names)} entries; {sum(x.file_size for x in z.infolist())} expanded bytes.")
           PY
-          patch --batch --forward --dry-run -p1 -i jrm-profile-rebuild.patch
-          patch --batch --forward -p1 -i jrm-profile-rebuild.patch
 
-      - name: Confirm expected scope
+      - name: Check JavaScript syntax and whitespace
         shell: bash
         run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/jrm-archive"
+          unzip -q JRM-FINAL-main.zip -d "$RUNNER_TEMP/jrm-archive"
+          find "$RUNNER_TEMP/jrm-archive" -type f -name '*.js' -print0 | while IFS= read -r -d '' file; do
+            node --check "$file"
+          done
           git diff --check
-          git diff --name-only | sort > /tmp/changed.txt
-          printf '%s\n' assets/css/premium.css assets/js/community.js index.html service-worker.js | sort > /tmp/expected.txt
-          diff -u /tmp/expected.txt /tmp/changed.txt
-
-      - name: Push review branch and open pull request
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: bash
-        run: |
-          BRANCH="review/jrm-profile-rebuild-${GITHUB_RUN_ID}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$BRANCH"
-          git add assets/css/premium.css assets/js/community.js index.html service-worker.js
-          git commit -m "Prepare JRM member profile improvements for review"
-          git push origin "$BRANCH"
-          gh pr create --base main --head "$BRANCH" --title "Review: JRM member profile improvements" --body "This PR applies the four-file update from the uploaded jrm-profile-rebuild.zip / patch. It adds member profile Info, Posts, and Groups tabs, removes the self-declared giving display, updates the Facebook link, and refreshes cache versions. The ZIP archive was path-validated and the patch was dry-run checked before application. This PR does not deploy until merged into main."
