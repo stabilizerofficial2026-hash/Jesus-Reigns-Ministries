@@ -401,7 +401,7 @@
   // ----- Member messages -----
   async function loadMessages() {
     const { data: msgs, error } = await sb.from('messages')
-      .select('id,user_id,body,sender_role,is_read,created_at').order('created_at', { ascending: false }).limit(500);
+      .select('id,user_id,body,sender_role,is_read,created_at,attachment_path,attachment_type,attachment_name').order('created_at', { ascending: false }).limit(500);
     if (error) return say($('#admin-msg'), 'Could not load messages: ' + error.message, 'bad');
     const list = msgs || [];
     const ids = Array.from(new Set(list.map(function (m) { return m.user_id; })));
@@ -427,6 +427,7 @@
     }).join('') || '<tr><td colspan="5" class="muted">No member messages yet.</td></tr>';
   }
 
+  const CHAT_BUCKET = 'jrm-chat-attachments';
   async function loadConversation(userId) {
     activeChatUserId = userId;
     const panel = $('#facilitator-chat');
@@ -441,11 +442,12 @@
       thread.textContent = 'Could not load this conversation: ' + error.message;
       return;
     }
-    thread.innerHTML = (data || []).map(function (m) {
+    const signed = await Promise.all((data || []).map(async function (m) { const result = m.attachment_path ? await sb.storage.from(CHAT_BUCKET).createSignedUrl(m.attachment_path, 3600) : null; return result && result.data ? result.data.signedUrl : ''; }));
+    thread.innerHTML = (data || []).map(function (m, i) {
       const facilitator = m.sender_role === 'facilitator';
       return '<div class="facilitator-bubble' + (facilitator ? ' facilitator' : '') + '">' +
         '<strong>' + (facilitator ? 'Authorized Ministry Facilitator' : esc(member.full_name || 'Member')) + '</strong>' +
-        '<span>' + esc(m.body).replace(/\n/g, '<br>') + '</span>' +
+        '<span>' + esc(m.body).replace(/\n/g, '<br>') + '</span>' + (m.attachment_path && signed[i] ? '<p><a href="' + esc(signed[i]) + '" target="_blank" rel="noopener">' + esc(m.attachment_name || 'Attachment') + '</a></p>' : '') +
         '<time>' + esc(fmtDate(m.created_at)) + '</time></div>';
     }).join('') || '<p class="muted">No messages in this conversation yet.</p>';
     thread.scrollTop = thread.scrollHeight;
@@ -652,18 +654,26 @@
     if (!activeChatUserId) return;
     const field = $('#facilitator-reply-body');
     const body = field.value.trim();
-    if (body.length < 2 || body.length > 2000) return say($('#admin-msg'), 'Write a reply between 2 and 2,000 characters.', 'bad');
+    const fileField = $('#facilitator-reply-file');
+    const file = fileField && fileField.files ? fileField.files[0] : null;
+    if (body.length > 2000 || (!body && !file)) return say($('#admin-msg'), 'Write a message or attach a file.', 'bad');
+    const allowed = ['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','application/pdf','text/plain','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation'];
+    if (file && (allowed.indexOf(file.type) < 0 || file.size > 50 * 1024 * 1024)) return say($('#admin-msg'), 'Choose an image, video, PDF or Office document up to 50 MB.', 'bad');
     const btn = e.currentTarget.querySelector('button[type="submit"]');
     btn.disabled = true;
-    const { error } = await sb.from('messages').insert({
-      user_id: activeChatUserId,
-      body: body,
-      sender_role: 'facilitator',
-      is_read: true
-    });
+    let attachment = {};
+    if (file) {
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100);
+      const path = activeChatUserId + '/' + Date.now() + '-' + safeName;
+      const upload = await sb.storage.from(CHAT_BUCKET).upload(path, file, { upsert: false, contentType: file.type });
+      if (upload.error) { btn.disabled = false; return say($('#admin-msg'), 'Attachment upload failed: ' + upload.error.message, 'bad'); }
+      attachment = { attachment_path: path, attachment_type: file.type, attachment_name: file.name };
+    }
+    const { error } = await sb.from('messages').insert({ user_id: activeChatUserId, body: body, sender_role: 'facilitator', is_read: true, ...attachment });
     btn.disabled = false;
     if (error) return say($('#admin-msg'), 'Reply failed: ' + error.message, 'bad');
     field.value = '';
+    if (fileField) fileField.value = '';
     say($('#admin-msg'), 'Reply sent to the member.', 'good');
     await loadConversation(activeChatUserId);
     await loadMessages();
