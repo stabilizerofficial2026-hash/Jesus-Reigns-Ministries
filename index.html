@@ -25,7 +25,27 @@
   <link rel="stylesheet" href="assets/css/premium.css?v=20261225m">
 
   <style>
-    .jrm-live-chat{margin:18px 0 14px;text-align:left}.jrm-live-chat h3{font-size:1.05rem;margin:0 0 6px;color:inherit}.jrm-live-chat>p{font-size:.88rem;line-height:1.5;opacity:.8;margin:0 0 12px}.jrm-chat-thread{display:flex;flex-direction:column;gap:9px;max-height:280px;overflow:auto;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:rgba(15,23,42,.04);margin-bottom:12px}.jrm-chat-empty{font-size:.88rem;opacity:.7;margin:0}.jrm-chat-bubble{max-width:88%;padding:9px 12px;border-radius:13px;background:#e2e8f0;color:#0f172a;align-self:flex-start;overflow-wrap:anywhere}.jrm-chat-bubble.mine{align-self:flex-end;background:#0b192c;color:#fff}.jrm-chat-bubble strong{display:block;font-size:.72rem;opacity:.72;margin-bottom:3px}.jrm-chat-bubble time{display:block;font-size:.68rem;opacity:.65;margin-top:5px}.jrm-live-chat .auth-form{margin:0}
+    .jrm-live-chat{margin:18px 0 14px;text-align:left;color:#0b192c}
+    .jrm-live-chat h3{font-size:1.05rem;margin:0 0 4px;color:inherit}
+    .jrm-live-chat>p{font-size:.82rem;line-height:1.45;color:#64748b;margin:0 0 14px}
+    .jrm-chat-thread{display:flex;flex-direction:column;gap:12px;min-height:210px;max-height:min(46vh,440px);overflow:auto;padding:16px 12px;border:1px solid #e7edf5;border-radius:18px;background:linear-gradient(180deg,#f7f9fc,#f1f5fa);margin:0 0 12px;scroll-behavior:smooth;overscroll-behavior:contain}
+    .jrm-chat-empty{font-size:.88rem;color:#64748b;margin:auto;text-align:center;max-width:230px;line-height:1.55}
+    .jrm-chat-bubble{position:relative;max-width:min(84%,390px);padding:10px 13px;border-radius:18px 18px 18px 5px;background:#fff;color:#1e293b;align-self:flex-start;overflow-wrap:anywhere;box-shadow:0 3px 12px rgba(15,23,42,.07);font-size:.9rem;line-height:1.5}
+    .jrm-chat-bubble.mine{align-self:flex-end;border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,#173b68,#0b192c);color:#fff;box-shadow:0 5px 14px rgba(11,25,44,.16)}
+    .jrm-chat-bubble strong{display:block;font-size:.68rem;font-weight:750;letter-spacing:.01em;opacity:.72;margin-bottom:3px}
+    .jrm-chat-bubble time{display:block;font-size:.65rem;opacity:.58;margin-top:6px;text-align:right}
+    .jrm-chat-bubble img,.jrm-chat-bubble video{display:block;max-width:100%;max-height:220px;border-radius:12px;margin-top:7px}
+    .jrm-chat-bubble a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+    .jrm-live-chat .auth-form{display:flex;align-items:flex-end;gap:8px;margin:0;padding:8px;border:1px solid #e1e8f0;border-radius:22px;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.06)}
+    .jrm-live-chat .auth-field{display:block;flex:1;min-width:0;margin:0}
+    .jrm-live-chat .auth-field .lbl{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    #auth-modal .jrm-live-chat .auth-textarea{display:flex;min-height:42px;padding:0;border:0;background:transparent;box-shadow:none}
+    #auth-modal .jrm-live-chat .auth-textarea textarea{display:block;width:100%;min-height:42px;max-height:120px;padding:10px 8px;border:0;background:transparent;color:#0f172a;font:inherit;font-size:.9rem;line-height:1.4;resize:vertical;outline:none}
+    .jrm-live-chat #message-form .auth-submit{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:#0b192c;color:#f5d78d;box-shadow:0 4px 10px rgba(11,25,44,.2)}
+    .jrm-live-chat #message-form .auth-submit .label{font-size:0}
+    .jrm-live-chat #message-form .auth-submit .label:after{content:"➤";font-size:1.15rem}
+    .jrm-live-chat #message-status{flex-basis:100%;margin:0 8px 2px;font-size:.75rem}
+    @media(max-width:480px){.jrm-chat-thread{min-height:180px;padding:12px 9px}.jrm-chat-bubble{max-width:90%;font-size:.86rem}.jrm-live-chat .auth-form{gap:6px;padding:6px}.jrm-live-chat #message-form .auth-submit{width:42px;height:42px;min-height:42px}}
       .giving-routing-note{display:block;margin-top:9px;color:#64748b;font-size:.82rem;line-height:1.55}.giving-routing-note i{color:#b38a27;margin-right:5px}
   </style>
 </head>
@@ -1218,8 +1238,7 @@
         <h2 class="auth-title">Your account</h2>
         <p class="auth-sub">Signed in as <strong id="auth-email"></strong></p>
         <section class="jrm-live-chat" aria-labelledby="member-chat-title">
-          <h3 id="member-chat-title">Live Chat with a Ministry Facilitator</h3>
-          <p>Speak directly with an authorized Jesus Reigns Ministries facilitator. Replies are live when a facilitator is online.</p>
+          <div class="jrm-chat-heading"><span class="jrm-chat-avatar"><img src="assets/brand/jrm-logo.png" alt=""></span><span><h3 id="member-chat-title">JRM Messenger</h3><p>Chat with an authorized ministry facilitator</p></span><span class="jrm-chat-secure"><i class="fa-solid fa-lock"></i> Private</span></div>
           <div id="member-chat-thread" class="jrm-chat-thread" role="log" aria-live="polite" aria-label="Your conversation">
             <p class="jrm-chat-empty">Your conversation will appear here.</p>
           </div>
@@ -1227,7 +1246,7 @@
             <label class="auth-field"><span class="lbl">Your message</span>
               <span class="auth-input auth-textarea"><textarea name="body" rows="3" maxlength="2000" placeholder="Write your message to the ministry facilitator" required></textarea></span>
             </label>
-            <button class="auth-submit" type="submit"><span class="label">Send message</span></button>
+            <button class="auth-submit" type="submit" aria-label="Send message" title="Send message"><span class="label">Send message</span></button>
             <p class="form-status" id="message-status" role="status" aria-live="polite"></p>
           </form>
         </section>
