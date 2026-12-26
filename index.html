@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="assets/css/site.css?v=20261225b">
   <link rel="stylesheet" href="assets/css/forms.css?v=20261224d">
   <link rel="stylesheet" href="assets/css/premium.css?v=20261226a">
+  <link rel="stylesheet" href="assets/css/theme-player.css?v=20261226a">
 
   <style>
     .jrm-live-chat{margin:18px 0 14px;text-align:left;color:#0b192c}
@@ -152,6 +153,12 @@
     <!-- ==================== PAGE: HOME ==================== -->
     <section id="page-home" class="page active" aria-labelledby="home-title">
       <h1 class="sr-only" id="home-title">Jesus Reigns Ministries: Full Gospel church in Malate, Manila</h1>
+      <div class="jrm-theme-player" id="jrm-theme-player" role="region" aria-label="JRM theme song">
+        <audio id="jrm-theme-audio" preload="none" loop playsinline><source src="assets/audio/jrm-theme-song.mp3" type="audio/mpeg"></audio>
+        <span class="jrm-theme-icon" aria-hidden="true"><i class="fa-solid fa-music"></i></span>
+        <span class="jrm-theme-copy"><strong>JRM Theme Song</strong><small id="jrm-theme-status" aria-live="polite">Welcome — theme music is ready</small></span>
+        <button class="jrm-theme-toggle" id="jrm-theme-toggle" type="button" aria-pressed="false"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Turn music on</span></button>
+      </div>
       <section class="container banner-section jrm-holiday-section" aria-labelledby="jrm-holiday-title">
         <div class="jrm-holiday-message">
           <p class="jrm-holiday-greeting" id="jrm-holiday-title">A blessed Christmas and a wonderful New Year to our JRM family and friends!</p>
@@ -1312,6 +1319,7 @@
   <script src="assets/js/journal.js?v=20261224b" defer></script>
   <script src="assets/js/account.js?v=20261224g" defer></script>
   <script src="assets/js/site.js?v=20261224l" defer></script>
+  <script src="assets/js/theme-player.js?v=20261226a" defer></script>
   <script src="assets/js/donations.js?v=20261224d" defer></script>
   <script src="assets/js/store.js?v=20261224d" defer></script>
   <script src="assets/js/community.js?v=20261225b" defer></script>
