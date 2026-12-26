@@ -79,18 +79,20 @@
       if(error)throw error;
       const rows=posts||[], ids=rows.map(p=>p.id), users=[...new Set(rows.map(p=>p.user_id))];
       if(!rows.length){root.innerHTML='<p class="community-muted">No posts yet. Share the first testimony, prayer, Scripture, photo or video.</p>';return;}
-      const [profilesRes,likesRes,myLikesRes,followsRes,commentRes,myFollowRes]=await Promise.all([
+      const [profilesRes,likesRes,myLikesRes,followsRes,commentRes,myFollowRes,followsMeRes]=await Promise.all([
         sb.from('member_profiles').select('user_id,display_name,avatar_path,profile_public').in('user_id',users),
         sb.from('community_post_likes').select('post_id,user_id').in('post_id',ids),
         sb.from('community_post_likes').select('post_id').eq('user_id',session.user.id).in('post_id',ids),
         sb.from('community_follows').select('follower_id,followed_user_id').in('followed_user_id',users),
         sb.from('community_post_comments').select('id,post_id,user_id,body,created_at').eq('status','published').in('post_id',ids).order('created_at',{ascending:true}).limit(240),
-        sb.from('community_follows').select('followed_user_id').eq('follower_id',session.user.id)
+        sb.from('community_follows').select('followed_user_id').eq('follower_id',session.user.id),
+        sb.from('community_follows').select('follower_id',{count:'exact',head:true}).eq('followed_user_id',session.user.id)
       ]);
       const commentUserIds=[...new Set((commentRes.data||[]).map(x=>x.user_id))];
       const extraProfiles=commentUserIds.length?await sb.from('member_profiles').select('user_id,display_name,avatar_path,profile_public').in('user_id',commentUserIds):{data:[]};
       const profiles=new Map([...(profilesRes.data||[]),...(extraProfiles.data||[])].map(p=>[p.user_id,p]));
       following=new Set((myFollowRes.data||[]).map(x=>x.followed_user_id));
+      renderSocialStats(followsMeResCount(followsMeRes),following.size);
       const liked=new Set((myLikesRes.data||[]).map(x=>x.post_id));
       const likeCount=new Map(), followerCount=new Map(), commentCount=new Map();
       (likesRes.data||[]).forEach(x=>likeCount.set(x.post_id,(likeCount.get(x.post_id)||0)+1));
@@ -125,6 +127,19 @@
       enhanceMemberDirectory();
     }catch(err){console.error('JRM social feed:',err);root.innerHTML='<p class="community-muted">The community timeline could not be refreshed. Please try again.</p>';}
     finally{loading=false;}
+  }
+
+  function followsMeResCount(result){return Number(result&&result.count||0);}
+  function renderSocialStats(followers,followingCount){
+    const dashboard=$('community-dashboard');if(!dashboard)return;
+    let strip=$('jrm-social-profile-stats');
+    if(!strip){strip=document.createElement('div');strip.id='jrm-social-profile-stats';strip.className='jrm-social-profile-stats';
+      strip.innerHTML='<button type="button" data-social-filter="all"><strong id="jrm-social-follower-count">0</strong><span>Followers</span></button><button type="button" data-social-filter="following"><strong id="jrm-social-following-count">0</strong><span>Following</span></button><button type="button" data-community-target="community-feed"><strong id="jrm-social-post-count">—</strong><span>Posts</span></button>';
+      const stats=dashboard.querySelector('.community-dashboard-stats');if(stats)stats.insertAdjacentElement('afterend',strip);else dashboard.prepend(strip);
+    }
+    $('jrm-social-follower-count').textContent=String(followers);
+    $('jrm-social-following-count').textContent=String(followingCount);
+    const postStat=$('community-stat-posts');if(postStat)$('jrm-social-post-count').textContent=postStat.textContent;
   }
 
   async function toggleFollow(userId,button){
