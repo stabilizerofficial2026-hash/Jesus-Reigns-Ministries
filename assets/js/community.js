@@ -377,12 +377,14 @@
     const box=$('community-profile-view');if(!box||!session)return;
     const {data:p,error}=await sb.from('member_profiles').select('user_id,display_name,outreach,ministry,bio,life_verse,avatar_path').eq('user_id',userId).maybeSingle();
     if(error||!p){status('community-group-status','This profile could not be opened.',true);return;}
-    const [postsRes,groupsRes,mineRes]=await Promise.all([
+    const [postsRes,groupsRes,mineRes,followersRes,followingRes]=await Promise.all([
       sb.from('community_posts').select('id,body,post_type,created_at').eq('user_id',userId).eq('status','published').order('created_at',{ascending:false}).limit(30),
       sb.from('discipleship_groups').select('id,name,group_type,description').eq('leader_id',userId).eq('is_open',true).order('created_at',{ascending:false}),
-      sb.from('discipleship_group_members').select('group_id,status').eq('user_id',session.user.id)
+      sb.from('discipleship_group_members').select('group_id,status').eq('user_id',session.user.id),
+      sb.from('community_follows').select('follower_id',{count:'exact',head:true}).eq('followed_user_id',userId),
+      sb.from('community_follows').select('followed_user_id',{count:'exact',head:true}).eq('follower_id',userId)
     ]);
-    const posts=postsRes.data||[], groups=groupsRes.data||[], mine=mineRes.data||[], isMe=userId===session.user.id;
+    const posts=postsRes.data||[], groups=groupsRes.data||[], mine=mineRes.data||[], isMe=userId===session.user.id, followerCount=Number(followersRes.count||0), followingCount=Number(followingRes.count||0);
     const groupHtml=groups.map(g=>{
       const m=mine.find(x=>x.group_id===g.id);
       let action;
