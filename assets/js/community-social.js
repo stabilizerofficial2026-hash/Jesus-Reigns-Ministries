@@ -117,14 +117,14 @@
         }).join('');
         return '<article class="community-post-card jrm-social-post '+(own?'is-own-post':'')+'" data-post-id="'+p.id+'">'+
           '<div class="community-post-author"><img src="'+escapeHtml(person.avatar_path?sb.storage.from('jrm-avatars').getPublicUrl(person.avatar_path).data.publicUrl:'assets/brand/jrm-logo.png')+'" alt=""><div><strong>'+escapeHtml(name)+(own?' <span class="community-you-tag">You</span>':'')+'</strong><small>'+escapeHtml(fmt(p.created_at))+' · '+escapeHtml(p.post_type)+(p.edited_at?' · Edited':'')+'</small></div>'+
-          (!own&&person.profile_public!==false?'<button type="button" class="jrm-follow-button '+(following.has(p.user_id)?'is-following':'')+'" data-follow-user="'+p.user_id+'">'+(following.has(p.user_id)?'Following':'Follow')+'</button>':'')+
+
           (own?'<button type="button" class="text-button" data-edit-post="'+p.id+'">Edit</button><button type="button" class="text-button danger" data-delete-post="'+p.id+'">Delete</button>':'')+'</div>'+
           (p.body?'<p class="community-post-body">'+escapeHtml(p.body).replace(/\n/g,'<br>')+'</p>':'')+media+
           '<div class="community-post-actions"><button type="button" data-like-post="'+p.id+'" class="'+(liked.has(p.id)?'is-liked':'')+'">♥ <span>'+(likeCount.get(p.id)||0)+'</span> Like</button><button type="button" data-share-post="'+p.id+'">↗ Share</button><span class="jrm-comment-count">'+(commentCount.get(p.id)||0)+' comments</span></div>'+
           '<div class="jrm-comments">'+recent+'<form class="jrm-comment-form" data-comment-post="'+p.id+'"><input name="body" maxlength="1000" required placeholder="Write a supportive comment…"><button type="submit">Comment</button></form></div></article>';
       }));
       root.innerHTML=cards.join('')||'<p class="community-muted">Your Following feed is empty. Follow members to see their updates here.</p>';
-      enhanceMemberDirectory();
+
     }catch(err){console.error('JRM social feed:',err);root.innerHTML='<p class="community-muted">The community timeline could not be refreshed. Please try again.</p>';}
     finally{loading=false;}
   }
@@ -229,7 +229,7 @@
     session=userSession;
     if(channel){sb.removeChannel(channel);channel=null;}
     if(!session)return;
-    setupComposer();setupCheckins();observeDirectory();
+    setupComposer();setupCheckins();
     loadFeed();loadSocialStats();updateQuota();loadCheckins();
     channel=sb.channel('jrm-community-social-'+session.user.id)
       .on('postgres_changes',{event:'*',schema:'public',table:'community_posts'},()=>{loadFeed();updateQuota();})
