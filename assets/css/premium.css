@@ -2139,3 +2139,65 @@ main, .page, .site-header, .header-inner, .container { box-sizing: border-box; m
 @media(prefers-reduced-motion:reduce){
  #community-subnav,#community-app *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* JRM community finishing pass: compact camera controls and aligned navigation */
+#community-dashboard .jrm-profile-cover-editor{position:relative}
+#community-dashboard .jrm-profile-cover{position:relative}
+#community-dashboard .jrm-cover-upload{
+ position:absolute!important;top:14px;right:16px;z-index:3;
+ width:44px;height:44px;margin:0!important;padding:0!important;
+ display:grid!important;place-items:center;border:1px solid rgba(255,255,255,.75)!important;
+ border-radius:50%!important;background:rgba(12,31,56,.78)!important;
+ color:#fff!important;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:pointer;
+}
+#community-dashboard .jrm-cover-upload i{font-size:1.05rem}
+#community-dashboard .jrm-cover-upload:hover,
+#community-dashboard .jrm-avatar-upload:hover{background:#d7ad43!important;color:#102849!important}
+#community-dashboard .profile-avatar-column{position:relative}
+#community-dashboard .jrm-avatar-upload{
+ position:absolute;left:88px;top:80px;z-index:4;
+ width:38px;height:38px;display:grid;place-items:center;
+ border:3px solid #fff;border-radius:50%;background:#173b5e;color:#fff;
+ box-shadow:0 3px 12px rgba(10,30,55,.22);cursor:pointer
+}
+#community-dashboard .jrm-avatar-upload i{font-size:.9rem}
+#community-dashboard .profile-avatar-column small{display:none!important}
+#community-dashboard .community-status{font-size:.75rem;line-height:1.4}
+#community-subnav{
+ display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));
+ align-items:stretch;gap:7px!important;overflow:visible!important;
+}
+#community-subnav button{
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ min-width:0;white-space:nowrap;padding:10px 9px!important;
+}
+#community-subnav button i{font-size:.9rem;flex:0 0 auto}
+#community-subnav button span{overflow:hidden;text-overflow:ellipsis}
+#community-app>.community-panel{scroll-margin-top:calc(var(--header-h,76px) + 92px)}
+@media(max-width:900px){
+ #community-subnav{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ #community-subnav button{padding:9px 6px!important;font-size:.76rem!important}
+}
+@media(max-width:600px){
+ #community-subnav{
+  position:sticky!important;top:calc(var(--header-h,90px) + 5px)!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:5px!important;padding:7px!important;overflow:visible!important;
+ }
+ #community-subnav button{
+  min-height:42px!important;display:flex;flex-direction:column;gap:3px;
+  padding:6px 3px!important;border-radius:10px!important;font-size:.65rem!important;
+  line-height:1.1;white-space:normal;
+ }
+ #community-subnav button i{font-size:.9rem}
+ #community-subnav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ #community-dashboard .jrm-cover-upload{top:10px;right:10px;width:40px;height:40px}
+ #community-dashboard .profile-avatar-column{margin-left:12px!important}
+ #community-dashboard .jrm-avatar-upload{left:78px;top:75px;width:36px;height:36px}
+ #community-app>.community-panel{scroll-margin-top:160px}
+}
+@media(min-width:901px){
+ #community-subnav{max-width:100%}
+ #community-subnav button{min-height:46px}
+}
