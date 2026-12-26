@@ -141,10 +141,13 @@
   function followsMeResCount(result){return Number(result&&result.count||0);}
   function renderSocialStats(followers,followingCount,postCount){
     const dashboard=$('community-dashboard');if(!dashboard)return;
+    followers=Number.isFinite(Number(followers))?Number(followers):0;
+    followingCount=Number.isFinite(Number(followingCount))?Number(followingCount):0;
+    postCount=Number.isFinite(Number(postCount))?Number(postCount):0;
     let strip=$('jrm-social-profile-stats');
     if(!strip){strip=document.createElement('div');strip.id='jrm-social-profile-stats';strip.className='jrm-social-profile-stats';
       strip.innerHTML='<button type="button" data-social-filter="all"><strong id="jrm-social-follower-count">0</strong><span>Followers</span></button><button type="button" data-social-filter="following"><strong id="jrm-social-following-count">0</strong><span>Following</span></button><button type="button" data-community-target="community-feed"><strong id="jrm-social-post-count">—</strong><span>Posts</span></button>';
-      const stats=dashboard.querySelector('.community-dashboard-stats');if(stats)stats.insertAdjacentElement('afterend',strip);else dashboard.prepend(strip);
+      const avatar=dashboard.querySelector('.profile-avatar-column');if(avatar)avatar.insertAdjacentElement('afterend',strip);else dashboard.prepend(strip);
     }
     $('jrm-social-follower-count').textContent=String(followers);
     $('jrm-social-following-count').textContent=String(followingCount);
