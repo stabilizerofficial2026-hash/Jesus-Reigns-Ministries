@@ -75,9 +75,9 @@
     const root=$('community-posts');if(!root||!session||loading)return;
     loading=true;
     try{
-      const {data:posts,error}=await sb.from('community_posts').select('id,user_id,post_type,body,status,created_at,edited_at,group_id,media_path,media_type,media_mime').eq('status','published').order('created_at',{ascending:false}).limit(80);
+      const {data:posts,error}=await sb.from('community_posts').select('id,user_id,post_type,body,status,created_at,edited_at,group_id,media_path,media_type,media_mime,pinned_at').eq('status','published').order('created_at',{ascending:false}).limit(80);
       if(error)throw error;
-      const rows=posts||[], ids=rows.map(p=>p.id), users=[...new Set(rows.map(p=>p.user_id))];
+      const rows=posts||[];rows.sort((a,b)=>(b.pinned_at?1:0)-(a.pinned_at?1:0)||new Date(b.created_at)-new Date(a.created_at));const ids=rows.map(p=>p.id), users=[...new Set(rows.map(p=>p.user_id))];
       if(!rows.length){root.innerHTML='<p class="community-muted">No posts yet. Share the first testimony, prayer, Scripture, photo or video.</p>';return;}
       const [profilesRes,likesRes,myLikesRes,followsRes,commentRes,myFollowRes,followsMeRes]=await Promise.all([
         sb.from('member_profiles').select('user_id,display_name,avatar_path,profile_public').in('user_id',users),
@@ -115,10 +115,10 @@
           const cp=profiles.get(cm.user_id)||{};
           return '<div class="jrm-comment"><strong>'+escapeHtml(cp.display_name||'JRM Member')+'</strong><span>'+escapeHtml(cm.body)+'</span><small>'+escapeHtml(fmt(cm.created_at))+'</small></div>';
         }).join('');
-        return '<article class="community-post-card jrm-social-post '+(own?'is-own-post':'')+'" data-post-id="'+p.id+'">'+
+        return '<article class="community-post-card jrm-social-post '+(own?'is-own-post':'')+(p.pinned_at?' is-pinned-post':'')+'" data-post-id="'+p.id+'">'+(p.pinned_at?'<div class="community-pinned-label"><i class="fa-solid fa-thumbtack"></i> Pinned to your profile</div>':'')+
           '<div class="community-post-author"><img src="'+escapeHtml(person.avatar_path?sb.storage.from('jrm-avatars').getPublicUrl(person.avatar_path).data.publicUrl:'assets/brand/jrm-logo.png')+'" alt=""><div><strong>'+escapeHtml(name)+(own?' <span class="community-you-tag">You</span>':'')+'</strong><small>'+escapeHtml(fmt(p.created_at))+' · '+escapeHtml(p.post_type)+(p.edited_at?' · Edited':'')+'</small></div>'+
 
-          (own?'<button type="button" class="text-button" data-edit-post="'+p.id+'">Edit</button><button type="button" class="text-button danger" data-delete-post="'+p.id+'">Delete</button>':'')+'</div>'+
+          (own?'<button type="button" class="text-button" data-pin-post="'+p.id+'">'+(p.pinned_at?'Unpin':'Pin')+'</button><button type="button" class="text-button" data-edit-post="'+p.id+'">Edit</button><button type="button" class="text-button danger" data-delete-post="'+p.id+'">Delete</button>':'')+'</div>'+
           (p.body?'<p class="community-post-body">'+escapeHtml(p.body).replace(/\n/g,'<br>')+'</p>':'')+media+
           '<div class="community-post-actions"><button type="button" data-like-post="'+p.id+'" class="'+(liked.has(p.id)?'is-liked':'')+'">♥ <span>'+(likeCount.get(p.id)||0)+'</span> Like</button><button type="button" data-share-post="'+p.id+'">↗ Share</button><span class="jrm-comment-count">'+(commentCount.get(p.id)||0)+' comments</span></div>'+
           '<div class="jrm-comments">'+recent+'<form class="jrm-comment-form" data-comment-post="'+p.id+'"><input name="body" maxlength="1000" required placeholder="Write a supportive comment…"><button type="submit">Comment</button></form></div></article>';
@@ -254,7 +254,9 @@
     }
   }
 
-  document.addEventListener('click',e=>{
+  document.addEventListener('click',async e=>{
+    const pin=e.target.closest('[data-pin-post]');
+    if(pin&&session){const card=pin.closest('[data-post-id]'),isPinned=card?.classList.contains('is-pinned-post');pin.disabled=true;const {error}=await sb.from('community_posts').update({pinned_at:isPinned?null:new Date().toISOString()}).eq('id',pin.dataset.pinPost).eq('user_id',session.user.id);if(error){say('Could not update pinned post: '+error.message,true);pin.disabled=false;}else{say(isPinned?'Post unpinned.':'Post pinned to the top of your timeline.',false);await loadFeed();}return;}
     const follow=e.target.closest('[data-follow-user]');
     if(follow){toggleFollow(follow.dataset.followUser,follow);return;}
   });
