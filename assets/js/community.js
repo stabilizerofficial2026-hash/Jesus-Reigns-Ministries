@@ -43,6 +43,7 @@
     privacy.elements.profile_public.checked=data?data.profile_public!==false:true;
     $('community-stat-privacy').textContent=data&&data.profile_public===false?'Private':'Discoverable';
     $('community-avatar-preview').src=avatarUrl(data&&data.avatar_path);
+    const cover=$('community-cover-preview');if(cover){const path=data&&data.cover_path;cover.style.backgroundImage=path?'url('+JSON.stringify(sb.storage.from('jrm-avatars').getPublicUrl(path).data.publicUrl)+')':'';cover.classList.toggle('has-cover',!!path);}
   }
 
   async function saveProfileSection(form, fields, statusId, validate) {
@@ -91,6 +92,20 @@
     if(saveError){status('community-profile-status','Photo uploaded, but profile update failed: '+saveError.message,true);return;}
     status('community-profile-status','Profile photo updated.',false);await loadProfile();
   });
+
+  $('community-cover').addEventListener('change',async e=>{
+    const file=e.target.files&&e.target.files[0];if(!file||!session)return;
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5*1024*1024){status('community-profile-status','Choose a JPG, PNG, or WebP cover image up to 5 MB.',true);e.target.value='';return;}
+    const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+    const path=session.user.id+'/cover.'+ext;
+    const {error}=await sb.storage.from('jrm-avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+    if(error){status('community-profile-status','Cover upload failed: '+error.message,true);return;}
+    const row={cover_path:path,updated_at:new Date().toISOString()};
+    const result=profile?await sb.from('member_profiles').update(row).eq('user_id',session.user.id):await sb.from('member_profiles').insert({user_id:session.user.id,display_name:session.user.user_metadata?.full_name||'Member',...row});
+    if(result.error){status('community-profile-status','Cover uploaded, but profile update failed: '+result.error.message,true);return;}
+    status('community-profile-status','Cover photo updated.',false);await loadProfile();
+  });
+
 
   async function loadMembers() {
     const root=$('community-members');if(!root||!session)return;
@@ -375,7 +390,7 @@
 
   async function openProfile(userId){
     const box=$('community-profile-view');if(!box||!session)return;
-    const {data:p,error}=await sb.from('member_profiles').select('user_id,display_name,outreach,ministry,bio,life_verse,avatar_path').eq('user_id',userId).maybeSingle();
+    const {data:p,error}=await sb.from('member_profiles').select('user_id,display_name,outreach,ministry,bio,life_verse,avatar_path,cover_path').eq('user_id',userId).maybeSingle();
     if(error||!p){status('community-group-status','This profile could not be opened.',true);return;}
     const [postsRes,groupsRes,mineRes,followersRes,followingRes]=await Promise.all([
       sb.from('community_posts').select('id,body,post_type,created_at').eq('user_id',userId).eq('status','published').order('created_at',{ascending:false}).limit(30),
@@ -397,7 +412,7 @@
     }).join('')||'<p class="community-muted">This member does not lead any groups yet.</p>';
     const postsHtml=posts.map(x=>'<article class="community-profile-post"><small>'+escapeHtml(fmt(x.created_at))+' • '+escapeHtml(x.post_type)+'</small><p>'+escapeHtml(x.body).replace(/\n/g,'<br>')+'</p></article>').join('')||'<p class="community-muted">No posts yet.</p>';
     box.innerHTML='<button type="button" class="community-profile-close" aria-label="Close profile">×</button>'+
-      '<div class="community-profile-modal" data-profile-user="'+p.user_id+'"><div class="community-profile-head"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><div class="community-profile-identity"><h3>'+escapeHtml(p.display_name||'JRM Member')+'</h3><small>'+escapeHtml(p.outreach||'JRM Community')+'</small><div class="community-profile-social-stats"><span><strong>'+followerCount+'</strong> Followers</span><span><strong>'+followingCount+'</strong> Following</span><span><strong>'+posts.length+'</strong> Posts</span></div></div></div>'+
+      '<div class="community-profile-modal" data-profile-user="'+p.user_id+'"><div class="community-profile-cover" style="background-image:'+(p.cover_path?'url('+JSON.stringify(sb.storage.from('jrm-avatars').getPublicUrl(p.cover_path).data.publicUrl)+')':'none')+'"><span>JRM COMMUNITY</span></div><div class="community-profile-head"><img src="'+escapeHtml(avatarUrl(p.avatar_path))+'" alt=""><div class="community-profile-identity"><h3>'+escapeHtml(p.display_name||'JRM Member')+'</h3><small>'+escapeHtml(p.outreach||'JRM Community')+'</small><div class="community-profile-social-stats"><span><strong>'+followerCount+'</strong> Followers</span><span><strong>'+followingCount+'</strong> Following</span><span><strong>'+posts.length+'</strong> Posts</span></div></div></div>'+
       '<nav class="community-profile-tabs" aria-label="Profile sections">'+
         '<button type="button" aria-selected="true" data-profile-tab="info">Info</button>'+
         '<button type="button" aria-selected="false" data-profile-tab="posts">Posts ('+posts.length+')</button>'+
