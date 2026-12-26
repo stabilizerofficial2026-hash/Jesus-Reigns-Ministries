@@ -44,9 +44,22 @@
       form.elements.profile_public.checked=data?data.profile_public!==false:true;
     }
     $('community-stat-privacy').textContent=data&&data.profile_public===false?'Private':'Discoverable';
+    const displayName=(data&&data.display_name)||meta.full_name||'JRM Member';
+    const putText=(id,value,fallback)=>{const el=$(id);if(el)el.textContent=value||fallback;};
+    putText('community-profile-display-name',displayName,'JRM Member');
+    putText('community-profile-display-outreach',data&&data.outreach,'JRM Community Member');
+    putText('community-profile-display-ministry',data&&data.ministry,'Not added yet');
+    putText('community-profile-display-verse',data&&data.life_verse,'Not added yet');
+    putText('community-profile-display-bio',data&&data.bio,'Share a little about your walk with Christ.');
     $('community-avatar-preview').src=avatarUrl(data&&data.avatar_path);
     const cover=$('community-cover-preview');if(cover){const path=data&&data.cover_path;cover.style.backgroundImage=path?'url('+JSON.stringify(sb.storage.from('jrm-avatars').getPublicUrl(path).data.publicUrl)+')':'';cover.classList.toggle('has-cover',!!path);}
   }
+
+  const profileEditForm=$('community-profile-edit-form');
+  const profileEditToggle=$('community-edit-profile-toggle');
+  const cancelProfileEdit=$('community-cancel-profile-edit');
+  if(profileEditForm&&profileEditToggle)profileEditToggle.addEventListener('click',()=>{profileEditForm.hidden=false;profileEditToggle.hidden=true;profileEditForm.scrollIntoView({behavior:'smooth',block:'start'});});
+  if(cancelProfileEdit)cancelProfileEdit.addEventListener('click',()=>{profileEditForm.hidden=true;if(profileEditToggle)profileEditToggle.hidden=false;loadProfile();});
 
   $('community-profile-edit-form').addEventListener('submit',async e=>{
     e.preventDefault();if(!session)return;
@@ -66,9 +79,9 @@
         : await sb.from('member_profiles').insert({...row});
       if(result.error)throw result.error;
       status('community-profile-edit-status','Your profile information has been saved.',false);
-      await loadProfile();await Promise.all([loadMembers(),loadPosts()]);
+      await loadProfile();profileEditForm.hidden=true;if(profileEditToggle)profileEditToggle.hidden=false;await Promise.all([loadMembers(),loadPosts()]);
     }catch(error){status('community-profile-edit-status','Could not save profile: '+error.message,true);}
-    finally{button.disabled=false;button.textContent='Edit profile';}
+    finally{button.disabled=false;button.textContent='Save changes';}
   });
 
   $('community-avatar').addEventListener('change',async e=>{
@@ -224,18 +237,34 @@
     const el=$('community-post-quota');if(el)el.textContent=error?'Daily limit: 3 posts':remaining+' of 3 posts remaining today (Philippines time)';
     const submit=$('community-post-form').querySelector('button[type="submit"]');if(submit)submit.disabled=remaining===0;
   }
+  $('community-post-media')?.addEventListener('change',e=>{const file=e.target.files&&e.target.files[0],label=$('community-post-media-name');if(label)label.textContent=file?file.name:'No media selected';});
+
   $('community-post-form').addEventListener('submit',async e=>{
     e.preventDefault();if(!session)return;
     const f=e.currentTarget,body=f.elements.body.value.trim(),type=f.elements.post_type.value;
+    const mediaInput=$('community-post-media'),mediaFile=mediaInput&&mediaInput.files&&mediaInput.files[0];
     if(body.length<3||body.length>2000)return status('community-post-status','Write between 3 and 2,000 characters.',true);
     if(blocked.test(body))return status('community-post-status','Please share text-only, Christ-centered content. Links, advertisements, promotions, sexual content, scams, harassment, and divisive debates are not allowed.',true);
+    if(mediaFile&&(!/^image\/(jpeg|png|webp)$|^video\/(mp4|webm)$/.test(mediaFile.type)||mediaFile.size>25*1024*1024))return status('community-post-status','Choose a JPG, PNG, WebP, MP4, or WebM file up to 25 MB.',true);
     const {data:authData,error:authError}=await sb.auth.getUser();
     const currentUser=authData&&authData.user;
     if(authError||!currentUser||currentUser.id!==session.user.id)return status('community-post-status','Your sign-in session is not valid. Please refresh and sign in again.',true);
-    const {error}=await sb.from('community_posts').insert({user_id:currentUser.id,post_type:type,body,status:'published'});
-    if(error){console.error('JRM post publish failed:',error);return status('community-post-status',error.message.includes('Daily post limit')?'You have reached today’s limit of 3 posts. Please try again tomorrow.':'Post could not be published: '+error.message,true);}
-    f.reset();status('community-post-status','Your post is now live on the JRM News Feed.',false);
-    await Promise.all([loadPosts(),updatePostQuota()]);
+    const publishButton=f.querySelector('button[type="submit"]');publishButton.disabled=true;publishButton.textContent='Publishing…';
+    try{
+      let media_path=null,media_type=null;
+      if(mediaFile){
+        const safeName=mediaFile.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90);
+        media_path=currentUser.id+'/'+Date.now()+'-'+safeName;media_type=mediaFile.type;
+        const upload=await sb.storage.from('jrm-community-media').upload(media_path,mediaFile,{contentType:mediaFile.type,cacheControl:'3600',upsert:false});
+        if(upload.error)throw upload.error;
+      }
+      const {error}=await sb.from('community_posts').insert({user_id:currentUser.id,post_type:type,body,status:'published',media_path,media_type});
+      if(error)throw error;
+      f.reset();const mediaName=$('community-post-media-name');if(mediaName)mediaName.textContent='No media selected';
+      status('community-post-status','Your post is now live on the JRM News Feed.',false);
+      await Promise.all([loadPosts(),updatePostQuota()]);
+    }catch(error){console.error('JRM post publish failed:',error);status('community-post-status','Post could not be published: '+error.message,true);}
+    finally{publishButton.disabled=false;publishButton.textContent='Publish Post';}
   });
 
   async function loadNotifications(){
